@@ -1,0 +1,211 @@
+{
+// Near me finder: OpenStreetMap data via Overpass, place search via Nominatim, map via Leaflet.
+const OVERPASS = ['https://overpass.private.coffee/api/interpreter', 'https://overpass-api.de/api/interpreter'];
+const NOMINATIM = 'https://nominatim.openstreetmap.org/search';
+const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const CATS = [
+  {id: 'school', name: 'Schools', q: ['nwr["amenity"="school"]'], on: true, check: ['My School (compare schools)', 'https://www.myschool.edu.au/']},
+  {id: 'college', name: 'Colleges and universities', q: ['nwr["amenity"~"^(college|university)$"]'], on: false, check: null},
+  {id: 'childcare', name: 'Childcare and preschool', q: ['nwr["amenity"~"^(kindergarten|childcare)$"]'], on: false, check: ['Starting Blocks (childcare ratings)', 'https://www.startingblocks.gov.au/']},
+  {id: 'train', name: 'Train and metro stations', q: ['nwr["railway"="station"]'], on: true, check: ['Transport NSW trip planner', 'https://transportnsw.info/trip']},
+  {id: 'bus', name: 'Bus stations and stops', q: ['nwr["amenity"="bus_station"]', 'node["highway"="bus_stop"]'], on: true, check: ['Transport NSW trip planner', 'https://transportnsw.info/trip']},
+  {id: 'gp', name: 'GPs and clinics', q: ['nwr["amenity"="doctors"]', 'nwr["healthcare"="doctor"]', 'nwr["amenity"="clinic"]'], on: true, check: ['healthdirect Service Finder (bulk billing, hours)', 'https://www.healthdirect.gov.au/australian-health-services']},
+  {id: 'hospital', name: 'Hospitals', q: ['nwr["amenity"="hospital"]'], on: true, check: ['healthdirect Service Finder', 'https://www.healthdirect.gov.au/australian-health-services']},
+  {id: 'pharmacy', name: 'Pharmacies', q: ['nwr["amenity"="pharmacy"]'], on: true, check: ['healthdirect Service Finder (opening hours)', 'https://www.healthdirect.gov.au/australian-health-services']},
+  {id: 'fuel', name: 'Fuel stations', q: ['nwr["amenity"="fuel"]'], on: false, check: ['NSW FuelCheck (live fuel prices)', 'https://www.fuelcheck.nsw.gov.au/']},
+  {id: 'ev', name: 'EV chargers', q: ['nwr["amenity"="charging_station"]'], on: false, check: null},
+  {id: 'parking', name: 'Parking', q: ['nwr["amenity"="parking"]'], on: false, check: null},
+  {id: 'police', name: 'Police stations', q: ['nwr["amenity"="police"]'], on: false, check: null},
+  {id: 'library', name: 'Libraries', q: ['nwr["amenity"="library"]'], on: false, check: null},
+  {id: 'supermarket', name: 'Supermarkets and groceries', q: ['nwr["shop"~"^(supermarket|greengrocer|convenience)$"]'], on: false, check: ['How to save on groceries', 'groceries-shopping-australia.html']},
+  {id: 'halal', name: 'Halal food and butchers', q: ['nwr["diet:halal"~"^(yes|only)$"]', 'nwr["shop"="butcher"]["butcher"="halal"]'], on: false, check: ['Halal certification explained', 'groceries-shopping-australia.html#halal-food']},
+  {id: 'shops', name: 'Shopping centres and department stores', q: ['nwr["shop"~"^(mall|department_store|variety_store)$"]'], on: false, check: ['Your rights: refunds and lay-by', 'consumer-rights-refunds-australia.html']},
+  {id: 'trades', name: 'Tradies and repairs', q: ['nwr["craft"~"^(electrician|plumber|hvac|builder|carpenter|painter|roofer|tiler|plasterer|glazier|locksmith|gardener|stonemason|metal_construction|window_construction|floorer|insulation|sweep|handyman)$"]', 'nwr["shop"~"^(car_repair|locksmith)$"]'], on: false, check: ['Check a licence (Service NSW)', 'https://www.service.nsw.gov.au/transaction/check-builder-or-tradespersons-licence']},
+  {id: 'hardware', name: 'Hardware stores', q: ['nwr["shop"~"^(hardware|doityourself)$"]'], on: false, check: null},
+  {id: 'market', name: 'Markets', q: ['nwr["amenity"="marketplace"]'], on: false, check: null},
+  {id: 'park', name: 'Parks and playgrounds', q: ['nwr["leisure"~"^(park|playground)$"]'], on: false, check: null},
+  {id: 'worship', name: 'Places of worship', q: ['nwr["amenity"="place_of_worship"]'], on: false, check: null},
+  {id: 'beach', name: 'Beaches', q: ['nwr["natural"="beach"]'], on: false, check: ['Beachsafe: is it patrolled today?', 'https://beachsafe.org.au']},
+  {id: 'sights', name: 'Sights, museums and lookouts', q: ['nwr["tourism"~"^(attraction|viewpoint|museum|zoo|aquarium|gallery)$"]'], on: false, check: ['Places to visit directory', 'places-to-visit-beaches-australia.html']}
+];
+const $ = id => document.getElementById(id);
+const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+let map = null, layer = null, center = null, lastAt = 0;
+
+const qp = new URLSearchParams(location.search), pre = (qp.get('cat') || '').split(',').filter(x => CATS.some(c => c.id === x));
+if (pre.length) CATS.forEach(c => { c.on = pre.includes(c.id); });
+if (qp.get('embed') === '1') document.documentElement.classList.add('embed');
+$('cats').innerHTML = CATS.map(c => '<label class="chip"><input type="checkbox" value="' + c.id + '"' + (c.on ? ' checked' : '') + '> ' + c.name + '</label>').join('');
+
+function status(t, bad) { $('nstatus').textContent = t; $('nstatus').className = bad ? 'nstatus bad' : 'nstatus'; }
+function km(a, b) {
+  const R = 6371, r = Math.PI / 180, dLat = (b[0] - a[0]) * r, dLon = (b[1] - a[1]) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function classify(t, chosen = []) {
+  const isHalal = /^(yes|only)$/.test(t['diet:halal'] || '') || t.butcher === 'halal';
+  if (isHalal && chosen.includes('halal')) return 'halal';
+  if (t.amenity === 'school') return 'school';
+  if (t.amenity === 'college' || t.amenity === 'university') return 'college';
+  if (t.amenity === 'kindergarten' || t.amenity === 'childcare') return 'childcare';
+  if (t.railway === 'station') return 'train';
+  if (t.amenity === 'bus_station' || t.highway === 'bus_stop') return 'bus';
+  if (t.amenity === 'hospital') return 'hospital';
+  if (t.amenity === 'doctors' || t.healthcare === 'doctor' || t.amenity === 'clinic') return 'gp';
+  if (t.amenity === 'pharmacy') return 'pharmacy';
+  if (t.amenity === 'fuel') return 'fuel';
+  if (t.amenity === 'charging_station') return 'ev';
+  if (t.amenity === 'parking') return 'parking';
+  if (t.amenity === 'police') return 'police';
+  if (t.amenity === 'library') return 'library';
+  if (/^(supermarket|greengrocer|convenience)$/.test(t.shop || '')) return 'supermarket';
+  if (/^(mall|department_store|variety_store)$/.test(t.shop || '')) return 'shops';
+  if (/^(hardware|doityourself)$/.test(t.shop || '')) return 'hardware';
+  if (t.craft || /^(car_repair|locksmith)$/.test(t.shop || '')) return 'trades';
+  if (t.amenity === 'marketplace') return 'market';
+  if (t.leisure === 'park' || t.leisure === 'playground') return 'park';
+  if (t.amenity === 'place_of_worship') return 'worship';
+  if (t.natural === 'beach') return 'beach';
+  if (/^(attraction|viewpoint|museum|zoo|aquarium|gallery)$/.test(t.tourism || '')) return 'sights';
+  if (isHalal) return 'halal';
+  return null;
+}
+async function overpass(query) {
+  for (const url of OVERPASS) {
+    try {
+      const r = await fetch(url, {method: 'POST', body: 'data=' + encodeURIComponent(query), headers: {'Content-Type': 'application/x-www-form-urlencoded'}});
+      if (r.ok) return await r.json();
+    } catch (e) {}
+  }
+  throw new Error('map data service busy');
+}
+async function geocode(text) {
+  const key = 'ea_geo_' + text.trim().toLowerCase();
+  try { const c = JSON.parse(localStorage.getItem(key) || 'null'); if (c) return c; } catch (e) {} // reuse earlier results, as the Nominatim policy asks
+  const wait = 1100 - (Date.now() - lastAt); if (wait > 0) await new Promise(r => setTimeout(r, wait)); // stay under 1 request per second
+  lastAt = Date.now();
+  const r = await fetch(NOMINATIM + '?format=json&countrycodes=au&limit=1&q=' + encodeURIComponent(text));
+  const j = await r.json();
+  if (!j.length) throw new Error('place not found');
+  const res = [parseFloat(j[0].lat), parseFloat(j[0].lon), j[0].display_name];
+  try { localStorage.setItem(key, JSON.stringify(res)); } catch (e) {}
+  return res;
+}
+function showMap(items) {
+  if (!window.L) { $('nmap').innerHTML = '<p class="mut" style="padding:12px">Map could not load. The list below still works.</p>'; return; }
+  if (!map) {
+    map = L.map('nmap', {scrollWheelZoom: false});
+    L.tileLayer(TILES, {maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | Search: Nominatim | <a href="https://www.openstreetmap.org/fixthemap">Report a map issue</a>'}).addTo(map);
+  }
+  if (layer) layer.remove();
+  layer = L.layerGroup().addTo(map);
+  L.circleMarker(center, {radius: 9, color: '#04140d', fillColor: '#ffd6e0', fillOpacity: 1}).addTo(layer).bindPopup('Search centre');
+  items.slice(0, 200).forEach(it => L.marker([it.lat, it.lon]).addTo(layer).bindPopup('<b>' + esc(it.name) + '</b><br>' + esc(it.catName) + ' · ' + it.d.toFixed(1) + ' km'));
+  map.setView(center, parseFloat($('radius').value) <= 1 ? 15 : parseFloat($('radius').value) <= 2 ? 14 : 13);
+}
+function gmFallback(where, why) {
+  const chosen = [...document.querySelectorAll('#cats input:checked')].map(x => x.value);
+  const cats = CATS.filter(c => chosen.includes(c.id));
+  const w = where || $('place').value.trim() || 'near me';
+  $('nres').innerHTML = '<section class="ncat"><h2>Search these on Google Maps</h2><p class="mut">' + esc(why) + '</p><div class="airow">' +
+    cats.map(c => '<a class="aibtn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.name + ' near ' + w) + '">' + esc(c.name) + ' near ' + esc(w) + ' \u2197</a>').join('') + '</div></section>';
+}
+async function search(lat, lon, label) {
+  center = [lat, lon];
+  const chosen = [...document.querySelectorAll('#cats input:checked')].map(x => x.value);
+  if (!chosen.length) { status('Tick at least one thing to find.', true); return; }
+  const rad = Math.round(parseFloat($('radius').value) * 1000);
+  const parts = [];
+  CATS.filter(c => chosen.includes(c.id)).forEach(c => c.q.forEach(q => parts.push(q + '(around:' + (c.id === 'bus' && q.includes('bus_stop') ? Math.min(rad, 800) : rad) + ',' + lat + ',' + lon + ');')));
+  status('Searching near ' + label + '…');
+  let data;
+  try { data = await overpass('[out:json][timeout:25];(' + parts.join('') + ');out center tags 400;'); }
+  catch (e) { status('The live map data could not load here. Use the Google Maps buttons below.', true); gmFallback(label, 'The free map data service could not be reached from this page.'); return; }
+  const items = [];
+  for (const el of data.elements || []) {
+    const t = el.tags || {}, cat = classify(t, chosen); if (!cat || !chosen.includes(cat)) continue;
+    const la = el.lat ?? el.center?.lat, lo = el.lon ?? el.center?.lon; if (la == null) continue;
+    const c = CATS.find(x => x.id === cat);
+    const name = t.name || (cat === 'bus' ? 'Bus stop' + (t.ref ? ' ' + t.ref : '') : c.name.replace(/s( and.*)?$/, ''));
+    const addr = [t['addr:housenumber'], t['addr:street'], t['addr:suburb'] || t['addr:city']].filter(Boolean).join(' ');
+    items.push({cat, catName: c.name, name, lat: la, lon: lo, d: km(center, [la, lo]), addr, phone: t.phone || t['contact:phone'] || '', web: t.website || t['contact:website'] || '', hours: t.opening_hours || ''});
+  }
+  items.sort((a, b) => a.d - b.d);
+  const seen = new Set(), uniq = items.filter(i => { const k = i.cat + i.name + i.lat.toFixed(4); if (seen.has(k)) return false; seen.add(k); return true; });
+  status(uniq.length ? uniq.length + ' places found within ' + $('radius').value + ' km of ' + label + '.' : 'Nothing found. Try a bigger distance or other categories.', !uniq.length);
+  showMap(uniq);
+  if (!uniq.length) { gmFallback(label, 'Nothing was found in the free map data. Google Maps may have more.'); return; }
+  $('nres').innerHTML = CATS.filter(c => chosen.includes(c.id)).map(c => {
+    const list = uniq.filter(i => i.cat === c.id); if (!list.length) return '';
+    const more = c.check ? '<a class="chk" href="' + c.check[1] + '" rel="noopener">How to check quality: ' + esc(c.check[0]) + '</a>' : '';
+    return '<section class="ncat"><h2>' + esc(c.name) + ' <span class="mut">(' + list.length + ')</span></h2>' + more + '<ul class="nlist">' + list.slice(0, 25).map(i =>
+      '<li><div><b>' + esc(i.name) + '</b> <span class="dist">' + i.d.toFixed(1) + ' km</span>' + (i.addr ? '<br><span class="mut">' + esc(i.addr) + '</span>' : '') + (i.hours ? '<br><span class="mut">Hours: ' + esc(i.hours) + '</span>' : '') + '</div>' +
+      '<div class="nact"><a href="https://www.google.com/maps/dir/?api=1&destination=' + i.lat + ',' + i.lon + '" rel="noopener">Directions</a>' +
+      (i.phone ? '<a href="tel:' + esc(i.phone.replace(/[^+0-9]/g, '')) + '">' + esc(i.phone) + '</a>' : '') +
+      (/^https?:\/\//.test(i.web) ? '<a href="' + esc(i.web) + '" rel="noopener nofollow">Website</a>' : '') + '</div></li>').join('') + '</ul></section>';
+  }).join('');
+}
+$('nform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const q = $('place').value.trim(); if (!q) { status('Type a suburb or postcode first.', true); return; }
+  status('Finding ' + q + '…');
+  try { const [la, lo, name] = await geocode(q); await search(la, lo, name.split(',').slice(0, 2).join(',')); }
+  catch (err) { status('Could not look up that place here. Use the Google Maps buttons below, or try a suburb and state, e.g. "St Marys NSW".', true); gmFallback(q, 'The place lookup service could not be reached from this page.'); }
+});
+$('locate').addEventListener('click', () => {
+  const framed = (() => { try { return window.top !== window.self; } catch (e) { return true; } })();
+  const newTab = '<a href="' + location.href.split('#')[0] + '" target="_blank" rel="noopener">open this page in its own tab</a>';
+  const fail = (why) => {
+    $('nstatus').innerHTML = why + ' You can type your suburb or postcode above instead' +
+      (framed ? ', or ' + newTab + ' and tap "Use my location" there.' : '.');
+    $('nstatus').className = 'nstatus bad';
+    $('place').focus();
+  };
+  if (!navigator.geolocation || !window.isSecureContext) { fail('This browser cannot share your location here.'); return; }
+  status('Getting your location…');
+  navigator.geolocation.getCurrentPosition(
+    p => search(p.coords.latitude, p.coords.longitude, 'your location'),
+    e => {
+      if (e && e.code === 1) fail(framed ? 'Location is blocked inside this preview window.' : 'Location permission is off for this site. Turn it on in your browser or phone settings (Location or Site settings).');
+      else if (e && e.code === 3) fail('Finding your location took too long.');
+      else fail('Your phone could not find your location (try turning on Location or Wi-Fi).');
+    },
+    {timeout: 15000, maximumAge: 300000, enableHighAccuracy: false});
+});
+
+// ---- live cheapest fuel (needs the Netlify fuel function with API keys) ----
+const fbox = document.getElementById('fuelbox');
+if (fbox) {
+  (function () {
+    const w = document.createElement('div'); w.className = 'fuelalert';
+    w.innerHTML = '<label for="fuelalert"><b>Price alert:</b> tell me when it is at or under</label> <input id="fuelalert" type="number" min="50" max="400" step="0.1" placeholder="c/L" style="max-width:110px"> <button type="button" class="btn" id="fuelalertsave">Save alert</button> <span class="mut" id="fuelalertmsg"></span><p class="mut">Saved on this phone only. We check when you tap the price button on this page. For alerts while the page is closed, use your state fuel app, for example <a href="https://www.fuelcheck.nsw.gov.au/" rel="noopener" target="_blank">NSW FuelCheck</a> or <a href="https://www.fuelwatch.wa.gov.au/" rel="noopener" target="_blank">WA FuelWatch</a>.</p>';
+    fbox.appendChild(w);
+    const inp = document.getElementById('fuelalert'), msg = document.getElementById('fuelalertmsg');
+    try { inp.value = localStorage.getItem('ea_fuelalert') || ''; } catch (e) {}
+    document.getElementById('fuelalertsave').addEventListener('click', () => {
+      const v = parseFloat(inp.value);
+      try { if (v > 0) localStorage.setItem('ea_fuelalert', String(v)); else localStorage.removeItem('ea_fuelalert'); } catch (e) {}
+      msg.textContent = v > 0 ? 'Saved: ' + v.toFixed(1) + ' c/L' : 'Alert removed';
+      try { if (v > 0 && window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
+    });
+  })();
+  document.getElementById('fuelgo').addEventListener('click', async () => {
+    const out = document.getElementById('fuelres');
+    if (!center) { out.innerHTML = '<p class="nstatus bad">Search a suburb or use your location first.</p>'; return; }
+    out.innerHTML = '<p class="nstatus">Checking live prices…</p>';
+    try {
+      const r = await fetch('/.netlify/functions/fuel?fuel=' + encodeURIComponent($('fueltype').value) + '&lat=' + center[0] + '&lng=' + center[1] + '&radius=' + $('radius').value);
+      const j = await r.json();
+      if (!r.ok || !j.results) throw new Error(j.error || 'error');
+      if (!j.results.length) { out.innerHTML = '<p class="nstatus">No prices found nearby. Try a bigger distance.</p>'; return; }
+      let alertTxt = '';
+      try { const tgt = parseFloat(localStorage.getItem('ea_fuelalert') || ''); const low = Math.min.apply(null, j.results.map(s => Number(s.price))); if (tgt > 0 && low <= tgt) { alertTxt = '<p class="nstatus" style="font-weight:800">Price alert: ' + low.toFixed(1) + ' c/L is at or under your target of ' + tgt.toFixed(1) + ' c/L.</p>'; try { if (window.Notification && Notification.permission === 'granted') new Notification('Fuel price alert', { body: low.toFixed(1) + ' c/L near you' }); } catch (x) {} } } catch (x) {}
+      out.innerHTML = alertTxt + '<ul class="nlist">' + j.results.map(s => '<li><div><b>' + esc(s.name) + '</b> <span class="dist">' + Number(s.price).toFixed(1) + ' c/L</span><br><span class="mut">' + esc(s.address) + (s.updated ? ' · updated ' + esc(s.updated) : '') + '</span></div>' +
+        (s.lat ? '<div class="nact"><a href="https://www.google.com/maps/dir/?api=1&destination=' + s.lat + ',' + s.lng + '" rel="noopener">Directions</a></div>' : '') + '</li>').join('') + '</ul><p class="mut">Prices from the NSW Government FuelCheck service.</p>';
+    } catch (e) {
+      out.innerHTML = '<p class="nstatus bad">Live fuel prices are not switched on yet. Check <a href="https://www.fuelcheck.nsw.gov.au/">FuelCheck</a> for now.</p>';
+    }
+  });
+}
+}

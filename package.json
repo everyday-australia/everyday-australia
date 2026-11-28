@@ -1,0 +1,8 @@
+{
+  "name": "everyday-australia",
+  "private": true,
+  "description": "Static site plus Netlify Functions. The community function needs @netlify/blobs.",
+  "dependencies": {
+    "@netlify/blobs": "^10.7.0"
+  }
+}

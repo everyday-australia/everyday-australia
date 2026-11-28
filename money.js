@@ -1,0 +1,32 @@
+/* Everyday Australia: payment and shop links, all in one place.
+   Habibur: paste your OWN links between the quotes once each account is set up (you create the accounts, not us).
+   Empty = the button stays "coming soon". Only https:// links are used. Halal only: no interest, no buy now pay later.
+     donate         - one-off card payment page (for example a PayPal or Stripe payment link)
+     paypal         - your PayPal.Me link, for example https://paypal.me/YourName
+     coffee         - Ko-fi or Buy Me a Coffee page
+     plan_supporter - $3 a month subscription link
+     plan_family    - $7 a month subscription link
+     plan_listing   - $19 a month halal business listing link
+     shop_budget    - Payhip product link for the Family budget planner
+     shop_ramadan   - Payhip product link for the Ramadan 2027 family planner
+     shop_coloring  - your colouring book product link
+     newsletter     - your email list sign-up page (for example a MailerLite form link)
+     contact        - your contact email address (not a link) */
+window.EA_MONEY = {
+  donate: '', paypal: '', coffee: '',
+  plan_supporter: '', plan_family: '', plan_listing: '',
+  shop_budget: '', shop_ramadan: '', shop_coloring: '',
+  newsletter: '', contact: '',
+  shopback_ref: ''   // your own ShopBack refer-a-friend link, if you join
+};
+(function () {
+  var M = window.EA_MONEY || {};
+  document.querySelectorAll('[data-k]').forEach(function (n) {
+    var k = n.getAttribute('data-k'), u = String(M[k] || '');
+    if (!/^https:\/\/[^\s"'<>]+$/.test(u)) return;
+    var a = document.createElement('a'); a.className = n.classList.contains('prsoon') ? 'btn' : n.className.replace(/\bsoon\b/, '').trim();
+    a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = n.getAttribute('data-label') || n.textContent.replace(/\s*\(coming soon\)/i, '');
+    n.parentNode.replaceChild(a, n);
+  });
+  document.querySelectorAll('[data-show-k]').forEach(function (n) { var u = String(M[n.getAttribute('data-show-k')] || ''); n.hidden = !/^https:\/\//.test(u); });
+})();

@@ -1,0 +1,108 @@
+/* Handy picks for each page (affiliate-ready).
+   Every link is a plain Amazon Australia search, not a single product, so there are no prices to go stale.
+   When Habibur adds his Amazon Associates ID in aff.js (window.EA_AFF.amazon), every link gets his tag
+   and the commission notice switches on by itself. Halal only: no alcohol, pork, gambling, interest-based
+   finance or buy now pay later. Each pick was chosen for the page it sits on. */
+(function () {
+  'use strict';
+  var P = {
+    moving: ['Moving house and renting', [
+      ['Moving boxes', 'moving boxes', 'Cheaper in packs than one at a time.'],
+      ['Packing tape and dispenser', 'packing tape dispenser', 'A dispenser makes packing much faster.'],
+      ['Basic home tool kit', 'home tool kit', 'For flat-pack furniture and small fixes.'],
+      ['Powerboard with surge protection', 'powerboard surge protection', 'Older rentals often have few power points.'],
+      ['Door draught stopper', 'door draught stopper', 'Cuts drafts and heating costs in winter.']]],
+    arrival: ['Handy for your first weeks in Australia', [
+      ['Australian plug adapter (Type I)', 'australia travel adapter type i', 'Australia uses the angled three-pin plug.'],
+      ['Power bank', 'power bank', 'Keeps maps and transport apps going all day.'],
+      ['SPF 50+ sunscreen', 'sunscreen spf 50', 'The Australian sun is strong, even on cloudy days.'],
+      ['Reusable water bottle', 'insulated water bottle', 'Tap water is safe to drink in Australian cities.'],
+      ['Cooler bag', 'insulated cooler bag', 'For beach days and picnics.']]],
+    energy: ['Small buys that can cut your power bill', [
+      ['Smart plug with energy monitoring', 'smart plug energy monitoring', 'Shows what each appliance really uses.'],
+      ['Plug-in power meter', 'plug in power meter energy', 'Check running costs without an app.'],
+      ['LED globes', 'led light globes', 'Use far less power than old halogen globes.'],
+      ['Thermal curtains', 'thermal blockout curtains', 'Keep heat in during winter and out in summer.'],
+      ['Door draught stopper', 'door draught stopper', 'A cheap fix for cold drafts.'],
+      ['Shower timer', 'shower timer', 'Shorter showers save hot water costs.']]],
+    diy: ['Tools for the job', [
+      ['Laser measure', 'laser distance measure', 'Measure rooms quickly and accurately.'],
+      ['Paint roller and tray kit', 'paint roller tray kit', 'Everything for one room in one pack.'],
+      ['Tile spacers and leveller', 'tile spacers leveling system', 'Keeps tile gaps even.'],
+      ['Safety glasses', 'safety glasses', 'Protect your eyes when cutting or drilling.'],
+      ['Dust mask (P2)', 'p2 dust mask', 'For sanding, cutting and concrete dust.']]],
+    car: ['Handy for your car', [
+      ['Dash cam', 'dash cam', 'Useful evidence if there is an accident.'],
+      ['Tyre pressure gauge', 'tyre pressure gauge', 'Correct pressure saves fuel and tyres.'],
+      ['Portable jump starter', 'portable jump starter', 'Start a flat battery without another car.'],
+      ['Car phone holder', 'car phone holder', 'Holding your phone while driving is illegal.'],
+      ['Car first aid kit', 'car first aid kit', 'Good to keep in the boot.']]],
+    learner: ['Handy for learner and new drivers', [
+      ['L plates', 'l plates magnetic', 'Check your state rules for how to display them.'],
+      ['P plates', 'p plates magnetic', 'Red and green P plates for NSW provisional drivers.'],
+      ['Dash cam', 'dash cam', 'Helps review practice drives too.'],
+      ['Car phone holder', 'car phone holder', 'Learners and P platers have strict phone rules.']]],
+    emergency: ['For your emergency kit', [
+      ['Wind-up or battery radio', 'emergency radio wind up', 'Hear warnings when power and internet are down.'],
+      ['LED torch or head torch', 'led head torch', 'Safer than candles in a blackout.'],
+      ['Power bank', 'power bank', 'Keep your phone charged for alerts.'],
+      ['First aid kit', 'first aid kit home', 'Check what is inside and top it up.'],
+      ['Water containers', 'water container jerry can', 'Store drinking water for a few days.']]],
+    kids: ['Fun learning for kids', [
+      ['Australia map puzzle', 'australia map puzzle kids', 'Learn the states and territories.'],
+      ['Islamic stories for kids', 'islamic books for kids', 'Picture books about prophets, manners and Ramadan.'],
+      ['Washable crayons and markers', 'washable markers kids', 'For colouring pages and printables.'],
+      ['Early maths games', 'maths board games kids', 'Practise numbers through play.'],
+      ['Kids reading books', 'early readers books kids', 'Short books for new readers.']]],
+    study: ['For study and school', [
+      ['Scientific calculator', 'scientific calculator', 'Check which model your school or exam allows first.'],
+      ['Desk lamp', 'led desk lamp', 'Better light helps with long study sessions.'],
+      ['Stationery set', 'school stationery set', 'Pens, highlighters and rulers in one pack.'],
+      ['Small whiteboard', 'small whiteboard', 'Good for revision and planning.'],
+      ['Headphones', 'over ear headphones', 'Block out noise while studying.']]],
+    ramadan: ['For Ramadan and Eid', [
+      ['Prayer mat', 'prayer mat', 'Soft and travel options available.'],
+      ['Quran stand (rehal)', 'quran stand rehal', 'Wooden and foldable stands.'],
+      ['Kids Ramadan activity book', 'ramadan activity book kids', 'Helps children count down to Eid.'],
+      ['Eid decorations', 'eid decorations', 'Banners, lights and balloons.'],
+      ['Medjool dates', 'medjool dates', 'For iftar. Check the label and seller.']]],
+    cooking: ['Kitchen helpers', [
+      ['Rice cooker', 'rice cooker', 'Perfect rice with no watching.'],
+      ['Pressure cooker', 'electric pressure cooker', 'Cooks meat and lentils much faster.'],
+      ['Spice jars with labels', 'spice jars labels', 'Keep your spices fresh and easy to find.'],
+      ['Air fryer', 'air fryer', 'Crispy food with little oil.'],
+      ['Kitchen scale', 'digital kitchen scale', 'Accurate amounts for recipes.']]],
+    groceries: ['Shop smarter', [
+      ['Reusable shopping bags', 'reusable shopping bags', 'Most stores charge for bags.'],
+      ['Food storage containers', 'food storage containers set', 'Store leftovers and cut waste.'],
+      ['Freezer bags', 'freezer bags', 'Buy in bulk and freeze portions.'],
+      ['Kitchen scale', 'digital kitchen scale', 'Compare loose and packed prices fairly.']]],
+    work: ['Work gear', [
+      ['Steel cap boots', 'steel cap work boots', 'Needed on most sites and warehouses.'],
+      ['High-vis vest', 'hi vis vest', 'Often required for site and warehouse work.'],
+      ['Laptop bag', 'laptop backpack', 'For interviews and office work.'],
+      ['Lunch box', 'insulated lunch box', 'Bringing lunch saves a lot each week.']]],
+    phone: ['Look after your phone', [
+      ['Phone case', 'phone case', 'A cheap case beats an expensive repair.'],
+      ['Screen protector', 'tempered glass screen protector', 'Protects against cracks.'],
+      ['USB-C fast charger', 'usb c fast charger', 'Check it suits your phone model.'],
+      ['Power bank', 'power bank', 'For long days out.']]],
+    business: ['For your small business', [
+      ['Label printer', 'label printer', 'For parcels, stock and pricing.'],
+      ['Parcel scale', 'postal scale', 'Weigh parcels before you post them.'],
+      ['Receipt book', 'receipt book', 'Handy backup to digital receipts.'],
+      ['Business card holder', 'business card holder', 'Keep cards neat for markets and meetings.']]]
+  };
+  var A = window.EA_AFF || {}, tag = A.amazon || '';
+  document.querySelectorAll('[data-picks]').forEach(function (box) {
+    var d = P[box.getAttribute('data-picks')]; if (!d) return;
+    var h = '<h2>' + d[0] + '</h2><ul class="kit">';
+    d[1].forEach(function (it) {
+      var u = 'https://www.amazon.com.au/s?k=' + encodeURIComponent(it[1]).replace(/%20/g, '+') + (tag ? '&tag=' + encodeURIComponent(tag) : '');
+      var e = 'https://www.ebay.com.au/sch/i.html?_nkw=' + encodeURIComponent(it[1]).replace(/%20/g, '+');
+      h += '<li><span><b>' + it[0] + '</b><br><span class="mut">' + it[2] + '</span></span><span class="kitl"><a href="' + u + '" target="_blank" rel="' + (tag ? 'sponsored nofollow noopener' : 'noopener') + '">Amazon</a><a href="' + e + '" target="_blank" rel="noopener">eBay</a></span></li>';
+    });
+    h += '</ul><p class="affdisc">' + (tag ? 'We may earn a small commission from Amazon links, at no extra cost to you. It never changes what we recommend. ' : '') + 'Links open shop searches so you can compare prices and reviews yourself. Check sellers and labels before you buy. <a href="halal-picks.html">More useful picks</a></p>';
+    box.innerHTML = h;
+  });
+})();
