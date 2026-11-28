@@ -124,10 +124,10 @@
 - [Everyday law in Australia: your rights and free legal help](https://everyday-australia.netlify.app/legal-hub-australia.html): Work, renting, refunds, family, wills, fines, discrimination, privacy and scams, with Legal Aid and tribunals in every state.
 - [Scholarships and money for study in Australia](https://everyday-australia.netlify.app/study-scholarships-australia.html): Teaching and nursing payments, regional students, First Nations, free TAFE, research and international scholarships.
 - [Everyday Australia browser extension (coming soon)](https://everyday-australia.netlify.app/browser-extension.html): Search from your toolbar, get help with the page you are on, and quick tools, in Chrome, Edge, Firefox and Safari.
-- [Local jobs, wanted ads and services (Buy and sell)](https://everyday-australia.netlify.app/market.html): Post or find casual local jobs (minimum wage or above), wanted-to-buy ads, and services like tutors and cleaners. Free and halal only.
+- [Local jobs, wanted ads and services (Buy and sell)](https://everyday-australia.netlify.app/market.html): Post or find casual local jobs (minimum wage or above), wanted-to-buy ads, and services like tutors and cleaners. Free and family friendly.
 - [Who offers what: courses, careers and every university](https://everyday-australia.netlify.app/study-who-offers-what.html): How to study nursing, medicine, teaching, engineering, IT, law, trades and more, official lists of accredited courses, and every university by state.
 - [TAFE, apprenticeships and schools in every state](https://everyday-australia.netlify.app/study-tafe-schools.html): Every state TAFE, apprenticeships, free English classes (AMEP), school finders, selective schools, distance and home education, homework help.
-- [Halal cooking from around the world](https://everyday-australia.netlify.app/cooking.html): Easy halal recipes from 16 cuisines with a serving scaler, halal swaps for wine and gelatine, and food safety tips.
+- [Cooking from around the world](https://everyday-australia.netlify.app/cooking.html): Easy recipes from 16 cuisines with a serving scaler, swaps for wine and gelatine, and food safety tips.
 - [Life moments: step by step](https://everyday-australia.netlify.app/life-moments.html): Checklists for big moments: just arrived, baby, school, lost job, moving, marriage, death, retiring, turning 18.
 - [Is this a scam? Free scam checker](https://everyday-australia.netlify.app/scam-checker.html): Paste a suspicious text or email and check it for scam warning signs.
 - [What help could I get?](https://everyday-australia.netlify.app/what-help-can-i-get.html): Tick what fits you and see official payments, concessions and rebates to check.
@@ -139,10 +139,10 @@
 - [Kids daily challenge](https://everyday-australia.netlify.app/kids-daily-challenge.html): Five daily questions for kids with streaks and certificates.
 - [Free posters with QR code](https://everyday-australia.netlify.app/posters.html): Print A4 posters with a QR code for mosques, shops and community groups.
 - [Free tools for your website](https://everyday-australia.netlify.app/embed-tools.html): Embed free calculators and the scam checker on your website.
-- [Useful halal picks](https://everyday-australia.netlify.app/halal-picks.html): Handy halal picks for home, kids, Ramadan, kitchen, saving power, safety and learner drivers.
-- [Eat out for less: halal food deals near you](https://everyday-australia.netlify.app/eat-for-less-halal-deals.html): Find cheap halal food near you, local halal restaurant deals, deal apps and tips to pay less eating out.
+- [Useful picks](https://everyday-australia.netlify.app/halal-picks.html): Handy useful picks for home, kids, Ramadan, kitchen, saving power, safety and learner drivers.
+- [Eat out for less: food deals near you](https://everyday-australia.netlify.app/eat-for-less-halal-deals.html): Find cheap food near you, local restaurant deals, deal apps and tips to pay less eating out.
 - [My health card: medicines, allergies, emergency contacts](https://everyday-australia.netlify.app/health-directory-australia.html#healthcard): Keep your medicines, allergies, GP and emergency contacts on your phone, print a wallet card and get medicine reminders.
-- [Meal planner, shopping list and price book](https://everyday-australia.netlify.app/groceries-shopping-australia.html#shoptools): Plan a week of halal dinners, build a shopping list and track where groceries are cheapest.
+- [Meal planner, shopping list and price book](https://everyday-australia.netlify.app/groceries-shopping-australia.html#shoptools): Plan a week of dinners, build a shopping list and track where groceries are cheapest.
 - [Resume builder and job tracker](https://everyday-australia.netlify.app/jobs-work-directory-australia.html#jobtools): Make an Australian-style resume, save it as a PDF and track your job applications.
 - [Snap your receipts: spending, returns, warranties and cashback](https://everyday-australia.netlify.app/receipts-cashback.html): Photo your receipts to track spending, return dates and warranties, and learn how cashback apps like ShopBack work.
 - [Renting tools: affordability, applications, condition report](https://everyday-australia.netlify.app/renting-in-australia-find-apply.html#renttools): Check what rent you can afford, track rental applications and make a move-in condition report with photos.
@@ -156,6 +156,7 @@
 - [My study planner](https://everyday-australia.netlify.app/study-directory-australia.html#t-study-s): Plan your study week by subject and time.
 - [My insurance renewals](https://everyday-australia.netlify.app/insurance-directory-australia.html#t-insrenew-s): Track insurance renewal dates and get reminders to compare quotes.
 - [Kids star chart](https://everyday-australia.netlify.app/kids.html#t-stars-s): Give stars for prayers, homework, reading and helping at home, with a weekly goal.
-- [Trip planner and packing list for Australia](https://everyday-australia.netlify.app/visiting-australia-first-time-guide.html#t-trip-s): Plan each day of your trip with maps and halal food, and get a packing list for the season.
+- [Trip planner and packing list for Australia](https://everyday-australia.netlify.app/visiting-australia-first-time-guide.html#t-trip-s): Plan each day of your trip with maps and places to eat, and get a packing list for the season.
 - [Invoice maker and business money log](https://everyday-australia.netlify.app/start-a-small-business-abn-gst.html#t-biz-s): Make invoices with or without GST and track money in and out with a GST estimate.
 - [Find a cheaper mobile plan: compare and switch](https://everyday-australia.netlify.app/mobile-plans-compare.html): Work out what plan you need, see current plans, compare side by side and see your yearly saving.
+- [Is everything on Everyday Australia halal?](https://everyday-australia.netlify.app/about.html): Yes. Everything on Everyday Australia follows halal principles: no alcohol, pork, gambling, interest-based products or buy now pay later, and food deals come only from certified venues.
