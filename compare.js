@@ -1,4 +1,4 @@
-/* Everyday Australia: Compare A vs B */
+/* AusSteps: Compare A vs B */
 (function () {
   var d = document;
   function $(id) { return d.getElementById(id); }

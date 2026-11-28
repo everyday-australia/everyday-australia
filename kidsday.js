@@ -1,4 +1,4 @@
-/* Everyday Australia: Kids daily challenge. Same 5 questions for everyone each day. Streaks are saved on this device only. */
+/* AusSteps: Kids daily challenge. Same 5 questions for everyone each day. Streaks are saved on this device only. */
 (function () {
   var d = document;
   function $(id) { return d.getElementById(id); }
@@ -65,7 +65,7 @@
     S.streak = S.last === yday() ? (S.streak || 0) + 1 : 1; S.best = Math.max(S.best || 0, S.streak); S.total = (S.total || 0) + 1; S.last = key; S.lastScore = score; save(); stat();
     var r = el('section', 'card'); r.appendChild(el('h2', null, 'You got ' + score + ' out of 5!'));
     r.appendChild(el('p', null, S.streak > 1 ? 'That is a ' + S.streak + ' day streak. Keep it going tomorrow!' : 'Come back tomorrow to start a streak.'));
-    if (window.EACard) { var sh = el('button', 'btn', 'Share my score'); sh.type = 'button'; sh.onclick = function () { window.EACard.share(window.EACard.make({ tag: 'Kids daily challenge', title: 'I got ' + score + ' out of 5 today!', lines: ['Streak: ' + S.streak + ' day' + (S.streak === 1 ? '' : 's'), 'Can you beat me? Same questions for everyone today'], theme: 'blue', foot: 'Free kids challenge: Everyday Australia' }), 'kids-score'); }; r.appendChild(sh); }
+    if (window.EACard) { var sh = el('button', 'btn', 'Share my score'); sh.type = 'button'; sh.onclick = function () { window.EACard.share(window.EACard.make({ tag: 'Kids daily challenge', title: 'I got ' + score + ' out of 5 today!', lines: ['Streak: ' + S.streak + ' day' + (S.streak === 1 ? '' : 's'), 'Can you beat me? Same questions for everyone today'], theme: 'blue', foot: 'Free kids challenge: AusSteps' }), 'kids-score'); }; r.appendChild(sh); }
     box.appendChild(r); cert();
   }
   function cert() {
@@ -82,7 +82,7 @@
       x.fillStyle = '#222'; x.font = '400 44px system-ui, sans-serif'; x.fillText('This is to say that', 700, 340);
       x.font = '800 96px system-ui, sans-serif'; x.fillText((n.value || 'A Super Learner').slice(0, 20), 700, 470);
       x.font = '400 44px system-ui, sans-serif'; x.fillText('completed the Kids Daily Challenge', 700, 570); x.fillText('for ' + lv + ' days in a row!', 700, 635);
-      x.font = '400 32px system-ui, sans-serif'; x.fillText(new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' }) + ' · Everyday Australia', 700, 820);
+      x.font = '400 32px system-ui, sans-serif'; x.fillText(new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' }) + ' · AusSteps', 700, 820);
       var a = d.createElement('a'); a.download = 'certificate.png'; a.href = cv.toDataURL('image/png'); d.body.appendChild(a); a.click(); a.remove();
     };
     c.appendChild(n); c.appendChild(b);

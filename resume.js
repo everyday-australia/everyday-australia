@@ -1,4 +1,4 @@
-/* Everyday Australia: resume builder and job application tracker. Saved only on this device. */
+/* AusSteps: resume builder and job application tracker. Saved only on this device. */
 (function () {
   'use strict';
   var d = document, root = d.getElementById('jobtool'); if (!root) return;

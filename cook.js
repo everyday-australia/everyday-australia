@@ -1,4 +1,4 @@
-/* Everyday Australia: recipe serving scaler and cuisine filter */
+/* AusSteps: recipe serving scaler and cuisine filter */
 (function () {
   var d = document;
   function fmt(n) { if (n >= 10) return String(Math.round(n)); var w = Math.floor(n), f = n - w, fr = [[0, ''], [0.25, '¼'], [0.33, '⅓'], [0.5, '½'], [0.67, '⅔'], [0.75, '¾'], [1, '']]; var best = fr[0]; fr.forEach(function (x) { if (Math.abs(f - x[0]) < Math.abs(f - best[0])) best = x; }); if (best[0] === 1) { w += 1; best = fr[0]; } return (w ? w : '') + best[1] || '0'; }

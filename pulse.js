@@ -1,4 +1,4 @@
-/* Everyday Australia: Weekly money pulse on My day. Saved only on this device (localStorage ea_pulse). */
+/* AusSteps: Weekly money pulse on My day. Saved only on this device (localStorage ea_pulse). */
 (function () {
   var d = document, host = d.getElementById('p-today'); if (!host) return;
   function el(t, c, x) { var e = d.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }

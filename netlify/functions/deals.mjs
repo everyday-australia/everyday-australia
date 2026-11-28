@@ -1,4 +1,4 @@
-// Netlify Function: Everyday Australia halal food deals (EatClub-style time-limited offers, halal only).
+// Netlify Function: AusSteps halal food deals (EatClub-style time-limited offers, halal only).
 // No money passes through the site. Customers redeem a deal to get a one-time code, show it at the counter,
 // and the venue gives the discount and checks the code here. Storage: Netlify Blobs store "deals".
 // Env: ANTHROPIC_API_KEY (automatic checks), COMMUNITY_ADMIN_TOKEN (admin), COMMUNITY_SALT, COMMUNITY_MODEL,
@@ -48,7 +48,7 @@ function localNow(state) {
 }
 function onNow(d, state) { const n = localNow(state); return d.days.includes(n.wd) && n.m >= mins(d.start) && n.m < mins(d.end) && Date.now() < d.until; }
 
-const RULES = 'You check restaurant deals for Everyday Australia, a halal-only family website. Reply with JSON only: {"decision":"allow|hold|block","reason":"short reason in plain English"}. ' +
+const RULES = 'You check restaurant deals for AusSteps, a halal-only family website. Reply with JSON only: {"decision":"allow|hold|block","reason":"short reason in plain English"}. ' +
   'block: the venue serves alcohol or pork, is a bar, pub, bottle shop or club with gaming; the menu items include alcohol, pork, bacon, ham or wine; gambling, raffles or lotteries; adult content; misleading claims; personal attacks; anything illegal. ' +
   'hold: no halal certifier is named, the halal claim is vague ("halal options", "some halal"), the discount looks unrealistic, or anything you are unsure about. ' +
   'allow: a plausible halal-certified food business with a clear, honest deal. Text can be in any language.';

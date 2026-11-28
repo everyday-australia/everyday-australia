@@ -1,4 +1,4 @@
-/* Affiliate settings for Everyday Australia.
+/* Affiliate settings for AusSteps.
    Empty = plain shop links, no commission, no disclosure shown.
    When Habibur joins a program, put his own ID here (for example amazon: 'everydayau-22') and the
    links and the disclosure switch on by themselves. Halal products only: no alcohol, pork, gambling,

@@ -1,4 +1,4 @@
-/* Everyday Australia: shopping list, meal planner and price book. Saved only on this device. */
+/* AusSteps: shopping list, meal planner and price book. Saved only on this device. */
 (function () {
   'use strict';
   var d = document;

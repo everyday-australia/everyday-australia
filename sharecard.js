@@ -1,4 +1,4 @@
-/* Everyday Australia: share cards. window.EACard.make({title, lines, tag}) returns a canvas; EACard.share(canvas, name). Also powers share-card.html. */
+/* AusSteps: share cards. window.EACard.make({title, lines, tag}) returns a canvas; EACard.share(canvas, name). Also powers share-card.html. */
 (function () {
   var d = document;
   var THEMES = { green: ['#063b2c', '#0d6b4f', '#f2c94c'], blue: ['#0b2a4a', '#1d5c96', '#ffd166'], red: ['#5a1010', '#a32020', '#ffe08a'], purple: ['#2c1450', '#5b2a9e', '#9ff0c8'] };
@@ -7,12 +7,12 @@
     var c = d.createElement('canvas'); c.width = 1080; c.height = 1350; var cx = c.getContext('2d'), th = THEMES[o.theme] || THEMES.green;
     var g = cx.createLinearGradient(0, 0, 0, 1350); g.addColorStop(0, th[0]); g.addColorStop(1, th[1]); cx.fillStyle = g; cx.fillRect(0, 0, 1080, 1350);
     cx.fillStyle = th[2]; cx.fillRect(80, 110, 160, 14);
-    cx.fillStyle = 'rgba(255,255,255,.85)'; cx.font = '600 40px system-ui, sans-serif'; cx.fillText(o.tag || 'Everyday Australia', 80, 90);
+    cx.fillStyle = 'rgba(255,255,255,.85)'; cx.font = '600 40px system-ui, sans-serif'; cx.fillText(o.tag || 'AusSteps', 80, 90);
     cx.fillStyle = '#fff'; cx.font = '800 86px system-ui, sans-serif'; var y = 250;
     wrap(cx, o.title || '', 920).slice(0, 4).forEach(function (l) { cx.fillText(l, 80, y); y += 100; });
     y += 30; cx.font = '400 46px system-ui, sans-serif';
     (o.lines || []).slice(0, 6).forEach(function (t) { wrap(cx, t, 880).slice(0, 3).forEach(function (l, i) { if (i === 0) { cx.fillStyle = th[2]; cx.fillText('•', 80, y); cx.fillStyle = '#fff'; } cx.fillText(l, 130, y); y += 60; }); y += 18; });
-    cx.fillStyle = 'rgba(255,255,255,.75)'; cx.font = '400 34px system-ui, sans-serif'; cx.fillText(o.foot || 'Free help for everyday life: Everyday Australia', 80, 1280);
+    cx.fillStyle = 'rgba(255,255,255,.75)'; cx.font = '400 34px system-ui, sans-serif'; cx.fillText(o.foot || 'Free help for everyday life: AusSteps', 80, 1280);
     return c;
   }
   function share(c, name) {

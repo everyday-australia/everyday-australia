@@ -1,6 +1,6 @@
 {
- "name": "Everyday Australia",
- "short_name": "Everyday AU",
+ "name": "AusSteps",
+ "short_name": "AusSteps",
  "start_url": "index.html",
  "scope": "./",
  "display": "standalone",

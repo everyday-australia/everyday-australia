@@ -1,4 +1,4 @@
-/* Everyday Australia: Scam checker. Rules run on your device; nothing is sent unless you tap the AI check in the Claude app. */
+/* AusSteps: Scam checker. Rules run on your device; nothing is sent unless you tap the AI check in the Claude app. */
 (function () {
   var d = document;
   function $(id) { return d.getElementById(id); }
@@ -36,7 +36,7 @@
     var a = el('p', 'acts');
     [['https://www.scamwatch.gov.au/report-a-scam', 'Report it to Scamwatch'], ['https://www.cyber.gov.au/report-and-recover/report', 'Report cybercrime (ReportCyber)'], ['https://www.idcare.org', 'Get help from IDCARE']].forEach(function (l) { var x = el('a', 'btn', l[1] + ' ↗'); x.href = l[0]; x.target = '_blank'; x.rel = 'noopener'; a.appendChild(x); });
     out.appendChild(a);
-    if (window.EACard && score >= 2) { var w = el('button', 'btn', 'Warn your family: share a card'); w.type = 'button'; w.onclick = function () { window.EACard.share(window.EACard.make({ tag: 'Scam warning', title: 'Watch out for this kind of message', lines: hits.slice(0, 4), theme: 'red', foot: 'Check any message free: Everyday Australia scam checker' }), 'scam-warning'); }; out.appendChild(w); }
+    if (window.EACard && score >= 2) { var w = el('button', 'btn', 'Warn your family: share a card'); w.type = 'button'; w.onclick = function () { window.EACard.share(window.EACard.make({ tag: 'Scam warning', title: 'Watch out for this kind of message', lines: hits.slice(0, 4), theme: 'red', foot: 'Check any message free: AusSteps scam checker' }), 'scam-warning'); }; out.appendChild(w); }
     if (sample) { var b = el('button', 'aibtn', 'Ask the AI for a second opinion'); b.type = 'button'; b.onclick = function () { ai(b); }; out.appendChild(b); }
     try { out.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { }
   }

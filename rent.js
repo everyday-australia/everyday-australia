@@ -1,4 +1,4 @@
-/* Everyday Australia: renting tools. Affordability check, rental application tracker, and a condition report with photos.
+/* AusSteps: renting tools. Affordability check, rental application tracker, and a condition report with photos.
    Everything stays on this device (photos in the browser's own storage). */
 (function () {
   'use strict';
@@ -72,7 +72,7 @@
       var ids = []; ROOMS.forEach(function (rm) { (C.rooms[rm].ph || []).forEach(function (id) { ids.push(id); }); });
       Promise.all(ids.map(function (id) { return getp(id).catch(function () { return null; }); })).then(function (vals) {
         var m = {}; ids.forEach(function (id, i) { m[id] = vals[i]; });
-        var h = '<!doctype html><meta charset="utf-8"><title>Condition report</title><style>body{font:12pt system-ui,sans-serif;max-width:190mm;margin:10mm auto}h1{font-size:18pt}h2{font-size:13pt;margin:12pt 0 4pt;border-bottom:1px solid #999}img{width:48%;margin:1%;vertical-align:top}</style><h1>Condition report: ' + esc(C.addr) + '</h1><p>Made on ' + esc(new Date().toLocaleDateString('en-AU')) + ' with Everyday Australia. Photos are date-stamped.</p>' +
+        var h = '<!doctype html><meta charset="utf-8"><title>Condition report</title><style>body{font:12pt system-ui,sans-serif;max-width:190mm;margin:10mm auto}h1{font-size:18pt}h2{font-size:13pt;margin:12pt 0 4pt;border-bottom:1px solid #999}img{width:48%;margin:1%;vertical-align:top}</style><h1>Condition report: ' + esc(C.addr) + '</h1><p>Made on ' + esc(new Date().toLocaleDateString('en-AU')) + ' with AusSteps. Photos are date-stamped.</p>' +
           ROOMS.map(function (rm) { var R = C.rooms[rm]; return '<h2>' + esc(rm) + '</h2><p>' + esc(R.n || 'No notes') + '</p>' + (R.ph || []).map(function (id) { return m[id] ? '<img src="' + m[id].src + '" alt="">' : ''; }).join(''); }).join('') + '<script>setTimeout(function(){print()},600)<\/script>';
         var w = window.open('', '_blank'); if (!w) return; w.document.write(h); w.document.close();
       });

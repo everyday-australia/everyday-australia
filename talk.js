@@ -1,4 +1,4 @@
-/* Everyday Australia: Talk mode for the Ask page (any language, hands-light voice) */
+/* AusSteps: Talk mode for the Ask page (any language, hands-light voice) */
 (function () {
   var d = document, f = d.getElementById('askf'), q = d.getElementById('askq'), out = d.getElementById('askout');
   if (!f || !q || !out) return;

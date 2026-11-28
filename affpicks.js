@@ -87,6 +87,12 @@
       ['Screen protector', 'tempered glass screen protector', 'Protects against cracks.'],
       ['USB-C fast charger', 'usb c fast charger', 'Check it suits your phone model.'],
       ['Power bank', 'power bank', 'For long days out.']]],
+    pets: ['Pet supplies', [
+      ['Pet carrier', 'pet carrier', 'Needed for vet visits and travel.'],
+      ['Cat scratching post', 'cat scratching post', 'Saves your furniture.'],
+      ['Lead and harness', 'dog harness lead', 'Pick the right size for your pet.'],
+      ['Pet water fountain', 'pet water fountain', 'Helps pets drink more on hot days.'],
+      ['Pet first aid kit', 'pet first aid kit', 'Handy until you can reach a vet.']]],
     business: ['For your small business', [
       ['Label printer', 'label printer', 'For parcels, stock and pricing.'],
       ['Parcel scale', 'postal scale', 'Weigh parcels before you post them.'],

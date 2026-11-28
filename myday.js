@@ -186,7 +186,7 @@
     var withTime = R.tasks.filter(function (t) { return t.time; });
     if (!withTime.length) { say('Give at least one task a time first. Only tasks with a time go into your calendar.'); return; }
     var BY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'], now = new Date(), st = dkey(now).replace(/-/g, '');
-    var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Everyday Australia//My day//EN', 'CALSCALE:GREGORIAN'];
+    var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AusSteps//My day//EN', 'CALSCALE:GREGORIAN'];
     withTime.forEach(function (t) {
       var rr = { daily: 'FREQ=DAILY', weekdays: 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR', weekends: 'FREQ=WEEKLY;BYDAY=SA,SU',
         days: 'FREQ=WEEKLY;BYDAY=' + (t.days || []).map(function (i) { return BY[i]; }).join(','), monthly: 'FREQ=MONTHLY;BYMONTHDAY=' + (t.dom || 1) }[t.repeat];

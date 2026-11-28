@@ -1,4 +1,4 @@
-/* Everyday Australia: My health card. Saved only on this device (localStorage ea_health). Nothing is sent anywhere. */
+/* AusSteps: My health card. Saved only on this device (localStorage ea_health). Nothing is sent anywhere. */
 (function () {
   'use strict';
   var d = document, box = d.getElementById('hcard'); if (!box) return;
@@ -54,7 +54,7 @@
     var ev = H.meds.filter(function (m) { return m.t; }).map(function (m, i) {
       return ['BEGIN:VEVENT', 'UID:ea-med-' + i + '-' + day + '@everydayaustralia', 'DTSTAMP:' + day + 'T000000Z', 'DTSTART:' + day + 'T' + m.t.replace(':', '') + '00', 'RRULE:FREQ=DAILY', 'SUMMARY:Take ' + m.n.replace(/[,;\\]/g, ' ') + (m.d ? ' (' + m.d.replace(/[,;\\]/g, ' ') + ')' : ''), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Medicine reminder', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT'].join('\r\n');
     });
-    var blob = new Blob(['BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Everyday Australia//Health card//EN\r\n' + ev.join('\r\n') + '\r\nEND:VCALENDAR\r\n'], { type: 'text/calendar' });
+    var blob = new Blob(['BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//AusSteps//Health card//EN\r\n' + ev.join('\r\n') + '\r\nEND:VCALENDAR\r\n'], { type: 'text/calendar' });
     var a = d.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'medicine-reminders.ics'; d.body.appendChild(a); a.click(); a.remove();
     msg.textContent = 'Open the downloaded file to add daily reminders to your phone calendar.';
   };

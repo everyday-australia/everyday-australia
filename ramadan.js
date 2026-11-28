@@ -1,4 +1,4 @@
-/* Everyday Australia: Ramadan and Eid. Approximate prayer times (Muslim World League: Fajr 18, Isha 17) calculated on your device. */
+/* AusSteps: Ramadan and Eid. Approximate prayer times (Muslim World League: Fajr 18, Isha 17) calculated on your device. */
 (function () {
   var d = document;
   function $(id) { return d.getElementById(id); }
@@ -66,7 +66,7 @@
     cx.fillStyle = '#f2c94c'; cx.beginPath(); cx.arc(540, 330, 150, 0, 7); cx.fill(); cx.fillStyle = '#0a4d39'; cx.beginPath(); cx.arc(600, 290, 140, 0, 7); cx.fill();
     cx.fillStyle = '#fff'; cx.textAlign = 'center'; cx.font = '700 104px system-ui, sans-serif'; cx.fillText(msg.value, 540, 660, 980);
     cx.font = '400 52px system-ui, sans-serif'; var n = (nm.value || '').trim(); if (n) cx.fillText('From ' + n.replace(/^from\s+/i, ''), 540, 770, 980);
-    cx.font = '400 34px system-ui, sans-serif'; cx.fillStyle = 'rgba(255,255,255,.8)'; cx.fillText('Made free with Everyday Australia', 540, 1010);
+    cx.font = '400 34px system-ui, sans-serif'; cx.fillStyle = 'rgba(255,255,255,.8)'; cx.fillText('Made free with AusSteps', 540, 1010);
   }
   nm.addEventListener('input', draw); msg.addEventListener('change', draw); draw();
   function blob(cb) { cv.toBlob(function (b) { cb(b); }, 'image/png'); }

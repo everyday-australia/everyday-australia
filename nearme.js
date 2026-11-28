@@ -26,6 +26,10 @@ const CATS = [
   {id: 'park', name: 'Parks and playgrounds', q: ['nwr["leisure"~"^(park|playground)$"]'], on: false, check: null},
   {id: 'worship', name: 'Places of worship', q: ['nwr["amenity"="place_of_worship"]'], on: false, check: null},
   {id: 'beach', name: 'Beaches', q: ['nwr["natural"="beach"]'], on: false, check: ['Beachsafe: is it patrolled today?', 'https://beachsafe.org.au']},
+  {id: 'vet', name: 'Vets and animal hospitals', q: ['nwr["amenity"="veterinary"]'], on: false, check: ['Animal Poisons Helpline 1300 869 738', 'tel:1300869738']},
+  {id: 'petshop', name: 'Pet shops and groomers', q: ['nwr["shop"~"^(pet|pet_grooming)$"]'], on: false, check: null},
+  {id: 'shelter', name: 'Animal shelters and rescues', q: ['nwr["amenity"="animal_shelter"]'], on: false, check: ['PetRescue (adopt a pet)', 'https://www.petrescue.com.au/']},
+  {id: 'dogpark', name: 'Off-leash dog parks', q: ['nwr["leisure"="dog_park"]'], on: false, check: null},
   {id: 'sights', name: 'Sights, museums and lookouts', q: ['nwr["tourism"~"^(attraction|viewpoint|museum|zoo|aquarium|gallery)$"]'], on: false, check: ['Places to visit directory', 'places-to-visit-beaches-australia.html']}
 ];
 const $ = id => document.getElementById(id);
@@ -66,6 +70,10 @@ function classify(t, chosen = []) {
   if (t.amenity === 'marketplace') return 'market';
   if (t.leisure === 'park' || t.leisure === 'playground') return 'park';
   if (t.amenity === 'place_of_worship') return 'worship';
+  if (t.amenity === 'veterinary') return 'vet';
+  if (/^(pet|pet_grooming)$/.test(t.shop || '')) return 'petshop';
+  if (t.amenity === 'animal_shelter') return 'shelter';
+  if (t.leisure === 'dog_park') return 'dogpark';
   if (t.natural === 'beach') return 'beach';
   if (/^(attraction|viewpoint|museum|zoo|aquarium|gallery)$/.test(t.tourism || '')) return 'sights';
   if (isHalal) return 'halal';

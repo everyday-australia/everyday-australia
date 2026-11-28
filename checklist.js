@@ -14,7 +14,7 @@
   } };
   var box = document.getElementById('mylists'); if (!box) return;
   function el(t, cls, txt) { var n = document.createElement(t); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
-  function asText(c) { return c.title + '\n' + c.steps.map(function (s, i) { return (c.done.indexOf(i) >= 0 ? '[x] ' : '[ ] ') + (i + 1) + '. ' + s; }).join('\n') + '\n\nMade with Everyday Australia'; }
+  function asText(c) { return c.title + '\n' + c.steps.map(function (s, i) { return (c.done.indexOf(i) >= 0 ? '[x] ' : '[ ] ') + (i + 1) + '. ' + s; }).join('\n') + '\n\nMade with AusSteps'; }
   function render() {
     var l = load(); box.textContent = '';
     if (!l.length) { box.appendChild(el('p', 'mut', 'No checklists yet. Make one above, or ask for help with any task on the Ask page and tap Save as my checklist.')); return; }

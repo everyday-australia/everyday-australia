@@ -1,4 +1,4 @@
-/* Everyday Australia: find cheap halal food near you (opens a Google Maps search). Only your suburb is saved, on this device. */
+/* AusSteps: find cheap halal food near you (opens a Google Maps search). Only your suburb is saved, on this device. */
 (function () {
   var d = document;
   function $(id) { return d.getElementById(id); }

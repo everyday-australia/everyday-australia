@@ -1,4 +1,4 @@
-/* Everyday Australia: small in-page tools for many sections. Each runs only if its box is on the page. Saved on this device only. */
+/* AusSteps: small in-page tools for many sections. Each runs only if its box is on the page. Saved on this device only. */
 (function () {
   'use strict';
   var d = document;
@@ -11,7 +11,7 @@
   function input(ph, type, lbl) { var i = el('input'); i.placeholder = ph; if (type) i.type = type; i.setAttribute('aria-label', lbl || ph); return i; }
   function ics(name, evs) {
     var stamp = ld().replace(/-/g, '') + 'T000000Z', body = evs.map(function (e, i) { return ['BEGIN:VEVENT', 'UID:ea-' + name + '-' + i + '-' + Date.now() + '@everydayaustralia', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + e.date.replace(/-/g, ''), e.rule ? 'RRULE:' + e.rule : '', 'SUMMARY:' + e.title.replace(/[,;\\\n]/g, ' '), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Reminder', 'TRIGGER:-P' + (e.before || 1) + 'D', 'END:VALARM', 'END:VEVENT'].filter(Boolean).join('\r\n'); }).join('\r\n');
-    var a = d.createElement('a'); a.href = URL.createObjectURL(new Blob(['BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Everyday Australia//EN\r\n' + body + '\r\nEND:VCALENDAR\r\n'], { type: 'text/calendar' })); a.download = name + '.ics'; d.body.appendChild(a); a.click(); a.remove();
+    var a = d.createElement('a'); a.href = URL.createObjectURL(new Blob(['BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//AusSteps//EN\r\n' + body + '\r\nEND:VCALENDAR\r\n'], { type: 'text/calendar' })); a.download = name + '.ics'; d.body.appendChild(a); a.click(); a.remove();
   }
   // ---------- Renewals tracker (government, insurance) ----------
   function renewals(box, key, presets, intro) {

@@ -97,11 +97,11 @@ window.EA_MY={"who": [{"id": "baby", "links": [["Step by step: having a baby", "
   document.getElementById('myimport').addEventListener('change', function (ev) {
     var f = ev.target.files && ev.target.files[0]; ev.target.value = '';
     if (!f) return;
-    if (f.size > 500000) { say('That file is too big to be an Everyday Australia backup.', true); return; }
+    if (f.size > 500000) { say('That file is too big to be an AusSteps backup.', true); return; }
     var r = new FileReader();
     r.onload = function () {
       var j; try { j = JSON.parse(r.result); } catch (e) { say('That file is not a valid backup.', true); return; }
-      if (!j || j.app !== 'everyday-australia' || typeof j.data !== 'object' || !j.data) { say('That file is not an Everyday Australia backup.', true); return; }
+      if (!j || j.app !== 'everyday-australia' || typeof j.data !== 'object' || !j.data) { say('That file is not an AusSteps backup.', true); return; }
       var n = 0;
       Object.keys(j.data).forEach(function (k) {
         var v = j.data[k];

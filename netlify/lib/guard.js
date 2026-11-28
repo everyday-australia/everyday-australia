@@ -1,4 +1,4 @@
-// Shared protection for every Everyday Australia server function.
+// Shared protection for every AusSteps server function.
 // - Only this website may call the functions (checks the Origin or Referer header against the site's own host).
 //   Extra allowed sites can be listed in the ALLOWED_ORIGINS environment variable, comma separated.
 // - Limits how often one visitor can call a function, and how many calls all visitors can make per day.

@@ -1,4 +1,4 @@
-/* Everyday Australia: Tradie finder */
+/* AusSteps: Tradie finder */
 (function () {
   var d = document, pos = null;
   function $(id) { return d.getElementById(id); }

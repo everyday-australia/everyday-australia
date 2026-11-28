@@ -1,4 +1,4 @@
-# Everyday Australia
+# AusSteps
 
 > Free guides, calculators and direct links for daily life in Australia: renting, banking, insurance, transport, parcels, health, schools, jobs, tax, every state and territory. Content is written in plain English from official sources, which are listed on each guide.
 
@@ -123,7 +123,7 @@
 - [Years 11 and 12 subjects and syllabus in every state](https://everyday-australia.netlify.app/study-senior-subjects-by-state.html): HSC, VCE, QCE, WACE, SACE, NTCET, TCE and ACT certificate rules, official subject lists and how the ATAR works.
 - [Everyday law in Australia: your rights and free legal help](https://everyday-australia.netlify.app/legal-hub-australia.html): Work, renting, refunds, family, wills, fines, discrimination, privacy and scams, with Legal Aid and tribunals in every state.
 - [Scholarships and money for study in Australia](https://everyday-australia.netlify.app/study-scholarships-australia.html): Teaching and nursing payments, regional students, First Nations, free TAFE, research and international scholarships.
-- [Everyday Australia browser extension (coming soon)](https://everyday-australia.netlify.app/browser-extension.html): Search from your toolbar, get help with the page you are on, and quick tools, in Chrome, Edge, Firefox and Safari.
+- [AusSteps browser extension (coming soon)](https://everyday-australia.netlify.app/browser-extension.html): Search from your toolbar, get help with the page you are on, and quick tools, in Chrome, Edge, Firefox and Safari.
 - [Local jobs, wanted ads and services (Buy and sell)](https://everyday-australia.netlify.app/market.html): Post or find casual local jobs (minimum wage or above), wanted-to-buy ads, and services like tutors and cleaners. Free and family friendly.
 - [Who offers what: courses, careers and every university](https://everyday-australia.netlify.app/study-who-offers-what.html): How to study nursing, medicine, teaching, engineering, IT, law, trades and more, official lists of accredited courses, and every university by state.
 - [TAFE, apprenticeships and schools in every state](https://everyday-australia.netlify.app/study-tafe-schools.html): Every state TAFE, apprenticeships, free English classes (AMEP), school finders, selective schools, distance and home education, homework help.
@@ -159,4 +159,6 @@
 - [Trip planner and packing list for Australia](https://everyday-australia.netlify.app/visiting-australia-first-time-guide.html#t-trip-s): Plan each day of your trip with maps and places to eat, and get a packing list for the season.
 - [Invoice maker and business money log](https://everyday-australia.netlify.app/start-a-small-business-abn-gst.html#t-biz-s): Make invoices with or without GST and track money in and out with a GST estimate.
 - [Find a cheaper mobile plan: compare and switch](https://everyday-australia.netlify.app/mobile-plans-compare.html): Work out what plan you need, see current plans, compare side by side and see your yearly saving.
-- [Is everything on Everyday Australia halal?](https://everyday-australia.netlify.app/about.html): Yes. Everything on Everyday Australia follows halal principles: no alcohol, pork, gambling, interest-based products or buy now pay later, and food deals come only from certified venues.
+- [Is everything on AusSteps halal?](https://everyday-australia.netlify.app/about.html): Yes. Everything on AusSteps follows halal principles: no alcohol, pork, gambling, interest-based products or buy now pay later, and food deals come only from certified venues.
+- [Pets in Australia: adopt, vets, food safety and rules](https://everyday-australia.netlify.app/pets-australia.html): Find a pet to adopt, vets, pet shops, shelters and dog parks near you, dangerous foods, microchip and registration rules by state, costs and care reminders.
+- [Can my pet eat this? Pet food safety checker](https://everyday-australia.netlify.app/pets-australia.html#food): Type a food, plant or medicine to see if it is dangerous for dogs and cats, with the Animal Poisons Helpline number.

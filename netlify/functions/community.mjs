@@ -1,4 +1,4 @@
-// Netlify Function: Everyday Australia community (live chat rooms, ideas, and checked image/PDF sharing).
+// Netlify Function: AusSteps community (live chat rooms, ideas, and checked image/PDF sharing).
 // Storage: Netlify Blobs (built in to Netlify, no extra account). Moderation: Claude checks every message and file.
 // Environment variables (Netlify > Site configuration > Environment variables):
 //   ANTHROPIC_API_KEY         used for the automatic checks (already set for the Ask tool). Without it, everything waits for the admin.
@@ -55,7 +55,7 @@ function privateInfo(t) {
   return '';
 }
 
-const RULES = 'You moderate a public community on Everyday Australia, a halal, family-friendly website for people living in Australia. ' +
+const RULES = 'You moderate a public community on AusSteps, a halal, family-friendly website for people living in Australia. ' +
   'Posts can be in any language; judge them by their meaning in that language. Decide if the post may be shown to everyone. Reply with JSON only: {"decision":"allow"|"hold"|"block","reason":"short plain reason for the poster"}. ' +
   'block: hate or discrimination, harassment, bullying or threats; sexual or adult content; graphic violence; anything illegal or helping crime (fraud, fake documents, drugs, weapons, hacking); scams, spam, selling or advertising; ' +
   'sharing someone else\'s private details (phone, address, ID numbers, photos of private people); promoting gambling, alcohol, interest-based loans or pork; promoting self-harm or eating disorders; extremist content; malware or suspicious downloads. ' +

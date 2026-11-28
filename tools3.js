@@ -1,4 +1,4 @@
-/* Everyday Australia: Kids star chart, trip planner and packing list, invoice maker and business log. Saved on this device only. */
+/* AusSteps: Kids star chart, trip planner and packing list, invoice maker and business log. Saved on this device only. */
 (function () {
   'use strict';
   var d = document;
@@ -34,7 +34,7 @@
       });
       t.appendChild(tbd); w.appendChild(t); c.appendChild(w);
       var goal = K.tasks.length * 5; c.appendChild(el('p', total >= goal ? 'dok' : 'lead2', total + ' stars this week' + (total >= goal ? '. Amazing week, well done ' + kid + '!' : '. Goal: ' + goal + ' stars.')));
-      if (total >= goal && window.EACard) { var sh = el('button', 'btn', 'Make a well done card'); sh.type = 'button'; sh.onclick = function () { window.EACard.share(window.EACard.make({ tag: 'Star of the week', title: 'Well done ' + kid + '!', lines: [total + ' stars this week', 'Keep it up!'], theme: 'purple', foot: 'Star chart: Everyday Australia' }), 'well-done'); }; c.appendChild(sh); }
+      if (total >= goal && window.EACard) { var sh = el('button', 'btn', 'Make a well done card'); sh.type = 'button'; sh.onclick = function () { window.EACard.share(window.EACard.make({ tag: 'Star of the week', title: 'Well done ' + kid + '!', lines: [total + ' stars this week', 'Keep it up!'], theme: 'purple', foot: 'Star chart: AusSteps' }), 'well-done'); }; c.appendChild(sh); }
       var rm = el('button', 'chip', 'Remove ' + kid); rm.type = 'button'; rm.onclick = function () { if (window.confirm && !window.confirm('Remove ' + kid + '?')) return; K.kids = K.kids.filter(function (x) { return x !== kid; }); jset('ea_stars', K); chart(); }; c.appendChild(rm);
       ks.appendChild(c);
     });
@@ -59,7 +59,7 @@
       [mp, hf, rm].forEach(function (x) { a.appendChild(x); }); c.appendChild(a); p.appendChild(c);
     });
     var ad = el('button', 'btn', 'Add a day'); ad.type = 'button'; ad.onclick = function () { if (T.days.length < 60) { T.days.push({}); jset('ea_trip', T); plan(p); } }; p.appendChild(ad);
-    if (T.days.length) { var pr = el('button', 'btn', 'Print my plan'); pr.type = 'button'; pr.onclick = function () { var w = window.open('', '_blank'); if (!w) return; w.document.write('<!doctype html><meta charset="utf-8"><title>Trip plan</title><style>body{font:12pt system-ui,sans-serif;max-width:180mm;margin:10mm auto}h2{font-size:13pt;border-bottom:1px solid #999}</style><h1>My trip plan</h1>' + T.days.map(function (dy, i) { return '<h2>Day ' + (i + 1) + ': ' + esc(dy.w) + '</h2><p>' + esc(dy.p).replace(/\n/g, '<br>') + '</p>'; }).join('') + '<p>Emergency: 000. Made with Everyday Australia.</p><script>setTimeout(function(){print()},300)<\/script>'); w.document.close(); }; p.appendChild(pr); }
+    if (T.days.length) { var pr = el('button', 'btn', 'Print my plan'); pr.type = 'button'; pr.onclick = function () { var w = window.open('', '_blank'); if (!w) return; w.document.write('<!doctype html><meta charset="utf-8"><title>Trip plan</title><style>body{font:12pt system-ui,sans-serif;max-width:180mm;margin:10mm auto}h2{font-size:13pt;border-bottom:1px solid #999}</style><h1>My trip plan</h1>' + T.days.map(function (dy, i) { return '<h2>Day ' + (i + 1) + ': ' + esc(dy.w) + '</h2><p>' + esc(dy.p).replace(/\n/g, '<br>') + '</p>'; }).join('') + '<p>Emergency: 000. Made with AusSteps.</p><script>setTimeout(function(){print()},300)<\/script>'); w.document.close(); }; p.appendChild(pr); }
     p.appendChild(el('p', 'mut', 'Saved on this phone. Opening times change: check each place before you go.'));
   }], ['Packing list', function pack(p) {
     p.textContent = ''; var P = jget('ea_pack', { m: '', where: [], done: {} });

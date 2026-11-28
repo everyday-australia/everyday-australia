@@ -1,4 +1,4 @@
-/* Everyday Australia: Life moments. Adds "Save to My checklists" to each journey. Saved only on this device. */
+/* AusSteps: Life moments. Adds "Save to My checklists" to each journey. Saved only on this device. */
 (function () {
   var d = document;
   d.querySelectorAll('section.journey').forEach(function (s) {

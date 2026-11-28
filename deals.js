@@ -1,4 +1,4 @@
-/* Everyday Australia: halal food deals. Live feed, redeem codes with QR, favourites, and a venue area.
+/* AusSteps: halal food deals. Live feed, redeem codes with QR, favourites, and a venue area.
    Talks to the site's own deals service (Netlify function). No money passes through the site. */
 (function () {
   'use strict';
@@ -32,7 +32,7 @@
   }
   function render() {
     grid.textContent = '';
-    if (offline) { msg.textContent = 'Live deals start once Everyday Australia is on its own web address. Until then, use the map search above.'; return; }
+    if (offline) { msg.textContent = 'Live deals start once AusSteps is on its own web address. Until then, use the map search above.'; return; }
     var q = fq.value.trim().toLowerCase(), favs = jget('ea_dfav', []);
     var items = all.filter(function (x) { return (!fc.value || x.cuisine === fc.value) && (!fk.value || x.kind === fk.value || x.kind === 'both') && (!fn.checked || x.live) && (!q || (x.venue + ' ' + x.suburb + ' ' + x.title + ' ' + x.cuisine).toLowerCase().indexOf(q) >= 0); });
     items.sort(function (a, b) { return (b.live - a.live) || ((favs.indexOf(b.vid) >= 0) - (favs.indexOf(a.vid) >= 0)) || (b.featured - a.featured) || (b.pct - a.pct); });
@@ -74,7 +74,7 @@
       var favs = jget('ea_dfav', []), fb = el('button', 'btn', favs.indexOf(v.id) >= 0 ? '♥ Saved' : '♡ Save venue'); fb.type = 'button';
       fb.onclick = function () { var f = jget('ea_dfav', []), i = f.indexOf(v.id); if (i >= 0) f.splice(i, 1); else f.push(v.id); jset('ea_dfav', f); var n = jget('ea_dfavn', {}); n[v.id] = v.name; jset('ea_dfavn', n); fb.textContent = i >= 0 ? '♡ Save venue' : '♥ Saved'; render(); };
       acts.appendChild(fb);
-      var sh = el('button', 'btn', 'Share'); sh.type = 'button'; sh.onclick = function () { var t = x.pct + '% off at ' + v.name + ' (' + v.suburb + '): ' + x.title + '. Deal on Everyday Australia'; if (navigator.share) navigator.share({ title: v.name, text: t, url: location.href.split('#')[0] }).catch(function () { }); else location.href = 'https://wa.me/?text=' + encodeURIComponent(t + ' ' + location.href.split('#')[0]); }; acts.appendChild(sh);
+      var sh = el('button', 'btn', 'Share'); sh.type = 'button'; sh.onclick = function () { var t = x.pct + '% off at ' + v.name + ' (' + v.suburb + '): ' + x.title + '. Deal on AusSteps'; if (navigator.share) navigator.share({ title: v.name, text: t, url: location.href.split('#')[0] }).catch(function () { }); else location.href = 'https://wa.me/?text=' + encodeURIComponent(t + ' ' + location.href.split('#')[0]); }; acts.appendChild(sh);
       body.appendChild(acts);
       var rbox = el('div', 'dredeem'); body.appendChild(rbox);
       if (x.live) { var rb = el('button', 'btn dbig', 'Redeem this deal'); rb.type = 'button'; rb.onclick = function () { redeem(x, v, rbox, rb); }; rbox.appendChild(rb); rbox.appendChild(el('p', 'mut', 'Redeem when you arrive. You get a one-time code to show at the counter before you pay.')); }
@@ -124,7 +124,7 @@
   function loadVenue() {
     vbox.textContent = ''; vbox.appendChild(el('p', 'mut', 'Loading...'));
     post('mine').then(function (j) { vbox.textContent = ''; if (!j.venue) venueForm(null); else dash(j); })
-      .catch(function (e) { vbox.textContent = ''; vbox.appendChild(el('p', 'note', 'The venue area works once Everyday Australia is on its own web address. Here is what venues will be able to do: post deals with times and a daily limit, show their best dishes and prices, and check customers\' codes at the counter. Free.')); });
+      .catch(function (e) { vbox.textContent = ''; vbox.appendChild(el('p', 'note', 'The venue area works once AusSteps is on its own web address. Here is what venues will be able to do: post deals with times and a daily limit, show their best dishes and prices, and check customers\' codes at the counter. Free.')); });
   }
   function venueForm(v) {
     vbox.textContent = '';
