@@ -17,6 +17,7 @@ const CATS = [
   {id: 'parking', name: 'Parking', q: ['nwr["amenity"="parking"]'], on: false, check: null},
   {id: 'police', name: 'Police stations', q: ['nwr["amenity"="police"]'], on: false, check: null},
   {id: 'library', name: 'Libraries', q: ['nwr["amenity"="library"]'], on: false, check: null},
+  {id: 'bank', name: 'Banks and money transfer', q: ['nwr["amenity"="bank"]', 'nwr["amenity"="money_transfer"]', 'nwr["amenity"="bureau_de_change"]'], on: false, check: null},
   {id: 'supermarket', name: 'Supermarkets and groceries', q: ['nwr["shop"~"^(supermarket|greengrocer|convenience)$"]'], on: false, check: ['How to save on groceries', 'groceries-shopping-australia.html']},
   {id: 'halal', name: 'Halal food and butchers', q: ['nwr["diet:halal"~"^(yes|only)$"]', 'nwr["shop"="butcher"]["butcher"="halal"]'], on: false, check: ['Halal certification explained', 'groceries-shopping-australia.html#halal-food']},
   {id: 'shops', name: 'Shopping centres and department stores', q: ['nwr["shop"~"^(mall|department_store|variety_store)$"]'], on: false, check: ['Your rights: refunds and lay-by', 'consumer-rights-refunds-australia.html']},
@@ -63,6 +64,7 @@ function classify(t, chosen = []) {
   if (t.amenity === 'parking') return 'parking';
   if (t.amenity === 'police') return 'police';
   if (t.amenity === 'library') return 'library';
+  if (t.amenity === 'bank' || t.amenity === 'money_transfer' || t.amenity === 'bureau_de_change') return 'bank';
   if (/^(supermarket|greengrocer|convenience)$/.test(t.shop || '')) return 'supermarket';
   if (/^(mall|department_store|variety_store)$/.test(t.shop || '')) return 'shops';
   if (/^(hardware|doityourself)$/.test(t.shop || '')) return 'hardware';
