@@ -104,7 +104,7 @@ function showMap(items) {
   if (!window.L) { $('nmap').innerHTML = '<p class="mut" style="padding:12px">Map could not load. The list below still works.</p>'; return; }
   if (!map) {
     map = L.map('nmap', {scrollWheelZoom: false});
-    L.tileLayer(TILES, {maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | Search: Nominatim | <a href="https://www.openstreetmap.org/fixthemap">Report a map issue</a>'}).addTo(map);
+    L.tileLayer(TILES, {maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | Search: Nominatim, Photon | <a href="https://www.openstreetmap.org/fixthemap">Report a map issue</a>'}).addTo(map);
   }
   if (layer) layer.remove();
   layer = L.layerGroup().addTo(map);
@@ -216,4 +216,7 @@ if (fbox) {
     }
   });
 }
+
+if (window.EA_placeSuggest) window.EA_placeSuggest($('place'), (la, lo, name) => { status('Finding ' + name + '…'); search(la, lo, name); });
+{ const pp = qp.get('place'); if (pp) { $('place').value = pp.slice(0, 120); setTimeout(() => $('nform').requestSubmit ? $('nform').requestSubmit() : $('nform').dispatchEvent(new Event('submit', {cancelable: true})), 400); } }
 }
