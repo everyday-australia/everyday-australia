@@ -23,5 +23,5 @@ Allow: /
 User-agent: Bingbot
 Allow: /
 
-Sitemap: https://everyday-australia.netlify.app/sitemap.xml
-# AI summary of every page and tool: https://everyday-australia.netlify.app/llms.txt
+Sitemap: https://aussteps.netlify.app/sitemap.xml
+# AI summary of every page and tool: https://aussteps.netlify.app/llms.txt
