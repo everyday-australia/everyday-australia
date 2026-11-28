@@ -698,6 +698,9 @@ var EA_NAV = [
     var tools = el('div', 'app-tools');
     ['.stpickw', '.langbtn', '.easybtn'].forEach(function (s) { var n = top.querySelector(s); if (n) tools.appendChild(n); });
     var ask = el('a', 'app-ask', ic('ask', 20) + '<span>Ask</span>'); ask.href = 'ask.html';
+    var twa = false; try { if (d.referrer.indexOf('android-app://com.aussteps.app') === 0) sessionStorage.setItem('ea_twa', '1'); twa = sessionStorage.getItem('ea_twa') === '1'; } catch (e) {}
+    if (twa) d.body.classList.add('twa');
+    if (!twa && page !== 'support.html') { var sup = el('a', 'app-sup', '<span aria-hidden="true">\u2665</span><span>Support</span>'); sup.href = 'support.html'; sup.title = 'Donate or become a supporter'; tools.insertBefore(sup, tools.firstChild); }
     tools.appendChild(ask);
     top.appendChild(tools);
     var brand = top.querySelector('.brand'); if (brand) brand.innerHTML = '<span>AusSteps</span>';
