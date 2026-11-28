@@ -31,5 +31,29 @@
   "lifestyle",
   "utilities",
   "education"
+ ],
+ "orientation": "portrait",
+ "screenshots": [
+  {
+   "src": "screenshots/1-home.jpg",
+   "sizes": "1080x1919",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "Home"
+  },
+  {
+   "src": "screenshots/2-pets.jpg",
+   "sizes": "1080x1919",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "Pets"
+  },
+  {
+   "src": "screenshots/3-mobile-plans.jpg",
+   "sizes": "1080x1919",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "Mobile plans"
+  }
  ]
 }

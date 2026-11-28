@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.aussteps.app",
+        "sha256_cert_fingerprints": ["0F:63:1B:0F:02:B2:48:4A:47:A1:46:7F:16:AD:7E:9E:D3:2E:43:85:7E:CF:FE:97:E3:AB:AF:54:92:EB:EF:D9"]
+      }
+    }]
