@@ -653,7 +653,7 @@ var EA_NAV = [
     { h: 'Life events', l: [['separation-divorce-family-law-help.html', 'Separation and divorce'], ['wills-death-divorce-life-events.html', 'Marriage, wills and death'], ['age-pension-aged-care-ndis-carers.html', 'Age Pension, aged care and NDIS'], ['passport-citizenship-voting-australia.html', 'Passports, citizenship and voting'], ['legal-help-directory-australia.html', 'Free legal help'], ['community-faith-directory-australia.html', 'Community and faith']] }
   ]},
   { id: 'transport', label: 'Transport and travel', intro: 'Driving, tolls, cars, flights and visiting Australia.', icon: 'car', groups: [
-    { h: 'Live trips', l: [['get-around.html', 'Plan a trip: train, bus, Uber, traffic']] },
+    { h: 'Live trips', l: [['travel-transport-freight-australia.html#getting-around-cities', 'Plan a trip: train, bus, Uber, traffic']] },
     { h: 'Driving', l: [['nsw-driver-licence-overseas-conversion.html', 'Overseas licence in NSW'], ['buying-a-used-car-rego-ppsr.html', 'Buying a used car'], ['nsw-roads-traffic-tolls-cameras.html', 'Roads, tolls and cameras'], ['nsw-unpaid-tolls-fines.html', 'Unpaid tolls and fines'], ['transport-travel-directory-australia.html', 'Transport directory']] },
     { h: 'Travel', l: [['travel-transport-freight-australia.html', 'Flights, trains, hotels and freight'], ['travel-transport-freight-directory.html', 'Travel and freight directory'], ['visiting-australia-first-time-guide.html', 'Visiting Australia: first time'], ['visiting-australia-safety-getting-around.html', 'Getting around as a visitor'], ['beaches-sightseeing-australia.html', 'Beaches and sightseeing'], ['places-to-visit-beaches-australia.html', 'Places to visit directory']] }
   ]},
@@ -797,7 +797,7 @@ var EA_NAV = [
       var n = 0; s.groups.forEach(function (g) { n += g.l.length; });
       return '<a href="#' + s.id + '" class="t-' + TINT[s.id] + '"><span class="ti">' + ic(s.icon, 30) + '</span><b>' + esc(s.label) + '</b><small>' + n + ' pages</small></a>';
     }).join('');
-    var Q = [['get-around.html', 'train', 'Plan a trip', 'amber'], ['ask.html', 'ask', 'Ask a question', 'violet'], ['near-me.html', 'pin', 'Near me', 'teal'], ['emergency-numbers-australia.html', 'sos', 'Emergency', 'red'], ['reminders.html', 'bell', 'Reminders', 'blue'], ['my.html', 'star', 'My page', 'blue']];
+    var Q = [['travel-transport-freight-australia.html#getting-around-cities', 'train', 'Plan a trip', 'amber'], ['ask.html', 'ask', 'Ask a question', 'violet'], ['near-me.html', 'pin', 'Near me', 'teal'], ['emergency-numbers-australia.html', 'sos', 'Emergency', 'red'], ['reminders.html', 'bell', 'Reminders', 'blue'], ['my.html', 'star', 'My page', 'blue']];
     d.getElementById('ea-quick').innerHTML = Q.map(function (q) { return '<a href="' + q[0] + '" class="t-' + q[3] + '"><span class="ti">' + ic(q[1], 22) + '</span><span>' + esc(q[2]) + '</span></a>'; }).join('');
     var homeV = d.getElementById('v-home'), secV = d.getElementById('v-sec');
     function route() {

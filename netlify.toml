@@ -1,3 +1,14 @@
 [build]
   publish = "."
   functions = "netlify/functions"
+
+# Old "Plan a trip" link: page was never built, send visitors to the travel guide
+[[redirects]]
+  from = "/get-around.html"
+  to = "/travel-transport-freight-australia#getting-around-cities"
+  status = 301
+
+[[redirects]]
+  from = "/get-around"
+  to = "/travel-transport-freight-australia#getting-around-cities"
+  status = 301
