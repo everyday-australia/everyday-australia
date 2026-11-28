@@ -99,16 +99,19 @@
       ['Receipt book', 'receipt book', 'Handy backup to digital receipts.'],
       ['Business card holder', 'business card holder', 'Keep cards neat for markets and meetings.']]]
   };
-  var A = window.EA_AFF || {}, tag = A.amazon || '';
+  var IMG = {moving: '1624137527136-66e631bdaa0e', arrival: '1523482580672-f109ba8cb9be', emergency: '1624638760852-8ede1666ab07', kids: '1580582932707-520aed937b7b', study: '1580582932707-520aed937b7b',
+    cooking: '1466637574441-749b8f19452f', groceries: '1542838132-92c53300491e', pets: '1520038410233-7141be7e6f97', business: '1725258080098-727051947997', energy: '1534951009808-766178b47a4f'};
+  var A = window.EA_AFF || {}, tag = A.amazon || '', ebay = A.ebay || '';
   document.querySelectorAll('[data-picks]').forEach(function (box) {
     var d = P[box.getAttribute('data-picks')]; if (!d) return;
-    var h = '<h2>' + d[0] + '</h2><ul class="kit">';
+    var k = box.getAttribute('data-picks'), im = IMG[k];
+    var h = (im ? '<div class="pkhero"><img src="https://images.unsplash.com/photo-' + im + '?auto=format&fit=crop&w=1000&q=65" alt="" loading="lazy" decoding="async"></div>' : '') + '<h2>' + d[0] + '</h2><ul class="kit pkgrid">';
     d[1].forEach(function (it) {
       var u = 'https://www.amazon.com.au/s?k=' + encodeURIComponent(it[1]).replace(/%20/g, '+') + (tag ? '&tag=' + encodeURIComponent(tag) : '');
-      var e = 'https://www.ebay.com.au/sch/i.html?_nkw=' + encodeURIComponent(it[1]).replace(/%20/g, '+');
-      h += '<li><span><b>' + it[0] + '</b><br><span class="mut">' + it[2] + '</span></span><span class="kitl"><a href="' + u + '" target="_blank" rel="' + (tag ? 'sponsored nofollow noopener' : 'noopener') + '">Amazon</a><a href="' + e + '" target="_blank" rel="noopener">eBay</a></span></li>';
+      var e = 'https://www.ebay.com.au/sch/i.html?_nkw=' + encodeURIComponent(it[1]).replace(/%20/g, '+') + (ebay ? '&mkcid=1&mkrid=705-53470-19255-0&siteid=15&campid=' + encodeURIComponent(ebay) + '&toolid=10001&mkevt=1' : '');
+      h += '<li><span><b>' + it[0] + '</b><br><span class="mut">' + it[2] + '</span></span><span class="kitl"><a href="' + u + '" target="_blank" rel="' + (tag ? 'sponsored nofollow noopener' : 'noopener') + '">Amazon</a><a href="' + e + '" target="_blank" rel="' + (ebay ? 'sponsored nofollow noopener' : 'noopener') + '">eBay</a></span></li>';
     });
-    h += '</ul><p class="affdisc">' + (tag ? 'We may earn a small commission from Amazon links, at no extra cost to you. It never changes what we recommend. ' : '') + 'Links open shop searches so you can compare prices and reviews yourself. Check sellers and labels before you buy. <a href="halal-picks.html">More useful picks</a></p>';
-    box.innerHTML = h;
+    h += '</ul><p class="affdisc">' + ((tag || ebay) ? 'We may earn a small commission from shop links, at no extra cost to you. It never changes what we recommend. ' : '') + 'Links open shop searches so you can compare prices and reviews yourself. Check sellers and labels before you buy. <a href="halal-picks.html">More useful picks</a></p>';
+    box.innerHTML = h; var pi = box.querySelector('.pkhero img'); if (pi) pi.addEventListener('error', function () { pi.parentNode.remove(); });
   });
 })();
