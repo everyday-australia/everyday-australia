@@ -7,7 +7,7 @@
  "background_color": "#ffffff",
  "theme_color": "#00a86b",
  "lang": "en-AU",
- "description": "Plain-English guides to Australian rules with official sources, plus 28 free calculators for home, energy, cars, DIY and money.",
+ "description": "Step-by-step help for everyday life in Australia: plain-English guides with official sources, free calculators, checklists, maps and tools.",
  "icons": [
   {
    "src": "icons/icon-192.png",
@@ -25,5 +25,11 @@
    "type": "image/png",
    "purpose": "maskable"
   }
+ ],
+ "id": "/",
+ "categories": [
+  "lifestyle",
+  "utilities",
+  "education"
  ]
 }
