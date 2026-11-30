@@ -1226,3 +1226,10 @@ ul.az li>a b{font-size:16.5px}
 .cards a{border:0!important;border-radius:16px!important;background:var(--card)!important;box-shadow:var(--shadow);padding:14px!important;font-weight:800}
 .cards a span{font-weight:400;margin-top:4px}
 section.azc>h2,main>h2{scroll-margin-top:80px}
+
+/* Google ratings on Near Me */
+.ncat .grate{margin:6px 0 4px}
+.grlist{list-style:decimal;padding-left:1.4em}
+.grstar{color:#e8a200;letter-spacing:1px}
+.gropen{color:#0a7a3d;font-weight:600}
+.grattr{font-size:.85em}

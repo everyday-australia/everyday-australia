@@ -105,7 +105,7 @@
   document.querySelectorAll('[data-picks]').forEach(function (box) {
     var d = P[box.getAttribute('data-picks')]; if (!d) return;
     var k = box.getAttribute('data-picks'), im = IMG[k];
-    var h = (im ? '<div class="pkhero"><img src="https://images.unsplash.com/photo-' + im + '?auto=format&fit=crop&w=1000&q=65" alt="" loading="lazy" decoding="async"></div>' : '') + '<h2>' + d[0] + '</h2><ul class="kit pkgrid">';
+    var h = (im ? '<div class="pkhero"><img src="/.netlify/images?url=' + encodeURIComponent('https://images.unsplash.com/photo-' + im + '?fit=crop&w=1000') + '&w=1000&q=65" alt="" loading="lazy" decoding="async"></div>' : '') + '<h2>' + d[0] + '</h2><ul class="kit pkgrid">';
     d[1].forEach(function (it) {
       var u = 'https://www.amazon.com.au/s?k=' + encodeURIComponent(it[1]).replace(/%20/g, '+') + (tag ? '&tag=' + encodeURIComponent(tag) : '');
       var e = 'https://www.ebay.com.au/sch/i.html?_nkw=' + encodeURIComponent(it[1]).replace(/%20/g, '+') + (ebay ? '&mkcid=1&mkrid=705-53470-19255-0&siteid=15&campid=' + encodeURIComponent(ebay) + '&toolid=10001&mkevt=1' : '');

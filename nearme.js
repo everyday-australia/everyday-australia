@@ -158,9 +158,11 @@ async function search(lat, lon, label) {
   $('nres').innerHTML = CATS.filter(c => chosen.includes(c.id)).map(c => {
     const list = uniq.filter(i => i.cat === c.id); if (!list.length) return '';
     const more = c.check ? '<a class="chk" href="' + c.check[1] + '" rel="noopener">How to check quality: ' + esc(c.check[0]) + '</a>' : '';
-    return '<section class="ncat"><h2>' + esc(c.name) + ' <span class="mut">(' + list.length + ')</span></h2>' + more + '<ul class="nlist">' + list.slice(0, 25).map(i =>
+    return '<section class="ncat"><h2>' + esc(c.name) + ' <span class="mut">(' + list.length + ')</span></h2>' + more +
+      '<button type="button" class="btn grate" data-q="' + esc(c.name + ' near ' + label) + '" data-lat="' + center[0] + '" data-lng="' + center[1] + '">Best rated on Google</button><div class="grout"></div><ul class="nlist">' + list.slice(0, 25).map(i =>
       '<li><div><b>' + esc(i.name) + '</b> <span class="dist">' + i.d.toFixed(1) + ' km</span>' + (i.addr ? '<br><span class="mut">' + esc(i.addr) + '</span>' : '') + (i.hours ? '<br><span class="mut">Hours: ' + esc(i.hours) + '</span>' : '') + '</div>' +
       '<div class="nact"><a href="https://www.google.com/maps/dir/?api=1&destination=' + i.lat + ',' + i.lon + '" rel="noopener">Directions</a>' +
+      '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(i.name + ' ' + (i.addr || label)) + '" rel="noopener" target="_blank">Google reviews \u2197</a>' +
       (i.phone ? '<a href="tel:' + esc(i.phone.replace(/[^+0-9]/g, '')) + '">' + esc(i.phone) + '</a>' : '') +
       (/^https?:\/\//.test(i.web) ? '<a href="' + esc(i.web) + '" rel="noopener nofollow">Website</a>' : '') + '</div></li>').join('') + '</ul></section>';
   }).join('');
@@ -232,3 +234,27 @@ if (fbox) {
 if (window.EA_placeSuggest) window.EA_placeSuggest($('place'), (la, lo, name) => { status('Finding ' + name + '…'); search(la, lo, name); });
 { const pp = qp.get('place'); if (pp) { $('place').value = pp.slice(0, 120); setTimeout(() => $('nform').requestSubmit ? $('nform').requestSubmit() : $('nform').dispatchEvent(new Event('submit', {cancelable: true})), 400); } }
 }
+
+// Best rated on Google: shown only when someone taps the button (each look-up uses the site's monthly Google allowance).
+// Needs GOOGLE_PLACES_KEY in Netlify. Without it, the button opens the same search in Google Maps instead.
+const gesc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const stars = r => { const n = Math.round(r * 2) / 2; return '\u2605'.repeat(Math.floor(n)) + (n % 1 ? '\u00bd' : ''); };
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('.grate'); if (!b) return;
+  const out = b.nextElementSibling, q = b.dataset.q;
+  const gm = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+  b.disabled = true; out.innerHTML = '<p class="nstatus">Getting Google ratings\u2026</p>';
+  try {
+    const r = await tfetch('/.netlify/functions/places?q=' + encodeURIComponent(q) + '&lat=' + b.dataset.lat + '&lng=' + b.dataset.lng, {}, 8000);
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    if (!j.results || !j.results.length) { out.innerHTML = '<p class="nstatus">No Google ratings found here. <a href="' + gm + '" target="_blank" rel="noopener">Open in Google Maps \u2197</a></p>'; return; }
+    out.innerHTML = '<ol class="nlist grlist">' + j.results.map(p => '<li><div><b>' + gesc(p.name) + '</b>' +
+      (p.rating ? ' <span class="grstar" aria-label="' + p.rating + ' out of 5 stars">' + stars(p.rating) + '</span> <b>' + Number(p.rating).toFixed(1) + '</b> <span class="mut">(' + Number(p.count || 0).toLocaleString('en-AU') + ' Google reviews)</span>' : ' <span class="mut">No Google rating yet</span>') +
+      (p.open === true ? ' <span class="gropen">Open now</span>' : p.open === false ? ' <span class="mut">Closed now</span>' : '') +
+      (p.address ? '<br><span class="mut">' + gesc(p.address) + '</span>' : '') + '</div>' +
+      (/^https:\/\//.test(p.url || '') ? '<div class="nact"><a href="' + gesc(p.url) + '" target="_blank" rel="noopener">Reviews on Google Maps \u2197</a></div>' : '') + '</li>').join('') +
+      '</ol><p class="mut grattr">Ratings from Google Maps, sorted by rating and number of reviews. A high rating from only a few reviews counts for less.</p>';
+  } catch (err) { if (window.console) console.warn('ratings', err);  window.open(gm, '_blank', 'noopener'); out.innerHTML = '<p class="nstatus">Opened this search in Google Maps, where you can see the ratings.</p>'; }
+  finally { b.disabled = false; }
+});

@@ -2,6 +2,10 @@
   publish = "."
   functions = "netlify/functions"
 
+# Netlify Image CDN: page photos load through aussteps.com/.netlify/images (cached at the edge, WebP or AVIF).
+[images]
+  remote_images = ["https://images\\.unsplash\\.com/.*"]
+
 # Old "Plan a trip" link: page was never built, send visitors to the travel guide
 [[redirects]]
   from = "/get-around.html"
