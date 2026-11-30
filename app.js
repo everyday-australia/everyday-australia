@@ -400,7 +400,7 @@ if(gs&&gsr){let sel=-1;const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;
   function askPage(){
     var f = document.getElementById('askf'); if (!f) return;
     var q = document.getElementById('askq'), out = document.getElementById('askout'), mic = document.getElementById('askmic');
-    var sample = null, dict = null, history = [], serverOK = true; try { if (Date.now() - (+localStorage.getItem('ea_ai_off') || 0) < 6 * 36e5) serverOK = false; } catch (e) {}
+    var sample = null, dict = null, history = [], serverOK = true; try { if (Date.now() - (+localStorage.getItem('ea_ai_off') || 0) < 20 * 6e4) serverOK = false; } catch (e) {}
     cuse('sample').then(function(s){ sample = s; });
     cuse('dictation').then(function(d){ dict = d; if (d || window.SpeechRecognition || window.webkitSpeechRecognition) mic.hidden = false; });
     if (window.SpeechRecognition || window.webkitSpeechRecognition) mic.hidden = false;
@@ -457,6 +457,7 @@ if(gs&&gsr){let sel=-1;const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;
       items[0].classList.add('now');
     }
     var ctl = null;
+    q.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit', {cancelable: true})); } });
     f.addEventListener('submit', function(ev){
       ev.preventDefault();
       var text = q.value.trim(); if (!text) return;
@@ -466,6 +467,12 @@ if(gs&&gsr){let sel=-1;const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;
       var ow = document.getElementById('askwarn'); if (ow) ow.remove();
       q.value = '';
       var turn = el('div', 'aiturn'); turn.appendChild(el('p', 'aiq', text)); out.appendChild(turn);
+      if (/^(hi+|hello|hey|hiya|g'?day|salam|salaam|as+alamu? ?alaikum|assalamualaikum|as-salamu alaykum|good (morning|afternoon|evening)|thanks?( you)?|thank you)[\s!.,]*$/i.test(text)) {
+        var gr = el('div', 'aians'); var thanks = /^than/i.test(text);
+        gr.appendChild(el('p', '', thanks ? 'You are welcome. Ask me anything else, any time.' : (/sal|alai/i.test(text) ? 'Wa alaikum assalam! ' : 'Hi! ') + 'Ask me anything about everyday life in Australia, in your own words and in any language. For example:'));
+        if (!thanks) { var gb = el('div', 'airow'); ['How do I get a Medicare card?', 'How do I get my rental bond back?', 'Where can I find a bulk billing GP?', 'How do I check if a text is a scam?'].forEach(function (t) { var b = el('button', 'aibtn', t); b.type = 'button'; b.addEventListener('click', function () { askMore(t); }); gb.appendChild(b); }); gr.appendChild(gb); }
+        turn.appendChild(gr); return;
+      }
       var hits = rank(text + ' ' + (history.length ? history[0].content : ''));
       var ans = el('div', 'aians', 'Working on your answer…'); turn.appendChild(ans);
       var ctx = hits.map(function(it, i){ return '[' + (i + 1) + '] ' + it.t + ' (' + it.u + ')\n' + it.d + '\n' + String(it.x || '').slice(0, 700); }).join('\n\n');
@@ -576,10 +583,11 @@ var M={'nsw-public-holidays-2027.html':['hol','{AB} public holidays 2027','Publi
 'nsw-roads-traffic-tolls-cameras.html':['road','Getting around {F}','Public transport, tolls and roads in {F}.'],
 'beaches-sightseeing-australia.html':['all','Beaches and places to visit around Australia','Famous beaches and sights across Australia, how to get there, and beach and sun safety.'],
 'hiring-a-tradie-nsw-licences.html':['hide'],'nsw-first-home-buyer-stamp-duty.html':['hide'],'flood-storm-safety-nsw-ses.html':['hide']};
-main.querySelectorAll('a[href]').forEach(function(a){var key=a.dataset.oh||a.getAttribute('href'),m=M[key];if(!m||a.closest('.bnav,.foot,.gsr,.crumb'))return;if(!a.dataset.oh&&!a.querySelector('h2,h3,b')&&!a.closest('li'))return;
- var box=a.closest('article,li')||a;if(!a.dataset.oh){a.dataset.oh=key;a.dataset.oi=a.innerHTML;}
- a.innerHTML=a.dataset.oi;a.setAttribute('href',key);box.hidden=false;if(!s||s==='nsw'||!F[s])return;
+main.querySelectorAll('a[href]').forEach(function(a){var raw=a.dataset.oh||a.getAttribute('href')||'',key=raw.replace(/^\//,'').replace(/^([a-z0-9-]+)$/,'$1.html'),m=M[key];if(!m||a.closest('.bnav,.foot,.gsr,.crumb'))return;if(!a.dataset.oh&&!a.querySelector('h2,h3,b')&&!a.closest('li'))return;
+ var box=a.closest('article,li')||a;if(!a.dataset.oh){a.dataset.oh=raw;a.dataset.oi=a.innerHTML;}
+ a.innerHTML=a.dataset.oi;a.setAttribute('href',raw);box.hidden=false;if(!s||s==='nsw'||!F[s])return;
  if(m[0]==='hide'){box.hidden=true;return;}
+ var im=a.querySelector('img'),SY=/1506973035872-a4ec16b8e8d9|1523482580672-f109ba8cb9be|1513343987712-5da15ea2a9bb/;if(im&&SY.test(im.getAttribute('src')||''))im.setAttribute('src',im.getAttribute('src').replace(SY,'1509414556967-312906f278a0'));
  var t=function(x){return x.replace(/\{F\}/g,F[s]).replace(/\{AB\}/g,AB[s])};
  if(m[0]!=='all'){var an=m[0]==='hol'?(A.hol[s]||'public-holidays-2027'):m[0]==='drv'?'driving-overseas-licence':A[m[0]][s];a.setAttribute('href',G[s]+'#'+an);}
  var ti=a.querySelector('h2,h3,b');if(ti)ti.textContent=t(m[1]);else if(!a.children.length)a.textContent=t(m[1]);var ps=[].filter.call(a.querySelectorAll('p,span'),function(p){return !p.classList.contains('mag-kick')&&!p.querySelector('*')&&p.textContent.length>25});if(ps[0])ps[0].textContent=t(m[2]);});};

@@ -1233,3 +1233,9 @@ section.azc>h2,main>h2{scroll-margin-top:80px}
 .grstar{color:#e8a200;letter-spacing:1px}
 .gropen{color:#0a7a3d;font-weight:600}
 .grattr{font-size:.85em}
+
+/* How to use: badge above the heading, and columns that drop when text is bigger (Easy view) */
+.howto4 ol{grid-template-columns:repeat(auto-fit,minmax(15em,1fr))!important}
+.howto4 li{padding:14px 16px 16px!important;min-height:0}
+.howto4 li::before{position:static!important;margin:0 0 8px}
+.howto4 li b{line-height:1.25}
