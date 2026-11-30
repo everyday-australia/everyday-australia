@@ -43,9 +43,9 @@ const tools = [
 
  // ---------- car ----------
  {id:'elecbill', cat:'energy', t:'Electricity bill checker', b:'Check your bill and yearly cost',
-  i:[N('kwh','Electricity used this bill','kWh',1500),N('days','Days in the bill','days',91,1),N('rate','Usage rate (incl GST)','c/kWh',35),N('supply','Daily supply charge (incl GST)','c/day',110),
-     N('exp','Solar exported','kWh',0),N('fit','Solar feed-in rate','c/kWh',5),N('disc','Discount on usage','%',0),N('reb','Rebates and concessions this bill','$',0)],
-  o:v=>{const use=v.kwh*v.rate/100*(1-v.disc/100),sup=v.days*v.supply/100,cred=v.exp*v.fit/100,tot=Math.max(0,use+sup-cred-v.reb),pd=tot/Math.max(1,v.days);
+  i:[N('kwh','Electricity used this bill','kWh',1500),N('days','Days in the bill','days',91,1),N('rate','Usage rate in cents per kWh, incl GST (e.g. 35, not 0.35)','c/kWh',35),N('supply','Daily supply charge in cents per day, incl GST (e.g. 110)','c/day',110),
+     N('exp','Solar exported','kWh',0),N('fit','Solar feed-in rate in cents per kWh (e.g. 5)','c/kWh',5),N('disc','Discount on usage','%',0),N('reb','Rebates and concessions this bill','$',0)],
+  o:v=>{if(v.rate>0&&v.rate<2)v.rate*=100;if(v.supply>0&&v.supply<5)v.supply*=100;if(v.fit>0&&v.fit<1)v.fit*=100;const use=v.kwh*v.rate/100*(1-v.disc/100),sup=v.days*v.supply/100,cred=v.exp*v.fit/100,tot=Math.max(0,use+sup-cred-v.reb),pd=tot/Math.max(1,v.days);
    return{big:money(tot),rows:[['Usage charges',money(use)],['Supply charges',money(sup)],['Solar credit','−'+money(cred)],['Rebates','−'+money(v.reb)],['Cost per day',money(pd)],['Yearly at this rate',money(pd*365)],['Average use per day',f(v.kwh/Math.max(1,v.days),1)+' kWh'],['Effective price','$'+f(tot/Math.max(1,v.kwh),2)+'/kWh']],
    note:'Enter the rates printed on your bill. If the total is far from your bill, check for time-of-use rates or extra charges. Compare plans free at Energy Made Easy.'}}},
  {id:'poolpump', cat:'energy', t:'Pool pump running cost', b:'Daily and yearly cost of filtering',
@@ -459,7 +459,7 @@ if(gs&&gsr){let sel=-1;const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;
       function srv(j){ done(j.text, j.sources, j.searched); }
       function fail(){
         ans.textContent = '';
-        ans.appendChild(el('p', '', 'The built-in AI answer is not switched on for this website yet. Here are the best matching pages, and you can ask a free AI with one tap:'));
+        ans.appendChild(el('p', 'aioff', 'Here are the best matching AusSteps pages. For a full written answer, ask a free AI with one tap:'));
         ans.appendChild(linkRow(text + ' (I live in Australia; please give a step-by-step solution, options and alternatives, and official .gov.au links)'));
       }
       var wv = whereVal(); var prompt = SYS + (wv ? '\n\nThe person says they are in or near: ' + wv + '.' : '') + '\n\nSITE PAGES (link them as [title](page.html) when useful):\n' + (ctx || 'none matched') + '\n\nCONVERSATION:\n' + msgs.map(function(m){ return (m.role === 'user' ? 'Person: ' : 'Helper: ') + m.content; }).join('\n\n') + '\n\nWrite the helper’s next answer.';

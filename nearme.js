@@ -81,10 +81,17 @@ function classify(t, chosen = []) {
   if (isHalal) return 'halal';
   return null;
 }
+function tfetch(url, opts, ms) { // fetch that gives up after ms, so a search never spins forever
+  const ac = window.AbortController ? new AbortController() : null;
+  const t = setTimeout(() => { if (ac) ac.abort(); }, ms);
+  return fetch(url, Object.assign({}, opts || {}, ac ? {signal: ac.signal} : {})).finally(() => clearTimeout(t));
+}
 async function overpass(query) {
+  const end = Date.now() + 13000; // whole search gives up after about 13 seconds
   for (const url of OVERPASS) {
+    const left = end - Date.now(); if (left < 1500) break;
     try {
-      const r = await fetch(url, {method: 'POST', body: 'data=' + encodeURIComponent(query), headers: {'Content-Type': 'application/x-www-form-urlencoded'}});
+      const r = await tfetch(url, {method: 'POST', body: 'data=' + encodeURIComponent(query), headers: {'Content-Type': 'application/x-www-form-urlencoded'}}, Math.min(left, 8000));
       if (r.ok) return await r.json();
     } catch (e) {}
   }
@@ -95,7 +102,7 @@ async function geocode(text) {
   try { const c = JSON.parse(localStorage.getItem(key) || 'null'); if (c) return c; } catch (e) {} // reuse earlier results, as the Nominatim policy asks
   const wait = 1100 - (Date.now() - lastAt); if (wait > 0) await new Promise(r => setTimeout(r, wait)); // stay under 1 request per second
   lastAt = Date.now();
-  const r = await fetch(NOMINATIM + '?format=json&countrycodes=au&limit=1&q=' + encodeURIComponent(text));
+  const r = await tfetch(NOMINATIM + '?format=json&countrycodes=au&limit=1&q=' + encodeURIComponent(text), null, 7000);
   const j = await r.json();
   if (!j.length) throw new Error('place not found');
   const res = [parseFloat(j[0].lat), parseFloat(j[0].lon), j[0].display_name];
@@ -128,10 +135,11 @@ async function search(lat, lon, label) {
   const rad = Math.round(parseFloat($('radius').value) * 1000);
   const parts = [];
   CATS.filter(c => chosen.includes(c.id)).forEach(c => c.q.forEach(q => parts.push(q + '(around:' + (c.id === 'bus' && q.includes('bus_stop') ? Math.min(rad, 800) : rad) + ',' + lat + ',' + lon + ');')));
-  status('Searching near ' + label + '…');
+  status('Searching near ' + label + '… this can take up to 15 seconds.');
+  gmFallback(label, 'While you wait, or if nothing shows, you can open the same search on Google Maps.');
   let data;
   try { data = await overpass('[out:json][timeout:25];(' + parts.join('') + ');out center tags 400;'); }
-  catch (e) { status('The live map data could not load here. Use the Google Maps buttons below.', true); gmFallback(label, 'The free map data service could not be reached from this page.'); return; }
+  catch (e) { status('The free map service is busy or did not answer in time. Use the Google Maps buttons below, or try again in a minute.', true); gmFallback(label, 'The free map data service did not answer in time.'); return; }
   const items = [];
   for (const el of data.elements || []) {
     const t = el.tags || {}, cat = classify(t, chosen); if (!cat || !chosen.includes(cat)) continue;
@@ -203,9 +211,9 @@ if (fbox) {
   document.getElementById('fuelgo').addEventListener('click', async () => {
     const out = document.getElementById('fuelres');
     if (!center) { out.innerHTML = '<p class="nstatus bad">Search a suburb or use your location first.</p>'; return; }
-    out.innerHTML = '<p class="nstatus">Checking live prices…</p>';
+    out.innerHTML = '<p class="nstatus">Checking prices…</p>';
     try {
-      const r = await fetch('/.netlify/functions/fuel?fuel=' + encodeURIComponent($('fueltype').value) + '&lat=' + center[0] + '&lng=' + center[1] + '&radius=' + $('radius').value);
+      const r = await tfetch('/.netlify/functions/fuel?fuel=' + encodeURIComponent($('fueltype').value) + '&lat=' + center[0] + '&lng=' + center[1] + '&radius=' + $('radius').value, null, 10000);
       const j = await r.json();
       if (!r.ok || !j.results) throw new Error(j.error || 'error');
       if (!j.results.length) { out.innerHTML = '<p class="nstatus">No prices found nearby. Try a bigger distance.</p>'; return; }
@@ -214,7 +222,7 @@ if (fbox) {
       out.innerHTML = alertTxt + '<ul class="nlist">' + j.results.map(s => '<li><div><b>' + esc(s.name) + '</b> <span class="dist">' + Number(s.price).toFixed(1) + ' c/L</span><br><span class="mut">' + esc(s.address) + (s.updated ? ' · updated ' + esc(s.updated) : '') + '</span></div>' +
         (s.lat ? '<div class="nact"><a href="https://www.google.com/maps/dir/?api=1&destination=' + s.lat + ',' + s.lng + '" rel="noopener">Directions</a></div>' : '') + '</li>').join('') + '</ul><p class="mut">Prices from the NSW Government FuelCheck service.</p>';
     } catch (e) {
-      out.innerHTML = '<p class="nstatus bad">Live fuel prices are not switched on yet. Check <a href="https://www.fuelcheck.nsw.gov.au/">FuelCheck</a> for now.</p>';
+      out.innerHTML = '<p class="nstatus">Check today\'s prices on your state\'s free official service: <a href="https://www.fuelcheck.nsw.gov.au/" rel="noopener" target="_blank">NSW FuelCheck</a>, <a href="https://www.fuelwatch.wa.gov.au/" rel="noopener" target="_blank">WA FuelWatch</a>, or your state fuel app.</p>';
     }
   });
 }

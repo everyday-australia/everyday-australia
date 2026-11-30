@@ -1041,3 +1041,50 @@ html[data-st] .top{border-bottom:0;box-shadow:none;position:relative}html[data-s
 .agetag{display:inline-block;font-size:.75em;font-weight:700;padding:0 .45em;border-radius:.6em;border:1px solid currentColor;color:var(--brand-dk,#7a3b00);vertical-align:.1em}
 html[data-theme=dark] .agetag,.dark .agetag{color:#ffcf99}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .agetag{color:#ffcf99}}
+/* money saving plan layout (audit ISS-06) */
+.spgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:10px 0 14px}
+.spgrid label{display:flex;flex-direction:column;gap:4px;font-weight:600}
+.spsum{margin:10px 0 14px;border:1px solid rgba(127,127,127,.35);border-radius:12px;padding:4px 14px}
+.sprow{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:10px 0;border-bottom:1px solid rgba(127,127,127,.25)}
+.sprow:last-child{border-bottom:0}
+.sprow b{white-space:nowrap;font-size:1.15em}
+.sprow.good b{color:light-dark(#00804f,#7fe0b0)}
+.sprow.bad b{color:light-dark(#b3261e,#ffb4ab)}
+.spsteps{padding-left:1.2em}
+.spsteps li{margin:0 0 12px}
+/* big result fits narrow phones (audit ISS-07) */
+@media (max-width:480px){.tool .out .big{white-space:normal;overflow-wrap:anywhere;font-size:clamp(26px,9vw,40px)}}
+.tool .out .big{white-space:normal;overflow-wrap:break-word}
+/* Related preview cards: a picture of each related page's interface plus what it offers */
+.relcards{margin:26px 0 30px;clear:both}
+.relcards h2{margin:0 0 4px}
+.relcards>.mut{margin:0 0 12px}
+.rc-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.rcard{display:flex;flex-direction:column;border:1px solid color-mix(in srgb,var(--ink) 16%,transparent);border-radius:16px;overflow:hidden;background:var(--field);color:var(--ink);text-decoration:none;transition:border-color .2s,transform .2s}
+.rcard:hover{border-color:var(--brand-solid);transform:translateY(-2px)}
+.rcard:focus-visible{outline:3px solid var(--brand-solid);outline-offset:3px}
+.rc-shot{position:relative;display:block;aspect-ratio:8/5;background:color-mix(in srgb,var(--brand-solid) 12%,var(--bg));border-bottom:1px solid color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}
+.rc-shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left}
+.rc-noimg{display:block;width:100%;height:100%;background:linear-gradient(150deg,var(--brand-solid),color-mix(in srgb,var(--brand-solid) 50%,#000))}
+.rcard .rc-body .rc-kind{color:var(--brand-solid);font-size:13px;font-weight:700;letter-spacing:.01em}
+html[data-theme=dark] .rcard .rc-body .rc-kind,.dark .rcard .rc-body .rc-kind{color:#9cc3ff}
+@media(prefers-color-scheme:dark){html:not([data-theme=light]) .rcard .rc-body .rc-kind{color:#9cc3ff}}
+.rc-body{display:flex;flex-direction:column;gap:4px;padding:12px 14px 14px;flex:1}
+.rc-body b{font-size:17px;line-height:1.25}
+.rc-body>span{color:var(--mut);font-size:15px;line-height:1.4}
+.rc-body .rc-cta{margin-top:auto;padding-top:6px;color:var(--brand-solid);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+html[data-theme=dark] .rc-body .rc-cta,.dark .rc-body .rc-cta{color:#9cc3ff}
+@media(prefers-color-scheme:dark){html:not([data-theme=light]) .rc-body .rc-cta{color:#9cc3ff}}
+@media(max-width:760px){.rc-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding:2px 2px 10px;margin:0 -2px}
+.rcard{flex:0 0 78%;scroll-snap-align:start}}
+@media(prefers-reduced-motion:reduce){.rcard{transition:none}.rcard:hover{transform:none}}
+.ptiles-foot{margin:34px 0 10px}
+.ptiles-foot h2{grid-column:1/-1;margin:0 0 2px}
+.easy .rc-body b{font-size:21px}.easy .rc-body>span,.easy .rc-kind{font-size:18px}
+/* "On this page" as big tappable tiles, like the homepage */
+main nav.toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px;font-size:0;margin:18px 0 22px;padding:0;border:0;background:none}
+main nav.toc b{grid-column:1/-1;font-size:15px;margin:0 0 2px;color:var(--mut)}
+main nav.toc a{white-space:normal;display:flex;align-items:flex-end;min-height:60px;padding:10px 12px;border-radius:14px;background:linear-gradient(150deg,var(--brand-solid),color-mix(in srgb,var(--brand-solid) 55%,#000));color:#fff;font-size:16px;font-weight:800;line-height:1.2;text-decoration:none}
+main nav.toc a:hover{filter:brightness(1.12)}
+main nav.toc a:focus-visible{outline:3px solid var(--brand-solid);outline-offset:3px}
+@media(max-width:760px){main nav.toc{grid-template-columns:repeat(2,minmax(0,1fr))}}
