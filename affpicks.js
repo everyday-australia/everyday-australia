@@ -60,6 +60,15 @@
       ['Stationery set', 'school stationery set', 'Pens, highlighters and rulers in one pack.'],
       ['Small whiteboard', 'small whiteboard', 'Good for revision and planning.'],
       ['Headphones', 'over ear headphones', 'Block out noise while studying.']]],
+    support: ['Support AusSteps for free: popular picks', [
+      ['Prayer mat', 'prayer mat', 'Soft, foldable and travel options.'],
+      ['School backpack', 'kids school backpack', 'School goes back in late January.'],
+      ['Power bank', 'power bank', 'Keeps your phone going all day out.'],
+      ['Insulated water bottle', 'insulated water bottle', 'Stays cold on hot summer days.'],
+      ['SPF 50+ sunscreen', 'sunscreen spf 50', 'The Australian summer sun is strong.'],
+      ['First aid kit', 'first aid kit home', 'For the car, home and holidays.'],
+      ['Rice cooker', 'rice cooker', 'Perfect rice with no watching.'],
+      ['Quran stand (rehal)', 'quran stand rehal', 'Wooden and foldable stands.']]],
     ramadan: ['For Ramadan and Eid', [
       ['Prayer mat', 'prayer mat', 'Soft and travel options available.'],
       ['Quran stand (rehal)', 'quran stand rehal', 'Wooden and foldable stands.'],

@@ -1239,3 +1239,58 @@ section.azc>h2,main>h2{scroll-margin-top:80px}
 .howto4 li{padding:14px 16px 16px!important;min-height:0}
 .howto4 li::before{position:static!important;margin:0 0 8px}
 .howto4 li b{line-height:1.25}
+
+/* 3D movement for photos. Off when the device asks for reduced motion. */
+@media (prefers-reduced-motion:no-preference){
+  /* Page photos: slower than the page while scrolling (depth) */
+  @supports (animation-timeline:scroll()){
+    main .hero.ph{view-timeline-name:--hero}
+    main .hero.ph figure.pagephoto img{animation:phzoom 1.6s cubic-bezier(.2,.7,.2,1) both,phpar linear both;animation-timeline:auto,--hero;animation-range:normal,exit 0% exit 100%}
+    @keyframes phpar{from{translate:0 0}to{translate:0 22%}}
+  }
+  /* Cards tip up into place as they scroll into view */
+  @supports (animation-timeline:view()){
+    .ptile,.rcard,.mag-art,.mag-lead,.azc .pkgrid li{animation:card3d linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
+    @keyframes card3d{from{transform:perspective(900px) rotateX(16deg) translateY(28px) scale(.96);opacity:.35}to{transform:none;opacity:1}}
+  }
+  /* Card photos: tilt toward the pointer (computer) */
+  .ptile img,.rcard img,.mag-thumb,.mag-pic img,.mag-photo img,.pkhero img{transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s;transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(var(--s,1));will-change:transform}
+  .tilt-on{--s:1.05}
+  .tilt-on img,.tilt-on .mag-thumb{box-shadow:0 18px 40px rgba(0,0,0,.35)}
+  /* Phones: card photos turn a little as you scroll */
+  @media (hover:none){
+    @supports (animation-timeline:view()){
+      .ptile img,.rcard img,.mag-thumb,.mag-pic img,.mag-photo img{animation:img3d linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+      @keyframes img3d{from{transform:perspective(700px) rotateX(10deg) rotateY(-6deg) scale(1.06)}50%{transform:perspective(700px) rotateX(0) rotateY(0) scale(1.06)}to{transform:perspective(700px) rotateX(-10deg) rotateY(6deg) scale(1.06)}}
+    }
+  }
+}
+
+/* Homepage hero: readable text on bright photos, and a readable search box in dark mode */
+.hero-photo::after{background:linear-gradient(180deg,rgba(6,10,20,.5) 0%,rgba(6,10,20,.3) 38%,rgba(6,10,20,.82) 100%)!important}
+.hero-photo .mag-date,.hero-photo .mag-tag,.hero-photo .mag-title{text-shadow:0 2px 14px rgba(0,0,0,.55),0 1px 2px rgba(0,0,0,.5)}
+.hero-photo .mag-date,.hero-photo .mag-tag{opacity:1!important}
+.app-home .ea-box .gsw input{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)}
+.app-home .ea-box .gsw input::placeholder{color:var(--mut);-webkit-text-fill-color:var(--mut);opacity:1}
+.gsr{background:var(--card,var(--bg))!important;color:var(--ink)}
+.gsr a,.gsr a:visited,.gsr button,.gsr .sh,.gsr .sg,.gsr a.sl,.gsr a.shopall{color:var(--ink)!important}
+.gsr a.sl{border-color:var(--line-strong,var(--line))!important}
+
+/* Emergency page: big Call 000 button */
+.callsos{margin:14px 0 20px}
+.callsos-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:84px;max-width:420px;border-radius:20px;background:#c8102e;color:#fff!important;text-decoration:none;box-shadow:0 10px 26px rgba(200,16,46,.35)}
+.callsos-btn b{font-size:30px;font-weight:900;letter-spacing:.02em}
+.callsos-btn span{font-size:15px;opacity:.95}
+.callsos-btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.callsos p{margin:8px 0 0;font-size:14px}
+
+/* State information box and homepage state quick links */
+.stinfo{background:var(--card,var(--bg));border-radius:18px;box-shadow:var(--shadow,0 6px 18px rgba(0,0,0,.12));padding:16px 18px;margin:16px 0 20px;border-left:6px solid var(--brand-solid,#2a6fdb)}
+.stinfo h2{margin:0 0 8px!important;font-size:20px!important}
+.stinfo .stinfo-more{margin:10px 0 0;font-weight:700}
+.sthq{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.sthq a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;background:var(--card,var(--bg));border:1px solid var(--line-strong,var(--line));color:var(--ink);text-decoration:none;font-weight:700;font-size:14.5px}
+.sthq a:hover{background:var(--tint-2,var(--pk))}
+.paybtns .btn.soon,.plan .btn.soon{background:light-dark(#ececec,#2a2a2a)!important;color:var(--ink)!important;opacity:1!important}
+.salesnow{border-left:6px solid #e8a200;margin:14px 0 20px}
+.salesnow h2{margin-top:0}

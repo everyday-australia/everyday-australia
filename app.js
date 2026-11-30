@@ -587,20 +587,62 @@ main.querySelectorAll('a[href]').forEach(function(a){var raw=a.dataset.oh||a.get
  var box=a.closest('article,li')||a;if(!a.dataset.oh){a.dataset.oh=raw;a.dataset.oi=a.innerHTML;}
  a.innerHTML=a.dataset.oi;a.setAttribute('href',raw);box.hidden=false;if(!s||s==='nsw'||!F[s])return;
  if(m[0]==='hide'){box.hidden=true;return;}
- var im=a.querySelector('img'),SY=/1506973035872-a4ec16b8e8d9|1523482580672-f109ba8cb9be|1513343987712-5da15ea2a9bb/;if(im&&SY.test(im.getAttribute('src')||''))im.setAttribute('src',im.getAttribute('src').replace(SY,'1509414556967-312906f278a0'));
  var t=function(x){return x.replace(/\{F\}/g,F[s]).replace(/\{AB\}/g,AB[s])};
  if(m[0]!=='all'){var an=m[0]==='hol'?(A.hol[s]||'public-holidays-2027'):m[0]==='drv'?'driving-overseas-licence':A[m[0]][s];a.setAttribute('href',G[s]+'#'+an);}
  var ti=a.querySelector('h2,h3,b');if(ti)ti.textContent=t(m[1]);else if(!a.children.length)a.textContent=t(m[1]);var ps=[].filter.call(a.querySelectorAll('p,span'),function(p){return !p.classList.contains('mag-kick')&&!p.querySelector('*')&&p.textContent.length>25});if(ps[0])ps[0].textContent=t(m[2]);});};
+
+/* State photos: Sydney pictures change to the reader's own state's best-known place (not on NSW-only pages). */
+window.EA_statePhotos=function(s){
+  var P={vic:'1578285058791-4110cc60f2cf',qld:'1610056352054-a68fe4f998e1',wa:'1583689763994-88a2fdf4b9c3',sa:'1757477856875-43d0d7728ce4',tas:'1599411989681-3b7f4c983220',act:'1672264597620-d792bb6de88d',nt:'1529108190281-9a4f620bc2d8'};
+  var ALT={vic:'The Twelve Apostles on the Great Ocean Road, Victoria',qld:'Whitehaven Beach in the Whitsundays, Queensland',wa:'Perth city from Kings Park, Western Australia',sa:'Adelaide Oval by the River Torrens, South Australia',tas:'Cradle Mountain and Dove Lake, Tasmania',act:'Parliament House, Canberra',nt:'Uluru, Northern Territory'};
+  var SY=/1506973035872-a4ec16b8e8d9|1523482580672-f109ba8cb9be|1513343987712-5da15ea2a9bb/;
+  if(/(^|\/)(nsw-|[a-z-]*-nsw)|living-in-/.test(location.pathname))return;
+  document.querySelectorAll('img').forEach(function(im){
+    var o=im.getAttribute('data-osrc')||im.getAttribute('src')||'';if(!SY.test(o))return;
+    if(!im.hasAttribute('data-osrc')){im.setAttribute('data-osrc',o);im.setAttribute('data-oalt',im.getAttribute('alt')||'');}
+    var n=P[s]?o.replace(SY,P[s]):o;if(im.getAttribute('src')!==n){im.removeAttribute('data-fb');im.setAttribute('src',n);}
+    if(im.getAttribute('alt'))im.setAttribute('alt',P[s]?ALT[s]:im.getAttribute('data-oalt'));
+  });
+};
+
+/* State information: on topic pages (renting, licences, transport, energy bills, holidays, schools), a reader who picked
+   another state sees that state's section, taken from its AusSteps state guide, near the top of the page. */
+window.EA_stateInfo=function(s){
+  var main=document.querySelector('main');if(!main)return;
+  var old=document.getElementById('stinfo');if(old)old.remove();
+  var path=location.pathname.replace(/^.*\//,'').replace(/\.html$/,'');
+  if(!path||path==='index'||/living-in-|your-state/.test(path))return;
+  var G={vic:'living-in-victoria-guide.html',qld:'living-in-queensland-guide.html',wa:'living-in-western-australia-guide.html',sa:'living-in-south-australia-guide.html',tas:'living-in-tasmania-guide.html',act:'living-in-the-act-guide.html',nt:'living-in-northern-territory-guide.html'};
+  var F={vic:'Victoria',qld:'Queensland',wa:'Western Australia',sa:'South Australia',tas:'Tasmania',act:'the ACT',nt:'the Northern Territory'};
+  if(!s||!G[s])return;
+  var T=[['drv',/driver-licence|driving-school|learner/],['rent',/(^|-)rent(ing|al)?(-|$)|bond|tenan/],['road',/roads|tolls|transport|getting-around/],['bill',/energy-bills|energy-water|rebate/],['hol',/public-holidays/],['school',/school|kindergarten|enrol/]];
+  var topic='';for(var i=0;i<T.length;i++){if(T[i][1].test(path)){topic=T[i][0];break;}}
+  if(!topic)return;
+  var A={rent:{vic:'renting-in-victoria',qld:'renting-in-queensland',wa:'renting-in-wa',sa:'renting-in-sa',tas:'renting-in-tasmania',act:'renting-in-the-act',nt:'renting-in-the-nt'},
+    road:{vic:'tolls-and-public-transport',qld:'public-transport-and-tolls',wa:'public-transport',sa:'public-transport-in-adelaide',tas:'public-transport',act:'buses-and-light-rail',nt:'buses'},
+    bill:{vic:'help-with-energy-bills',qld:'help-with-energy-bills',wa:'help-with-energy-bills',sa:'help-with-bills',tas:'help-with-power-bills',act:'help-with-power-bills',nt:'help-with-bills-nt-concession-scheme'}};
+  var an=topic==='drv'?'driving-overseas-licence':topic==='hol'?(s==='vic'?'public-holidays-2027-confirmed-so-far':'public-holidays-2027'):topic==='school'?(s==='sa'?'starting-school':'schools'):A[topic][s];
+  var want=s+'|'+topic;main.setAttribute('data-stinfo',want);
+  fetch(G[s]).then(function(r){return r.ok?r.text():'';}).then(function(t){
+    if(!t||main.getAttribute('data-stinfo')!==want||document.getElementById('stinfo'))return;
+    var doc=new DOMParser().parseFromString(t,'text/html'),h=doc.getElementById(an);if(!h)return;
+    var box=document.createElement('section');box.id='stinfo';box.className='stinfo';box.setAttribute('aria-label','Information for '+F[s]);
+    var hd=document.createElement('h2');hd.textContent='For '+F[s]+': '+h.textContent.trim();box.appendChild(hd);
+    var n=h.nextElementSibling;while(n&&!/^H[12]$/.test(n.tagName)){var c=n.cloneNode(true);c.querySelectorAll('script,style,iframe,[id]').forEach(function(x){if(/SCRIPT|STYLE|IFRAME/.test(x.tagName))x.remove();else x.removeAttribute('id');});box.appendChild(c);n=n.nextElementSibling;}
+    var more=document.createElement('p');more.className='stinfo-more';var a=document.createElement('a');a.href=G[s];a.textContent='Everything else for '+F[s]+': renting, licence, transport, bills, holidays and schools';more.appendChild(a);box.appendChild(more);
+    var at=main.querySelector('.short');if(at&&at.parentNode)at.parentNode.insertBefore(box,at.nextSibling);else{var h1=main.querySelector('h1');var host=h1?(h1.closest('.hero')||h1):null;if(host&&host.parentNode)host.parentNode.insertBefore(box,host.nextSibling);else main.insertBefore(box,main.firstChild);}
+  }).catch(function(){});
+};
 (function(){var K='ea_state',N={"nsw": "NSW", "vic": "VIC", "qld": "QLD", "wa": "WA", "sa": "SA", "tas": "TAS", "act": "ACT", "nt": "NT"};function guess(){try{var z=Intl.DateTimeFormat().resolvedOptions().timeZone||'';var m={'Australia/Sydney':'nsw','Australia/NSW':'nsw','Australia/Canberra':'act','Australia/ACT':'act','Australia/Melbourne':'vic','Australia/Victoria':'vic','Australia/Brisbane':'qld','Australia/Lindeman':'qld','Australia/Queensland':'qld','Australia/Adelaide':'sa','Australia/South':'sa','Australia/Perth':'wa','Australia/West':'wa','Australia/Hobart':'tas','Australia/Tasmania':'tas','Australia/Currie':'tas','Australia/Darwin':'nt','Australia/North':'nt'};return m[z]||''}catch(e){return''}}function g(){var v='';try{v=(localStorage.getItem(K)||'').toLowerCase()}catch(e){}return v||guess()}
 function apply(s){if(!N[s])s='';document.querySelectorAll('.stpane').forEach(function(p){p.hidden=(p.dataset.st||'')!==s});
 document.querySelectorAll('[data-stnote]').forEach(function(n){n.hidden=!s||s==='nsw';if(!n.hidden){var GG={vic:'living-in-victoria-guide.html',qld:'living-in-queensland-guide.html',wa:'living-in-western-australia-guide.html',sa:'living-in-south-australia-guide.html',tas:'living-in-tasmania-guide.html',act:'living-in-the-act-guide.html',nt:'living-in-northern-territory-guide.html'};n.innerHTML='This page is about NSW. You are set to <b>'+N[s]+'</b>, where rules can be different. See the official '+N[s]+' links below, or the <a href="'+GG[s]+'">'+N[s]+' guide</a>.'}});
-document.querySelectorAll('.stsel,#stpick').forEach(function(x){x.value=s});if(window.EA_homeSwap)EA_homeSwap(s);if(window.EA_stFold)EA_stFold(s);if(s)document.documentElement.setAttribute('data-st',s);else document.documentElement.removeAttribute('data-st');var b=document.getElementById('stpickbtn');if(b)b.textContent=s?N[s]:'State';}
+document.querySelectorAll('.stsel,#stpick').forEach(function(x){x.value=s});if(window.EA_homeSwap)EA_homeSwap(s);if(window.EA_stFold)EA_stFold(s);if(window.EA_statePhotos)EA_statePhotos(s);if(window.EA_stateInfo)EA_stateInfo(s);if(s)document.documentElement.setAttribute('data-st',s);else document.documentElement.removeAttribute('data-st');var b=document.getElementById('stpickbtn');if(b)b.textContent=s?N[s]:'State';}
 function setS(s){try{localStorage.setItem(K,s)}catch(e){}apply(s);}
 var top=document.querySelector('.top');if(top&&!document.getElementById('stpick')){var w=document.createElement('label');w.className='stpickw';var t=document.createElement('span');t.id='stpickbtn';t.className='stpickbtn';var sel=document.createElement('select');sel.id='stpick';sel.setAttribute('aria-label','Your state or territory');
 var o=document.createElement('option');o.value='';o.textContent='All of Australia';sel.appendChild(o);Object.keys(N).forEach(function(k){var x=document.createElement('option');x.value=k;x.textContent=N[k];sel.appendChild(x)});
 w.appendChild(t);w.appendChild(sel);var gw=top.querySelector('.gsw');if(gw&&gw.parentNode===top)top.insertBefore(w,gw.nextSibling);else top.appendChild(w);}
 document.addEventListener('change',function(ev){var x=ev.target;if(x&&(x.id==='stpick'||x.classList.contains('stsel')))setS(x.value)});
-function homeCard(s){var main=/(^|\/)(index\.html)?$/.test(location.pathname)?document.querySelector('main'):null;if(!main)return;var hc=document.getElementById('sthome');var G={nsw:'your-state.html',vic:'living-in-victoria-guide.html',qld:'living-in-queensland-guide.html',wa:'living-in-western-australia-guide.html',sa:'living-in-south-australia-guide.html',tas:'living-in-tasmania-guide.html',act:'living-in-the-act-guide.html',nt:'living-in-northern-territory-guide.html'},F={nsw:'New South Wales',vic:'Victoria',qld:'Queensland',wa:'Western Australia',sa:'South Australia',tas:'Tasmania',act:'the ACT',nt:'the Northern Territory'};if(!hc){hc=document.createElement('section');hc.id='sthome';hc.className='sthome';var o='<option value="">All of Australia</option>';Object.keys(N).forEach(function(k){o+='<option value="'+k+'">'+N[k]+'</option>'});hc.innerHTML='<a class="sthl"></a><label class="sthsel">Your state <select class="stsel" aria-label="Your state or territory">'+o+'</select></label>';var sf=main.querySelector('form');var at=sf;while(at&&at.parentNode&&at.parentNode!==main&&at.parentNode.id!=='v-home')at=at.parentNode;if(at&&at.parentNode)at.parentNode.insertBefore(hc,at.nextSibling);else main.insertBefore(hc,main.firstChild)}var l=hc.querySelector('.sthl');if(N[s]){l.hidden=false;l.href=G[s];l.innerHTML='<b>Living in '+F[s]+'</b><span>Rules, rebates, transport and official links for your state.</span>'}else{l.hidden=true}hc.querySelector('.stsel').value=N[s]?s:''}var _ap=apply;apply=function(s){_ap(s);homeCard(N[s]?s:'')};window.addEventListener('storage',function(ev){if(ev.key===K)apply(g())});apply(g());})();
+function homeCard(s){var main=/(^|\/)(index\.html)?$/.test(location.pathname)?document.querySelector('main'):null;if(!main)return;var hc=document.getElementById('sthome');var G={nsw:'your-state.html',vic:'living-in-victoria-guide.html',qld:'living-in-queensland-guide.html',wa:'living-in-western-australia-guide.html',sa:'living-in-south-australia-guide.html',tas:'living-in-tasmania-guide.html',act:'living-in-the-act-guide.html',nt:'living-in-northern-territory-guide.html'},F={nsw:'New South Wales',vic:'Victoria',qld:'Queensland',wa:'Western Australia',sa:'South Australia',tas:'Tasmania',act:'the ACT',nt:'the Northern Territory'};if(!hc){hc=document.createElement('section');hc.id='sthome';hc.className='sthome';var o='<option value="">All of Australia</option>';Object.keys(N).forEach(function(k){o+='<option value="'+k+'">'+N[k]+'</option>'});hc.innerHTML='<a class="sthl"></a><label class="sthsel">Your state <select class="stsel" aria-label="Your state or territory">'+o+'</select></label>';var sf=main.querySelector('form');var at=sf;while(at&&at.parentNode&&at.parentNode!==main&&at.parentNode.id!=='v-home')at=at.parentNode;if(at&&at.parentNode)at.parentNode.insertBefore(hc,at.nextSibling);else main.insertBefore(hc,main.firstChild)}var l=hc.querySelector('.sthl');if(N[s]){l.hidden=false;l.href=G[s];l.innerHTML='<b>Living in '+F[s]+'</b><span>Rules, rebates, transport and official links for your state.</span>'}else{l.hidden=true}var Q=hc.querySelector('.sthq');if(!Q){Q=document.createElement('nav');Q.className='sthq';Q.setAttribute('aria-label','Your state at a glance');hc.appendChild(Q)}if(N[s]){var NS={rent:'renting-in-nsw-rules.html',drv:'nsw-driver-licence-overseas-conversion.html',road:'nsw-roads-traffic-tolls-cameras.html',bill:'energy-bills-rebates-nsw.html',hol:'nsw-public-holidays-2027.html',school:'nsw-school-enrolment.html',help:'your-state.html'};var AN={rent:{vic:'renting-in-victoria',qld:'renting-in-queensland',wa:'renting-in-wa',sa:'renting-in-sa',tas:'renting-in-tasmania',act:'renting-in-the-act',nt:'renting-in-the-nt'},road:{vic:'tolls-and-public-transport',qld:'public-transport-and-tolls',wa:'public-transport',sa:'public-transport-in-adelaide',tas:'public-transport',act:'buses-and-light-rail',nt:'buses'},bill:{vic:'help-with-energy-bills',qld:'help-with-energy-bills',wa:'help-with-energy-bills',sa:'help-with-bills',tas:'help-with-power-bills',act:'help-with-power-bills',nt:'help-with-bills-nt-concession-scheme'}};var L=[['rent','Renting'],['drv','Driving licence'],['road','Getting around'],['bill','Help with bills'],['hol','Public holidays'],['school','Schools'],['help','Who to contact']];Q.innerHTML=L.map(function(x){var k=x[0],u;if(s==='nsw')u=NS[k];else{var an=k==='drv'?'driving-overseas-licence':k==='hol'?(s==='vic'?'public-holidays-2027-confirmed-so-far':'public-holidays-2027'):k==='school'?(s==='sa'?'starting-school':'schools'):k==='help'?'more-help':AN[k][s];u=G[s]+'#'+an}return'<a href="'+u+'">'+x[1]+'</a>'}).join('');Q.hidden=false}else{Q.hidden=true}hc.querySelector('.stsel').value=N[s]?s:''}var _ap=apply;apply=function(s){_ap(s);homeCard(N[s]?s:'')};window.addEventListener('storage',function(ev){if(ev.key===K)apply(g())});apply(g());})();
 
 (function(){var ev=null,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;});
@@ -773,14 +815,13 @@ var EA_NAV = [
     var tools = el('div', 'app-tools');
     ['.stpickw', '.langbtn', '.easybtn'].forEach(function (s) { var n = top.querySelector(s); if (n) tools.appendChild(n); });
     var ask = el('a', 'app-ask', ic('ask', 20) + '<span>Ask</span>'); ask.href = 'ask.html';
-    var sos = el('a', 'app-sos', '<span>000</span>'); sos.href = 'tel:000'; sos.setAttribute('aria-label', 'Emergency: call 000 for police, fire or ambulance'); sos.title = 'Emergency: call 000';
+    var sos = null;
     var twa = false; try { if (d.referrer.indexOf('android-app://com.aussteps.app') === 0) sessionStorage.setItem('ea_twa', '1'); twa = sessionStorage.getItem('ea_twa') === '1'; } catch (e) {}
     if (twa) d.body.classList.add('twa');
     if (!twa && page !== 'support.html') { var sup = el('a', 'app-sup', '<span aria-hidden="true">\u2665</span><span>Support</span>'); sup.href = 'support.html'; sup.title = 'Donate or become a supporter'; tools.insertBefore(sup, tools.firstChild); }
     var sa = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
     if (!twa && !sa && page !== 'get-the-app.html') { var ga = el('a', 'app-get', '<img src="icons/icon-192.png" alt="" width="22" height="22"><span>Get the app</span>'); ga.href = 'get-the-app.html'; ga.setAttribute('aria-label', 'Get the AusSteps app'); tools.insertBefore(ga, tools.firstChild); }
     tools.appendChild(ask);
-    tools.appendChild(sos);
     top.appendChild(tools);
     var brand = top.querySelector('.brand'); if (brand) brand.innerHTML = '<span>AusSteps</span>';
 
@@ -788,7 +829,7 @@ var EA_NAV = [
     var items = '<a href="index.html" class="' + (isHome ? 'on' : '') + '" data-v="home">' + ic('house') + '<span>Home</span></a>' +
       NAV.map(function (s) { return '<a href="index.html#' + s.id + '" data-v="' + s.id + '" class="t-' + TINT[s.id] + (here && here.sec === s ? ' on' : '') + '">' + ic(s.icon) + '<span>' + esc(SHORT[s.id] || s.label) + '</span></a>'; }).join('') +
       '<a href="ask.html" class="ask' + (page === 'ask.html' ? ' on' : '') + '">' + ic('ask') + '<span>Ask</span></a>' +
-      '<a href="tel:000" class="sos">' + ic('sos') + '<span>000</span></a>';
+      '<a href="emergency-numbers-australia.html" class="sos' + (page === 'emergency-numbers-australia.html' ? ' on' : '') + '">' + ic('sos') + '<span>Emergency</span></a>';
     var rail = el('nav', 'app-rail', '<a class="logo" href="index.html" aria-label="AusSteps home"></a>' + items);
     rail.setAttribute('aria-label', 'Sections');
     d.body.insertBefore(rail, d.body.firstChild);
@@ -1451,3 +1492,22 @@ document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#
     if (document.querySelector('.tool .out')) setInterval(function(){ var b = document.querySelector('.tool .out .big'); if (!b) return; if (last && b.textContent !== last) { b.classList.add('bump'); setTimeout(function(){ b.classList.remove('bump'); }, 260); } last = b.textContent; }, 300);
   } catch (e) {}
 })();
+
+/* 3D tilt: card photos lean toward the mouse on computers. Off for touch screens and reduced motion. */
+(function(){
+  if (!window.matchMedia || !matchMedia('(hover:hover) and (pointer:fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var SEL = '.ptile,.rcard,.mag-art a,.mag-lead a,.mag-subs a,.azc .pkhero';
+  document.addEventListener('pointermove', function(e){
+    var c = e.target.closest && e.target.closest(SEL); if (!c) return;
+    var r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    c.classList.add('tilt-on');
+    c.querySelectorAll('img').forEach(function(im){ im.style.setProperty('--ry', (x * 16).toFixed(1) + 'deg'); im.style.setProperty('--rx', (-y * 12).toFixed(1) + 'deg'); });
+  }, {passive: true});
+  document.addEventListener('pointerout', function(e){
+    var c = e.target.closest && e.target.closest(SEL); if (!c || c.contains(e.relatedTarget)) return;
+    c.classList.remove('tilt-on'); c.querySelectorAll('img').forEach(function(im){ im.style.removeProperty('--rx'); im.style.removeProperty('--ry'); });
+  }, {passive: true});
+})();
+
+/* Seasonal sections hide themselves after their end date (data-until="YYYY-MM-DD"). */
+(function(){var t=new Date().toISOString().slice(0,10);document.querySelectorAll('[data-until]').forEach(function(x){if(t>x.getAttribute('data-until'))x.hidden=true;});})();
