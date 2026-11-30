@@ -4,8 +4,8 @@
    links and the disclosure switch on by themselves. Halal products only: no alcohol, pork, gambling,
    interest-based finance or buy now pay later. */
 window.EA_AFF = {
-  amazon: '',  // Amazon Associates Australia tracking ID, e.g. 'aussteps-22'
-  ebay: '',    // eBay Partner Network campaign ID (numbers only), from partner.ebay.com
+  amazon: 'aussteps-22',  // Amazon Associates Australia tracking ID, e.g. 'aussteps-22'
+  ebay: '5339266259',    // eBay Partner Network campaign ID (numbers only), from partner.ebay.com
   wise: '',    // Wise affiliate link from Partnerize (full https link), used on the Send money overseas page
   booking: '', // Booking.com affiliate link from Awin (full https link), used on travel and visiting pages
   // Shop partners from Commission Factory, Impact or Awin. Paste the tracking link each network gives you.

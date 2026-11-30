@@ -86,7 +86,7 @@
     var short = section(a, /short answer/i) || (a.querySelector('p') || {}).textContent || '';
     var steps = a.querySelectorAll('ol.aisteps > li, ol > li');
     var off = !!a.querySelector('.aioff'), top = a.parentNode && a.parentNode.querySelector('.aisrc a');
-    if (off) short = (top ? 'The best matching page is: ' + top.textContent + '.' : 'Here are the best matching pages.') + ' You can also tap a free AI below.';
+    var qa = a.querySelector('.aiqa p'); if (off) short = qa ? qa.textContent : ((top ? 'The best matching page is: ' + top.textContent + '.' : 'Here are the best matching pages.') + ' You can also tap a free AI below.');
     if (pending) { pending.querySelector('p').textContent = short || 'The full answer is below.'; var ja = el('a', null, 'See the full answer'); ja.href = '#'; ja.addEventListener('click', function (e) { e.preventDefault(); a.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); pending.appendChild(ja); if (off && top) { var tl = el('a', null, ' Open ' + top.textContent); tl.href = top.href; pending.appendChild(tl); } pending = null; }
     st.textContent = 'Answer ready.' + (steps.length ? ' Say "next step" to hear the steps.' : '');
     if (cb.checked && short) say(short.slice(0, 1200) + (steps.length ? ' Tap to talk and say next step to hear the steps one by one.' : ''));

@@ -1088,3 +1088,141 @@ main nav.toc a{white-space:normal;display:flex;align-items:flex-end;min-height:6
 main nav.toc a:hover{filter:brightness(1.12)}
 main nav.toc a:focus-visible{outline:3px solid var(--brand-solid);outline-offset:3px}
 @media(max-width:760px){main nav.toc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Ask: quick answers from AusSteps pages when the AI service is not switched on */
+.aiqtitle{font-weight:800;font-size:18px;margin:0 0 8px}
+.aiqa{border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-left:5px solid var(--brand-solid);border-radius:14px;padding:12px 14px;margin:0 0 10px;background:var(--field)}
+.aiqa.top{border-left-width:7px}
+.aiqa b{display:block;font-size:17px;margin:0 0 4px}
+.aiqa p{margin:0 0 8px;line-height:1.55}
+.aiqa .aiqgo{font-weight:700}
+/* ===== Photo-led page tops (like the homepage): title sits on a big real photo ===== */
+main .hero.ph{padding-top:0!important}
+main .hero.ph>div{display:grid;grid-template-columns:minmax(0,1fr)}
+main .hero.ph>div>*{grid-column:1;min-width:0}
+main .hero.ph .crumbs{grid-row:1;z-index:2;align-self:start;margin:0!important;padding:16px 18px 0;color:#fff!important}
+main .hero.ph .crumbs a{color:#fff!important}
+main .hero.ph h1{grid-row:2;z-index:2;align-self:end;margin:0!important;padding:0 18px 22px;color:#fff!important;text-shadow:0 2px 18px rgba(0,0,0,.45);font-size:clamp(30px,6.4vw,52px);line-height:1.08}
+main .hero.ph figure.pagephoto{grid-row:1/3;position:relative;margin:0 0 16px!important;min-height:min(58vh,440px);border-radius:0 0 28px 28px;overflow:hidden;background:linear-gradient(160deg,var(--brand-solid),color-mix(in srgb,var(--brand-solid) 45%,#000))}
+main .hero.ph figure.pagephoto img{position:absolute;inset:0;width:100%!important;height:100%!important;max-height:none!important;object-fit:cover;border-radius:0!important;animation:phzoom 1.6s cubic-bezier(.2,.7,.2,1) both}
+main .hero.ph figure.pagephoto::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,10,25,.55) 0%,rgba(4,10,25,.05) 30%,rgba(4,10,25,.15) 55%,rgba(4,10,25,.82) 100%)}
+main .hero.ph .art{display:none!important}
+@media(max-width:760px){main .hero.ph figure.pagephoto{margin-left:-16px!important;margin-right:-16px!important}}
+@keyframes phzoom{from{transform:scale(1.09)}to{transform:scale(1)}}
+/* ===== Movement: smooth page changes and cards that slide in ===== */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vt-out .22s ease both}
+::view-transition-new(root){animation:vt-in .32s cubic-bezier(.2,.7,.2,1) both}
+@keyframes vt-out{to{opacity:0;transform:translateY(-6px)}}
+@keyframes vt-in{from{opacity:0;transform:translateY(10px)}}
+.rv{opacity:0;transform:translateY(18px) scale(.98);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.ptile img,.rc-shot img{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.rcard:hover .rc-shot img{transform:scale(1.05)}
+.tool .out .big{transition:transform .25s ease}
+.tool .out .big.bump{transform:scale(1.06)}
+@media(prefers-reduced-motion:reduce){main .hero.ph figure.pagephoto img{animation:none}.rv{opacity:1;transform:none;transition:none}::view-transition-old(root),::view-transition-new(root){animation:none}.ptile img,.rc-shot img{transition:none}}
+/* ===================== APP SKIN: feels like a phone app, not a newspaper ===================== */
+:root{--serif:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--app-bg:light-dark(#f2f4f9,#070d1c);--card:light-dark(#ffffff,#111a30);--card-line:light-dark(rgba(20,30,60,.08),rgba(255,255,255,.08));--shadow:0 6px 20px light-dark(rgba(20,40,90,.09),rgba(0,0,0,.35))}
+body{background:var(--app-bg)!important}
+h1,h2,h3,.short p,.mag-lead h2,.mag-lead h3,.secfold>summary,blockquote{font-family:"Schibsted Grotesk",system-ui,sans-serif!important;letter-spacing:-.01em}
+h1{font-weight:800!important}
+main h2{font-weight:800!important;font-size:clamp(22px,5.4vw,28px)!important}
+hr{display:none}
+/* small labels in sentence case, not newspaper capitals */
+.toc b,.wg .k,.where .wg .k,.short b,.mag-kicker,.kicker,.eyebrow{text-transform:none!important;letter-spacing:0!important}
+/* the short answer as a bright card */
+main .short{background:var(--card)!important;border:0!important;border-radius:20px!important;box-shadow:var(--shadow);padding:16px 18px!important}
+main .short b{display:inline-block;font-size:14px!important;font-weight:800;color:#fff!important;background:var(--brand-solid);border-radius:999px;padding:3px 12px;margin-bottom:8px}
+main .short p{font-size:18px!important;line-height:1.55!important;font-weight:500}
+/* every page section as a rounded card with a coloured icon dot */
+main article>h2,main article>section>h2{position:relative;padding-left:40px!important;margin-top:30px!important}
+main article>h2::before,main article>section>h2::before{content:"";position:absolute;left:0;top:.12em;width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,var(--brand-solid),color-mix(in srgb,var(--brand-solid) 40%,#00c2a8))}
+.secfold{background:var(--card);border:0!important;border-radius:18px;box-shadow:var(--shadow);margin:12px 0!important;padding:4px 16px!important}
+.secfold>summary{font-size:19px!important;font-weight:800!important;min-height:64px}
+.secfold>summary::before{content:"";flex:none;width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,var(--brand-solid),color-mix(in srgb,var(--brand-solid) 40%,#00c2a8))}
+.secfold:nth-of-type(4n+2)>summary::before{background:linear-gradient(135deg,#ff7a1a,#ff3d6e)}
+.secfold:nth-of-type(4n+3)>summary::before{background:linear-gradient(135deg,#7c3aed,#c026d3)}
+.secfold:nth-of-type(4n+4)>summary::before{background:linear-gradient(135deg,#00b37e,#0ea5e9)}
+.secfold>summary::after{content:""!important;width:12px;height:12px;border-right:3px solid var(--brand-solid);border-bottom:3px solid var(--brand-solid);transform:rotate(45deg);margin-right:6px;transition:transform .25s}
+.secfold[open]>summary::after{transform:rotate(-135deg)}
+/* lists with friendly coloured dots */
+main article ul:not(.nlist):not(.rc-row) li::marker{color:var(--brand-solid);font-size:1.2em}
+/* link chips as app buttons */
+.where{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:6px 16px 12px!important;margin:18px 0!important}
+.where .wg{border-bottom:0!important}
+.where .wg a,.golinks a{border:0!important;border-radius:999px!important;background:color-mix(in srgb,var(--brand-solid) 10%,var(--card))!important;color:var(--brand)!important;font-weight:700!important;padding:8px 14px!important}
+.golinks{background:var(--card)!important;border:0!important;border-radius:20px!important;box-shadow:var(--shadow)}
+/* common questions as cards */
+.faqs details.fq,.pageqa details{background:var(--card);border:0!important;border-radius:16px;box-shadow:var(--shadow);padding:4px 14px;margin:10px 0}
+.faqs details.fq summary,.pageqa summary{font-weight:700;min-height:52px;display:flex;align-items:center}
+/* tables in a card */
+main table{background:var(--card);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+/* calculators: inputs and results feel like an app */
+.tool{border:0!important;border-radius:22px!important;box-shadow:var(--shadow);overflow:hidden;background:var(--card)!important}
+.tool .out{background:linear-gradient(150deg,var(--brand-solid),color-mix(in srgb,var(--brand-solid) 45%,#00c2a8))!important}
+.tool input,.tool select,main input[type=search],main input[type=text],main select,main textarea{border-radius:12px!important}
+.btn{border-radius:999px!important;font-weight:800!important;padding-left:20px!important;padding-right:20px!important}
+/* hero card without the newspaper frame */
+main .hero{border:0!important;background:transparent!important;box-shadow:none!important}
+main .hero.ph figure.pagephoto{border-radius:24px!important;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+@media(max-width:760px){main .hero.ph figure.pagephoto{border-radius:0 0 26px 26px!important}}
+/* homepage stories: cards instead of newspaper columns */
+.mag-lead,.mag-list>*,.mag-top article{background:var(--card);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+.mag-lead>a,.mag-top article>a{display:block}
+.mag-top article h2,.mag-top article h3,.mag-top article p{padding-left:14px;padding-right:14px}
+.sharebar,.supunit{border-radius:20px!important;box-shadow:var(--shadow);border:0!important;background:var(--card)!important}
+.relcards .rcard{background:var(--card)!important;border:0!important;box-shadow:var(--shadow)}
+/* homepage stories as picture cards */
+.mag-briefs{list-style:none!important;padding:0!important;margin:0;display:grid;gap:12px;counter-reset:none}
+.mag-briefs li{border:0!important;padding:0!important;margin:0!important}
+.mag-briefs li::before{display:none!important}
+.mag-briefs li a,.mag-subs a{display:grid!important;grid-template-columns:104px minmax(0,1fr);grid-auto-rows:min-content;column-gap:12px;align-items:start;background:var(--card);border:0!important;border-radius:18px;box-shadow:var(--shadow);padding:10px!important;text-decoration:none;color:var(--ink)}
+.mag-briefs li a>*,.mag-subs a>*{grid-column:2}
+.mag-briefs .mag-thumb,.mag-subs .mag-thumb{grid-column:1!important;grid-row:1/span 4;width:104px;height:104px;object-fit:cover;object-position:top left;border-radius:12px;order:-1}
+.mag-briefs b,.mag-subs b{font-size:17px;line-height:1.25}
+.mag-sd{font-size:14.5px!important;line-height:1.4;color:var(--mut)}
+.mag-subs{display:grid;gap:12px;padding:12px!important;border:0!important}
+.mag-side,.mag-top{border:0!important}
+.mag-lead>a{display:block;color:inherit;text-decoration:none}
+.mag-lead>a>:not(.mag-pic){padding-left:16px;padding-right:16px}
+.mag-lead .mag-subs{background:transparent}
+.mag-kick{text-transform:none!important;letter-spacing:0!important;font-weight:800}
+/* page action buttons as soft round chips */
+.acts .act{border:0!important;border-radius:999px!important;background:var(--card)!important;box-shadow:var(--shadow);font-weight:700}
+.ea-side .box,.box.src,.box.toc2{border:0!important;border-radius:20px!important;box-shadow:var(--shadow);background:var(--card)!important}
+.ea-side .box h2,.box h2,.box h3{text-transform:none!important;letter-spacing:-.01em!important;font-size:19px!important;color:var(--ink)!important}
+.ea-side .box a,.box li{border-color:var(--card-line)!important}
+.fuelnone{background:var(--card,#fff);border-radius:16px;box-shadow:var(--shadow);padding:14px 16px;margin:10px 0}.fuelnone p{margin:6px 0 10px}
+/* top bar on every page: Easy view and SOS 000 always visible, like the homepage standard */
+.app-tools .easybtn{display:inline-flex!important;align-items:center}
+.app-sos{display:inline-flex;align-items:center;justify-content:center;min-height:40px;min-width:52px;padding:0 12px;border-radius:999px;background:#c8102e;color:#fff!important;font-weight:900;font-size:15px;text-decoration:none;letter-spacing:.02em}
+.app-sos:hover{background:#a50d26}
+.app-sos:focus-visible{outline:3px solid #c8102e;outline-offset:3px}
+@media(max-width:520px){.app-sup span:not([aria-hidden]){display:none}.app-sup{padding:0 12px}.app-tools{gap:6px}.app-tools .easybtn{padding:0 10px!important;font-size:13px!important}.app-get{display:none!important}}
+.howto4{margin:6px 0 22px}
+.howto4 h2{font-size:20px!important;margin:0 0 10px}
+.howto4 ol{list-style:none;counter-reset:hs;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.howto4 li{counter-increment:hs;position:relative;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:14px 14px 14px 58px;min-height:76px}
+.howto4 li::before{content:counter(hs);position:absolute;left:14px;top:14px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--brand-solid);color:#fff;font-weight:900}
+.howto4 li b{display:block;font-size:16px}
+.howto4 li span{display:block;font-size:14.5px;color:var(--mut);line-height:1.4;margin-top:2px}
+.howto4 a[href^="tel"]{color:#c8102e;font-weight:900}
+@media(max-width:900px){.howto4 ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.howto4 ol{grid-template-columns:1fr}.howto4 li{min-height:0}}
+/* How to use this page: always visible, as 4 small numbered steps */
+details.easyhelp[open]{background:var(--card)!important;border:0!important;border-radius:18px;box-shadow:var(--shadow);padding:10px 14px!important;margin:10px 0 14px!important}
+details.easyhelp>summary{font-weight:800}
+details.easyhelp ol{list-style:none;counter-reset:eh;margin:8px 0 4px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+details.easyhelp ol li{counter-increment:eh;position:relative;padding:8px 8px 8px 40px;border-radius:12px;background:color-mix(in srgb,var(--brand-solid) 7%,var(--card));font-size:14.5px;line-height:1.35}
+details.easyhelp ol li::before{content:counter(eh);position:absolute;left:8px;top:8px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--brand-solid);color:#fff;font-weight:900;font-size:13px}
+details.easyhelp>p{margin:6px 0 0;font-size:14.5px}
+@media(max-width:760px){details.easyhelp ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* index pages: photo tiles for each group, then the lists as cards */
+.ptiles.jumpt{margin:14px 0 24px}
+.ptiles.jumpt .ptile span{font-size:16px}
+ul.az{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+ul.az li{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:12px 14px;border:0!important}
+ul.az li>a b{font-size:16.5px}
+.cards a{border:0!important;border-radius:16px!important;background:var(--card)!important;box-shadow:var(--shadow);padding:14px!important;font-weight:800}
+.cards a span{font-weight:400;margin-top:4px}
+section.azc>h2,main>h2{scroll-margin-top:80px}

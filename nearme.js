@@ -1,6 +1,6 @@
 {
 // Near me finder: OpenStreetMap data via Overpass, place search via Nominatim, map via Leaflet.
-const OVERPASS = ['https://overpass.private.coffee/api/interpreter', 'https://overpass-api.de/api/interpreter'];
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
 const NOMINATIM = 'https://nominatim.openstreetmap.org/search';
 const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const CATS = [
@@ -87,22 +87,23 @@ function tfetch(url, opts, ms) { // fetch that gives up after ms, so a search ne
   return fetch(url, Object.assign({}, opts || {}, ac ? {signal: ac.signal} : {})).finally(() => clearTimeout(t));
 }
 async function overpass(query) {
-  const end = Date.now() + 13000; // whole search gives up after about 13 seconds
-  for (const url of OVERPASS) {
-    const left = end - Date.now(); if (left < 1500) break;
-    try {
-      const r = await tfetch(url, {method: 'POST', body: 'data=' + encodeURIComponent(query), headers: {'Content-Type': 'application/x-www-form-urlencoded'}}, Math.min(left, 8000));
-      if (r.ok) return await r.json();
-    } catch (e) {}
-  }
-  throw new Error('map data service busy');
+  // ask every free map server at once and take the first good answer; give up after 6 seconds
+  const ctls = OVERPASS.map(() => window.AbortController ? new AbortController() : null);
+  const one = (url, i) => fetch(url, {method: 'POST', body: 'data=' + encodeURIComponent(query), headers: {'Content-Type': 'application/x-www-form-urlencoded'}, signal: ctls[i] ? ctls[i].signal : undefined})
+    .then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
+  const timer = new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 6000));
+  try {
+    const any = Promise.any ? Promise.any(OVERPASS.map(one)) : Promise.race(OVERPASS.map(one));
+    return await Promise.race([any, timer]);
+  } catch (e) { throw new Error('map data service busy'); }
+  finally { ctls.forEach(c => { try { c && c.abort(); } catch (e) {} }); }
 }
 async function geocode(text) {
   const key = 'ea_geo_' + text.trim().toLowerCase();
   try { const c = JSON.parse(localStorage.getItem(key) || 'null'); if (c) return c; } catch (e) {} // reuse earlier results, as the Nominatim policy asks
   const wait = 1100 - (Date.now() - lastAt); if (wait > 0) await new Promise(r => setTimeout(r, wait)); // stay under 1 request per second
   lastAt = Date.now();
-  const r = await tfetch(NOMINATIM + '?format=json&countrycodes=au&limit=1&q=' + encodeURIComponent(text), null, 7000);
+  const r = await tfetch(NOMINATIM + '?format=json&countrycodes=au&limit=1&q=' + encodeURIComponent(text), null, 4000);
   const j = await r.json();
   if (!j.length) throw new Error('place not found');
   const res = [parseFloat(j[0].lat), parseFloat(j[0].lon), j[0].display_name];
@@ -135,11 +136,11 @@ async function search(lat, lon, label) {
   const rad = Math.round(parseFloat($('radius').value) * 1000);
   const parts = [];
   CATS.filter(c => chosen.includes(c.id)).forEach(c => c.q.forEach(q => parts.push(q + '(around:' + (c.id === 'bus' && q.includes('bus_stop') ? Math.min(rad, 800) : rad) + ',' + lat + ',' + lon + ');')));
-  status('Searching near ' + label + '… this can take up to 15 seconds.');
+  status('Searching near ' + label + '…');
   gmFallback(label, 'While you wait, or if nothing shows, you can open the same search on Google Maps.');
   let data;
-  try { data = await overpass('[out:json][timeout:25];(' + parts.join('') + ');out center tags 400;'); }
-  catch (e) { status('The free map service is busy or did not answer in time. Use the Google Maps buttons below, or try again in a minute.', true); gmFallback(label, 'The free map data service did not answer in time.'); return; }
+  try { data = await overpass('[out:json][timeout:6];(' + parts.join('') + ');out center tags 250;'); }
+  catch (e) { status('The free map service did not answer within 6 seconds, so here are the same searches on Google Maps. You can also try again in a minute.', true); gmFallback(label, 'Tap a button to see these places on Google Maps.'); return; }
   const items = [];
   for (const el of data.elements || []) {
     const t = el.tags || {}, cat = classify(t, chosen); if (!cat || !chosen.includes(cat)) continue;
@@ -222,7 +223,8 @@ if (fbox) {
       out.innerHTML = alertTxt + '<ul class="nlist">' + j.results.map(s => '<li><div><b>' + esc(s.name) + '</b> <span class="dist">' + Number(s.price).toFixed(1) + ' c/L</span><br><span class="mut">' + esc(s.address) + (s.updated ? ' · updated ' + esc(s.updated) : '') + '</span></div>' +
         (s.lat ? '<div class="nact"><a href="https://www.google.com/maps/dir/?api=1&destination=' + s.lat + ',' + s.lng + '" rel="noopener">Directions</a></div>' : '') + '</li>').join('') + '</ul><p class="mut">Prices from the NSW Government FuelCheck service.</p>';
     } catch (e) {
-      out.innerHTML = '<p class="nstatus">Check today\'s prices on your state\'s free official service: <a href="https://www.fuelcheck.nsw.gov.au/" rel="noopener" target="_blank">NSW FuelCheck</a>, <a href="https://www.fuelwatch.wa.gov.au/" rel="noopener" target="_blank">WA FuelWatch</a>, or your state fuel app.</p>';
+      out.innerHTML = '<div class="fuelnone" role="status"><b>Live prices are not available on AusSteps yet.</b><p>Your state\'s free official fuel price service shows today\'s cheapest fuel near you:</p><div class="airow"><a class="aibtn" href="https://www.fuelcheck.nsw.gov.au/" rel="noopener" target="_blank">NSW FuelCheck \u2197</a><a class="aibtn" href="https://www.fuelwatch.wa.gov.au/" rel="noopener" target="_blank">WA FuelWatch \u2197</a><a class="aibtn" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('petrol station near ' + ($('place').value.trim() || 'me')) + '" rel="noopener" target="_blank">Petrol stations on Google Maps \u2197</a></div></div>';
+      out.scrollIntoView({behavior: 'smooth', block: 'nearest'});
     }
   });
 }

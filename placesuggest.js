@@ -36,7 +36,7 @@
       ctl = window.AbortController ? new AbortController() : null;
       fetch(API + encodeURIComponent(q), ctl ? { signal: ctl.signal } : {}).then(function (r) { return r.json(); }).then(function (j) {
         var f = (j.features || []).filter(function (x) { var p = x.properties || {}; return !p.countrycode || p.countrycode === 'AU'; });
-        cache[q] = f; if (input.value.trim() === q) render(f, q);
+        cache[q] = f; if (!stopped && input.value.trim() === q && document.activeElement === input) render(f, q);
       }).catch(function () { });
     }
     input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 250); });
@@ -49,5 +49,8 @@
     box.addEventListener('mousedown', function (e) { e.preventDefault(); });
     box.addEventListener('click', function (e) { var b = e.target.closest('.psi'); if (b) pick(+b.getAttribute('data-i')); });
     input.addEventListener('blur', function () { setTimeout(close, 150); });
+    var stopped = false;
+    if (input.form) input.form.addEventListener('submit', function () { stopped = true; clearTimeout(timer); if (ctl) try { ctl.abort(); } catch (e) { } close(); }, true);
+    input.addEventListener('input', function () { stopped = false; });
   };
 })();
