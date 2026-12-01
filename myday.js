@@ -281,7 +281,8 @@
   $('hclrv').addEventListener('click', function () { var b = this; sure(b, function () { try { localStorage.removeItem('ea_visits'); } catch (e) {} delete b.dataset.armed; b.textContent = 'Clear pages'; hist(); say('Page history cleared.'); }); });
 
   // ---------- Customise ----------
-  var PAGES = (window.H2C_SEARCH || []).filter(function (x, i, a) { return x && x.u && /\.html$/.test(x.u) && a.findIndex(function (y) { return y.u === x.u; }) === i; });
+  var PAGES = [], PAGESn = -1;
+  function pagesNow() { var A = window.H2C_SEARCH || []; if (PAGESn !== A.length) { PAGESn = A.length; PAGES = A.filter(function (x, i, a) { return x && x.u && /\.html$/.test(x.u) && a.findIndex(function (y) { return y.u === x.u; }) === i; }); } return PAGES; }
   function custom() {
     $('cname').value = P.name || '';
     [].forEach.call(d.querySelectorAll('input[name=ctheme]'), function (r) { r.checked = r.value === (P.theme || 'auto'); });
@@ -293,7 +294,7 @@
   }
   function cfind() {
     var q = ($('cfind').value || '').toLowerCase().trim(), sc = P.shortcuts || [];
-    var hits = q.length < 2 ? [] : PAGES.filter(function (p) { return (p.t + ' ' + (p.x || '')).toLowerCase().indexOf(q) >= 0 && !sc.some(function (s) { return s.u === p.u; }); }).slice(0, 8);
+    var hits = q.length < 2 ? [] : pagesNow().filter(function (p) { return (p.t + ' ' + (p.x || '')).toLowerCase().indexOf(q) >= 0 && !sc.some(function (s) { return s.u === p.u; }); }).slice(0, 8);
     $('cres').innerHTML = hits.map(function (p) { return '<li><span>' + esc(p.t) + '</span><button type="button" class="linkbtn" data-sadd="' + esc(p.u) + '">Add</button></li>'; }).join('') || (q.length >= 2 ? '<li class="mut">No pages match.</li>' : '');
   }
   $('cfind').addEventListener('input', cfind);
@@ -301,7 +302,7 @@
     var b = e.target.closest('button'); if (!b) return; var sc = P.shortcuts = Array.isArray(P.shortcuts) ? P.shortcuts : [];
     if (b.dataset.sadd) {
       if (sc.length >= 12) { say('You can have up to 12 shortcuts. Remove one first.'); return; }
-      var p = PAGES.find(function (x) { return x.u === b.dataset.sadd; }); if (p) sc.push({ u: p.u, t: p.t.slice(0, 60) });
+      var p = pagesNow().find(function (x) { return x.u === b.dataset.sadd; }); if (p) sc.push({ u: p.u, t: p.t.slice(0, 60) });
     } else if (b.dataset.srm) sc.splice(+b.dataset.srm, 1);
     else if (b.dataset.sup) { var i = +b.dataset.sup; if (i > 0) { var t = sc[i - 1]; sc[i - 1] = sc[i]; sc[i] = t; } }
     else return;

@@ -54,7 +54,7 @@ window.EA_MY={"who": [{"id": "baby", "links": [["Step by step: having a baby", "
       fy.textContent = '';
       fy.appendChild(el('h2', { text: 'Make this site yours' }));
       fy.appendChild(el('p', { text: 'Tell us your state and what is going on in your life, and we will show the guides that matter to you. It stays on this device only.' }));
-      fy.appendChild(el('p', null, [el('a', { 'class': 'btn', href: 'my.html', text: 'Set up My page' })]));
+      fy.appendChild(el('p', null, [el('a', { 'class': 'btn', href: 'my.html', text: 'Set up My Australia' })]));
     }
     fy.hidden = false;
   }

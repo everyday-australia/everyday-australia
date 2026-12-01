@@ -171,7 +171,7 @@ async function search(lat, lon, label) {
     const c = CATS.find(x => x.id === cat);
     const name = t.name || (cat === 'bus' ? 'Bus stop' + (t.ref ? ' ' + t.ref : '') : c.name.replace(/s( and.*)?$/, ''));
     const addr = [t['addr:housenumber'], t['addr:street'], t['addr:suburb'] || t['addr:city']].filter(Boolean).join(' ');
-    items.push({cat, catName: c.name, name, lat: la, lon: lo, d: km(center, [la, lo]), addr, phone: t.phone || t['contact:phone'] || '', web: t.website || t['contact:website'] || '', hours: t.opening_hours || ''});
+    items.push({cat, catName: c.name, name, lat: la, lon: lo, d: km(center, [la, lo]), addr, phone: t.phone || t['contact:phone'] || '', web: t.website || t['contact:website'] || '', hours: t.opening_hours || '', wc: t.wheelchair || '', osm: el.type && el.id ? el.type + '/' + el.id : ''});
   }
   items.sort((a, b) => a.d - b.d);
   const seen = new Set(), uniq = items.filter(i => { const k = i.cat + i.name + i.lat.toFixed(4); if (seen.has(k)) return false; seen.add(k); return true; });
@@ -183,12 +183,13 @@ async function search(lat, lon, label) {
     const more = c.check ? '<a class="chk" href="' + c.check[1] + '" rel="noopener">How to check quality: ' + esc(c.check[0]) + '</a>' : '';
     return '<section class="ncat"><h2>' + esc(c.name) + ' <span class="mut">(' + list.length + ')</span></h2>' + more +
       '<button type="button" class="btn grate" data-q="' + esc(c.name + ' near ' + label) + '" data-lat="' + center[0] + '" data-lng="' + center[1] + '">Best rated on Google</button><div class="grout"></div><ul class="nlist">' + list.slice(0, 25).map(i =>
-      '<li><div><b>' + esc(i.name) + '</b> <span class="dist">' + i.d.toFixed(1) + ' km</span>' + (i.addr ? '<br><span class="mut">' + esc(i.addr) + '</span>' : '') + (i.hours ? '<br><span class="mut">Hours: ' + esc(i.hours) + '</span>' : '') + '</div>' +
+      '<li data-d="' + i.d.toFixed(2) + '" data-wc="' + esc(i.wc) + '" data-h="' + (i.hours ? 1 : 0) + '"><div><b>' + esc(i.name) + '</b> <span class="dist">' + i.d.toFixed(1) + ' km</span>' + (i.addr ? '<br><span class="mut">' + esc(i.addr) + '</span>' : '') + (i.hours ? '<br><span class="mut">Hours: ' + esc(i.hours) + '</span>' : '') + (i.wc ? '<br><span class="mut">Wheelchair access: ' + esc(WCL[i.wc] || i.wc) + '</span>' : '') + '</div>' +
       '<div class="nact"><a href="https://www.google.com/maps/dir/?api=1&destination=' + i.lat + ',' + i.lon + '" rel="noopener">Directions</a>' +
       '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(i.name + ' ' + (i.addr || label)) + '" rel="noopener" target="_blank">Google reviews \u2197</a>' +
       (i.phone ? '<a href="tel:' + esc(i.phone.replace(/[^+0-9]/g, '')) + '">' + esc(i.phone) + '</a>' : '') +
-      (/^https?:\/\//.test(i.web) ? '<a href="' + esc(i.web) + '" rel="noopener nofollow">Website</a>' : '') + '</div></li>').join('') + '</ul></section>';
+      (/^https?:\/\//.test(i.web) ? '<a href="' + esc(i.web) + '" rel="noopener nofollow">Website</a>' : '') + '<a class="nfix" href="https://www.openstreetmap.org/note/new#map=19/' + i.lat + '/' + i.lon + '" rel="noopener nofollow" target="_blank">Report a mistake \u2197</a></div></li>').join('') + '</ul></section>';
   }).join('');
+  nFilters();
 }
 
 /* Understand a typed sentence, e.g. "I wanna book gp in lakemba today": pick the things to find and the place. */
@@ -340,6 +341,31 @@ if (fbox) {
 
 if (window.EA_placeSuggest) window.EA_placeSuggest($('place'), (la, lo, name) => { status('Finding ' + name + '…'); search(la, lo, name); });
 { const pp = qp.get('place'); if (pp) { $('place').value = pp.slice(0, 120); setTimeout(() => $('nform').requestSubmit ? $('nform').requestSubmit() : $('nform').dispatchEvent(new Event('submit', {cancelable: true})), 400); } }
+/* Filters for the results: distance, wheelchair access and opening hours, only where the map data has them. */
+const WCL = {yes: 'yes', limited: 'limited', no: 'no', designated: 'yes'};
+function nFilters() {
+  const res = $('nres'); if (!res || !res.querySelector('.nlist li')) return;
+  let bar = document.getElementById('nfilt');
+  if (!bar) {
+    bar = document.createElement('div'); bar.id = 'nfilt'; bar.className = 'nfilt';
+    bar.innerHTML = '<b>Show only:</b> <label><input type="checkbox" value="near"> Within 1 km</label> <label><input type="checkbox" value="wc"> Wheelchair access listed</label> <label><input type="checkbox" value="hours"> Opening hours listed</label>' +
+      '<p class="mut">Wheelchair access and opening hours come from OpenStreetMap volunteers and are missing for many places. "Not listed" does not mean there is no access, so phone ahead if it matters. Spot something wrong? Use Report a mistake to tell the map volunteers.</p><p class="nfcount mut" role="status"></p>';
+    bar.addEventListener('change', apply);
+  }
+  res.parentNode.insertBefore(bar, res);
+  bar.querySelectorAll('input').forEach(x => { x.checked = false; });
+  apply();
+  function apply() {
+    const on = Array.from(bar.querySelectorAll('input:checked')).map(x => x.value); let shown = 0, all = 0;
+    res.querySelectorAll('.nlist li').forEach(li => {
+      all++;
+      const ok = (!on.includes('near') || parseFloat(li.dataset.d) <= 1) && (!on.includes('wc') || /^(yes|limited|designated)$/.test(li.dataset.wc || '')) && (!on.includes('hours') || li.dataset.h === '1');
+      li.hidden = !ok; if (ok) shown++;
+    });
+    res.querySelectorAll('section.ncat').forEach(sec => { const lis = sec.querySelectorAll('.nlist li'); if (!lis.length) return; sec.hidden = !Array.from(lis).some(li => !li.hidden); });
+    const c = bar.querySelector('.nfcount'); c.textContent = on.length ? 'Showing ' + shown + ' of ' + all + ' places.' : '';
+  }
+}
 }
 
 // Best rated on Google: shown only when someone taps the button (each look-up uses the site's monthly Google allowance).

@@ -1619,4 +1619,85 @@ a.shb{display:inline-flex;align-items:center;justify-content:center;min-height:4
 a.shb:hover{background:var(--pro);color:Canvas}
 a.shb:focus-visible{outline:3px solid var(--pro);outline-offset:2px}
 @media (max-width:760px){.shoplist{grid-template-columns:1fr}}
+/* Section screens (index.html#money etc.): photo header like other pages */
+html.pro .sec-head{position:relative;overflow:hidden;border-radius:18px;padding:22px 24px 24px;min-height:220px;display:flex;flex-direction:column;justify-content:flex-end;background:#0f1b2d center/cover no-repeat;color:#fff}
+html.pro .sec-head::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(8,16,30,.9) 0,rgba(8,16,30,.45) 60%,rgba(8,16,30,.2) 100%)}
+html.pro .sec-head>*{position:relative;z-index:1}
+html.pro .sec-head .up{position:absolute;top:18px;left:22px;color:#fff;background:rgba(8,16,30,.55);padding:6px 12px 6px 8px;border-radius:999px;margin:0}
+html.pro .sec-head .ti{display:none}
+html.pro .sec-head h1{color:#fff;font-size:clamp(32px,6vw,46px);margin:0 0 6px}
+html.pro .sec-head p{color:#e8eef8;font-size:17px}
+html.pro .sec-head.t-blue{background-image:url('/.netlify/images?url=https%3A%2F%2Fimages.unsplash.com%2Fphoto-1534951009808-766178b47a4f%3Ffit%3Dcrop%26w%3D1200&w=1200&q=70')}
+html.pro .sec-head.t-teal{background-image:url('/.netlify/images?url=https%3A%2F%2Fimages.unsplash.com%2Fphoto-1560518883-ce09059eeffa%3Ffit%3Dcrop%26w%3D1200&w=1200&q=70')}
+html.pro .sec-head.t-pink{background-image:url('/.netlify/images?url=https%3A%2F%2Fimages.unsplash.com%2Fphoto-1631549916768-4119b2e5f926%3Ffit%3Dcrop%26w%3D1200&w=1200&q=70')}
+html.pro .sec-head.t-amber{background-image:url('/.netlify/images?url=https%3A%2F%2Fimages.unsplash.com%2Fphoto-1513343987712-5da15ea2a9bb%3Ffit%3Dcrop%26w%3D1200&w=1200&q=70')}
+html.pro .sec-head.t-red{background-image:url('/.netlify/images?url=https%3A%2F%2Fimages.unsplash.com%2Fphoto-1624638760852-8ede1666ab07%3Ffit%3Dcrop%26w%3D1200&w=1200&q=70')}
+html.pro .sec-head.t-violet{background-image:url('/.netlify/images?url=https%3A%2F%2Fimages.unsplash.com%2Fphoto-1580582932707-520aed937b7b%3Ffit%3Dcrop%26w%3D1200&w=1200&q=70')}
+html.pro .sec-grp h2{text-transform:none!important;letter-spacing:0!important;font-size:21px!important;color:inherit!important;margin:28px 2px 10px!important}
+/* review date badge */
+.chkd{margin:6px 0 0;font-size:14.5px;font-weight:600;opacity:.95}
+.chkd::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#2e9e5b;margin-right:8px;vertical-align:middle}
+.chkd.due::before{background:#d08a00}
+.prohero .chkd,.hero-photo .chkd{color:#e8eef8}
+.ea-meta .chk.due{color:light-dark(#8a5a00,#f0b44c);font-weight:700}
+.instbar{position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 12px;border-radius:12px;background:#0f1b2d;color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:15px}
+.instbar span{flex:1 1 auto}.instbar .btn{min-height:40px}.instbar .instno{background:none;border:0;color:#cfd8e6;text-decoration:underline;min-height:40px;font:inherit;cursor:pointer}
+@media (min-width:900px){.instbar{display:none}}
+/* My Australia dashboard */
+.dgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:18px 0 22px}
+.dgrid .dcard,.savegrid .dcard{display:block!important;grid-template-columns:none!important}
+.dcard{border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:14px;padding:16px 18px;background:Canvas}
+.dcard h2{margin:0 0 10px;font-size:19px}
+.dlist{list-style:none;margin:0 0 10px;padding:0}
+.dlist li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:8px 0;border-bottom:1px solid color-mix(in srgb,currentColor 10%,transparent)}
+.dlist li:last-child{border-bottom:0}.dlist b{flex:1 1 auto;font-weight:600}
+.dwhen{font-size:14.5px;opacity:.85}.dwhen.due{color:light-dark(#a33,#ff9a9a);opacity:1;font-weight:700}
+.dbar{flex:1 0 100%;height:6px;border-radius:6px;background:color-mix(in srgb,currentColor 12%,transparent);overflow:hidden}.dbar i{display:block;height:100%;background:var(--pro)}
+.dmore{font-weight:600}
+@media (max-width:760px){.dgrid{grid-template-columns:1fr}}
+/* AusSteps Save */
+.savegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:8px 0 22px}
+.savelist{list-style:none;margin:6px 0 0;padding:0}.savelist li{padding:9px 0;border-top:1px solid color-mix(in srgb,currentColor 10%,transparent)}
+.savelist a{display:flex;flex-direction:column;gap:2px;text-decoration:none}.savelist a b{color:var(--pro);font-size:16.5px}.savelist a:hover b{text-decoration:underline}.savelist a span{font-size:14.5px;opacity:.85;color:CanvasText}
+.sk{display:inline-block;margin-top:4px;font-style:normal;font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);opacity:.9}
+.sk-official{color:light-dark(#1e6b3a,#8fdcaa)}.sk-partner{color:light-dark(#8a5a00,#f0b44c)}
+@media (max-width:760px){.savegrid{grid-template-columns:1fr}}
+/* Life Planner */
+.plgroup{margin:14px 0 6px}.plgroup h3{margin:0 0 8px;font-size:17px}.plwhere{font-size:14.5px;margin:8px 0 0}
+.plgo{display:block;font-size:14.5px;font-weight:600;margin-top:4px}
+.aitools{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px;padding-top:12px;border-top:1px solid color-mix(in srgb,currentColor 12%,transparent)}
+.airep{flex:1 0 100%;margin:6px 0 0;font-size:15px}.aiflash{outline:3px solid var(--pro);outline-offset:4px;border-radius:8px}
+.nfilt{margin:12px 0;padding:12px 14px;border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:12px}
+.nfilt label{display:inline-flex;align-items:center;gap:6px;margin:4px 12px 4px 0;min-height:40px}
+.nfilt p{margin:6px 0 0;font-size:14.5px}.nfix{font-size:14px}
+/* Smooth, app-like transitions (Dec 2026): the top bar, bottom bar and side rail stay still while the page changes */
+@view-transition{navigation:auto}
+header.top{view-transition-name:ea-top}
+.bnav{view-transition-name:ea-bnav}
+.app-rail{view-transition-name:ea-rail}
+::view-transition-group(ea-top),::view-transition-group(ea-bnav),::view-transition-group(ea-rail){animation:none}
+::view-transition-old(ea-top),::view-transition-new(ea-top),::view-transition-old(ea-bnav),::view-transition-new(ea-bnav),::view-transition-old(ea-rail),::view-transition-new(ea-rail){animation:none}
+::view-transition-old(root){animation:ea-vt-out .16s ease-out both}
+::view-transition-new(root){animation:ea-vt-in .26s cubic-bezier(.2,.7,.2,1) both}
+@keyframes ea-vt-out{to{opacity:0}}
+@keyframes ea-vt-in{from{opacity:0;transform:translateY(6px)}}
+.rv{transition:opacity .35s ease,transform .35s cubic-bezier(.2,.7,.2,1)!important;transform:translateY(10px)}
+.rv.in{transform:none}
+a.btn:active,button.btn:active,.hcat:active,.hlist a:active,.dcard a:active,.bnav a:active,.aibtn:active,.shb:active{transform:scale(.97);transition:transform .08s ease}
+#v-home,#v-sec{animation:ea-sec-in .26s cubic-bezier(.2,.7,.2,1)}
+@keyframes ea-sec-in{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}::view-transition-old(root),::view-transition-new(root){animation:none}#v-home,#v-sec{animation:none}a.btn:active,button.btn:active,.hcat:active,.hlist a:active,.dcard a:active,.bnav a:active,.aibtn:active,.shb:active{transform:none}.rv{transform:none!important;opacity:1!important}}
+.giftrow{margin:6px 0 14px;font-size:16px}
+.shoplist li span small{font-size:14px}
+/* Sales box: clean rows instead of emoji tiles, compact buttons */
+html.pro .salesnow{padding:18px 16px!important;border-radius:16px}
+html.pro .salesnow .paybtns{display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:8px;grid-template-columns:none!important}
+html.pro .salesnow .paybtns .btn{min-height:44px;padding:0 14px;font-size:15px;width:auto!important;flex:0 0 auto;margin:0!important}
+html.pro .salesnow ul.pkgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:0 24px;list-style:none;padding:0;margin:14px 0 0;border-top:1px solid color-mix(in srgb,currentColor 14%,transparent)}
+html.pro .salesnow ul.pkgrid li{display:flex;flex-direction:row;align-items:center;gap:8px;border:0;border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:0;padding:9px 0;background:none;animation:none}
+html.pro .salesnow ul.pkgrid li b{flex:1;font-size:16.5px;font-weight:600}
+html.pro .salesnow ul.pkgrid .kitl{margin:0;display:flex;gap:8px}
+html.pro .salesnow ul.pkgrid .kitl a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;min-width:68px;padding:0 10px;border-radius:8px;font-weight:700;font-size:14.5px;text-decoration:none;border:1.5px solid var(--pro);color:var(--pro)}
+html.pro .salesnow ul.pkgrid li{padding-right:2px}
+@media (max-width:760px){html.pro .salesnow ul.pkgrid{grid-template-columns:1fr}}
 /* ===== PRO THEME END ===== */
