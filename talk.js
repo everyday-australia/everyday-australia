@@ -16,6 +16,31 @@
   var btn = el('button', 'talkbtn', '🎤 Tap to talk'); btn.type = 'button';
   var spk = el('label', 'talkspk'); var cb = el('input'); cb.type = 'checkbox'; cb.checked = true; spk.appendChild(cb); spk.appendChild(d.createTextNode(' Read answers aloud'));
   row.appendChild(lab); row.appendChild(sel); row.appendChild(btn); row.appendChild(spk); panel.appendChild(row);
+  var vd = el('details', 'talkvoice'); vd.appendChild(el('summary', null, 'Voice choices'));
+  var vrow = el('div', 'talkrow');
+  var vl = el('label', null, 'Voice'); vl.htmlFor = 'talkvoicesel'; var vs = el('select'); vs.id = 'talkvoicesel';
+  var rl = el('label', null, 'Speed'); rl.htmlFor = 'talkrate'; var rs = el('select'); rs.id = 'talkrate';
+  [['0.85', 'Slower'], ['1', 'Normal'], ['1.15', 'Faster']].forEach(function (o) { rs.appendChild(new Option(o[1], o[0])); });
+  try { rs.value = localStorage.getItem('ea_vrate') || '1'; } catch (e) { }
+  var tb = el('button', 'talktry', '▶ Try this voice'); tb.type = 'button';
+  [[vl, vs], [rl, rs]].forEach(function (pr) { var g = el('span', 'tvpair'); g.appendChild(pr[0]); g.appendChild(pr[1]); vrow.appendChild(g); }); vrow.appendChild(tb); vd.appendChild(vrow); panel.appendChild(vd);
+  var ACC = { 'en-au': 'Australian', 'en-gb': 'British', 'en-us': 'American', 'en-in': 'Indian', 'en-ie': 'Irish', 'en-nz': 'New Zealand', 'en-za': 'South African', 'en-ca': 'Canadian' };
+  function fillVoices() {
+    if (!window.EA_voice) { vd.hidden = true; return; }
+    var lg = sel.value || 'en-AU', cur = ''; try { cur = localStorage.getItem('ea_voice') || ''; } catch (e) { }
+    var list = EA_voice.list(lg); vs.innerHTML = ''; vs.appendChild(new Option('Best voice (automatic)', ''));
+    list.forEach(function (v) { var l = (v.lang || '').replace('_', '-'), nm = v.name.replace(/\s+-\s+.*$/, '').replace(/^(Microsoft|Google|Apple)\s+/, ''); vs.appendChild(new Option(nm + ' (' + (ACC[l.toLowerCase()] || l) + ')', v.voiceURI)); });
+    vs.value = cur; if (vs.value !== cur) vs.value = ''; vd.hidden = !list.length;
+  }
+  var SAMPLE = { bn: 'হ্যালো, আমি আপনার AusSteps সহায়ক। আজ কীভাবে সাহায্য করতে পারি?', hi: 'नमस्ते, मैं आपका AusSteps सहायक हूँ। आज मैं आपकी कैसे मदद करूँ?', ar: 'مرحبا، أنا مساعدك في AusSteps. كيف أساعدك اليوم؟' };
+  vs.addEventListener('change', function () { try { if (vs.value) localStorage.setItem('ea_voice', vs.value); else localStorage.removeItem('ea_voice'); } catch (e) { } });
+  rs.addEventListener('change', function () { try { localStorage.setItem('ea_vrate', rs.value); } catch (e) { } });
+  tb.addEventListener('click', function () {
+    try { var lg = sel.value || 'en-AU', u = new SpeechSynthesisUtterance(SAMPLE[lg.split('-')[0]] || 'Hi, I am your AusSteps helper. How can I help you today?'); speechSynthesis.cancel(); if (window.EA_voice) EA_voice.apply(u, lg); speechSynthesis.speak(u); } catch (e) { }
+  });
+  sel.addEventListener('change', fillVoices);
+  try { speechSynthesis.addEventListener('voiceschanged', fillVoices); } catch (e) { }
+  setTimeout(fillVoices, 0);
   var st = el('p', 'talkst'); st.setAttribute('aria-live', 'polite'); panel.appendChild(st);
   var log = el('div', 'talklog'); log.setAttribute('aria-live', 'polite'); log.hidden = true; panel.appendChild(log);
   function bubble(who, text, link) {
@@ -34,23 +59,27 @@
   f.parentNode.insertBefore(panel, f);
   panel.id = 'talk';
   if (location.hash === '#talk') setTimeout(function () { try { panel.scrollIntoView({ block: 'start' }); btn.focus(); } catch (e) { } }, 300);
-  var dict = null, tts = null, R = window.SpeechRecognition || window.webkitSpeechRecognition, listening = false, buf = '', stepIdx = 0;
+  var dict = null, tts = null, R = window.SpeechRecognition || window.webkitSpeechRecognition, listening = false, buf = '', stepIdx = 0, conv = false;
   cuse('dictation').then(function (x) { dict = x; if (dict) { dict.onFinal(function (r) { buf = (buf ? buf + ' ' : '') + r.text; st.textContent = 'Heard: ' + buf; }); dict.onPartial(function (r) { st.textContent = 'Listening: ' + (buf ? buf + ' ' : '') + r.text; }); dict.onState(function (s) { if (s.state === 'listening') { listening = true; btn.textContent = '■ Done talking'; } else { listening = false; btn.textContent = '🎤 Tap to talk'; if (buf.trim()) { var t = buf.trim(); buf = ''; handle(t); } } }); } });
   cuse('tts').then(function (x) { tts = x; });
   if (!R) setTimeout(function () { if (!dict) { btn.disabled = true; st.textContent = 'Voice input is not available in this browser. Use Chrome or Edge, or type below.'; } }, 1500);
   btn.addEventListener('click', function () {
     stopSpeaking();
-    if (dict) { if (listening) { dict.stop().catch(function () { }); return; } buf = ''; dict.start().catch(function (e) { st.textContent = e && e.code === 'not_granted' ? 'Microphone is off for this page. You can type instead.' : 'Could not start the microphone. Try again.'; }); return; }
+    if (listening) { conv = false; try { if (window._eaRec) window._eaRec.stop(); } catch (e) { } if (dict) dict.stop().catch(function () { }); return; }
+    conv = true; listen();
+  });
+  function listen() {
+    if (dict) { buf = ''; dict.start().catch(function (e) { st.textContent = e && e.code === 'not_granted' ? 'Microphone is off for this page. You can type instead.' : 'Could not start the microphone. Try again.'; }); return; }
     if (!R) return;
     try {
-      var r = new R(); r.lang = sel.value || navigator.language || 'en-AU'; r.interimResults = true;
-      r.onstart = function () { listening = true; btn.textContent = '■ Listening...'; st.textContent = 'Listening...'; };
-      r.onresult = function (e) { var t = ''; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; st.textContent = 'Heard: ' + t; if (e.results[e.results.length - 1].isFinal) buf = t; };
-      r.onend = function () { listening = false; btn.textContent = '🎤 Tap to talk'; if (buf.trim()) { var t = buf.trim(); buf = ''; handle(t); } };
-      r.onerror = function () { st.textContent = 'Could not hear that. Tap and try again, or type below.'; };
+      var r = new R(); window._eaRec = r; r.lang = sel.value || navigator.language || 'en-AU'; r.interimResults = true; r.maxAlternatives = 1;
+      r.onstart = function () { listening = true; btn.textContent = '■ Stop'; btn.classList.add('on'); st.textContent = 'Listening... speak now'; };
+      var heard = '', gotErr = false; r.onresult = function (e) { var t = ''; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; heard = t; st.textContent = 'Heard: ' + t; if (e.results[e.results.length - 1].isFinal) buf = t; };
+      r.onend = function () { listening = false; btn.textContent = '🎤 Tap to talk'; btn.classList.remove('on'); var t = (buf || heard).trim(); buf = ''; heard = ''; if (t) handle(t); else { conv = false; if (!gotErr) st.textContent = 'I did not hear anything. Tap the button, wait for "Listening...", then speak clearly. You can also type below.'; } };
+      r.onerror = function (ev) { gotErr = true; conv = false; var c = ev && ev.error; st.textContent = c === 'not-allowed' || c === 'service-not-allowed' ? 'The microphone is blocked for AusSteps. Allow it: tap the lock or settings icon next to the web address (or your phone settings for the app), turn Microphone on, then try again.' : c === 'no-speech' ? 'I did not hear anything. Tap the button and speak a little louder, or type below.' : c === 'audio-capture' ? 'No microphone was found. Check your microphone, or type below.' : c === 'network' ? 'Voice needs an internet connection. Check your connection, or type below.' : 'Could not hear that. Tap and try again, or type below.'; };
       r.start();
-    } catch (e) { st.textContent = 'Voice input could not start. Please type instead.'; }
-  });
+    } catch (e) { conv = false; st.textContent = 'Voice input could not start. Please type instead.'; }
+  }
   function langName() { var o = sel.options[sel.selectedIndex]; return sel.value ? o.textContent.replace(/^[^A-Za-z]*\s/, '') : ''; }
   function send(text) { var ln = langName(); q.value = text + (ln && ln !== 'English' ? ' (Please answer in ' + ln + '.)' : (ln ? '' : ' (Answer in the same language I used.)')); pending = bubble('bot', '...'); if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit', { cancelable: true })); watch(); }
   function rank(t) { var SI = window.H2C_SEARCH || [], ws = t.toLowerCase().split(/\s+/).filter(function (w) { return w.length > 2; }); var best = null, bs = 0; SI.forEach(function (x) { if (/^https?:/.test(x.u)) return; var h = (x.t + ' ' + (x.x || '')).toLowerCase(), s = 0; ws.forEach(function (w) { if (x.t.toLowerCase().indexOf(w) >= 0) s += 3; else if (h.indexOf(w) >= 0) s += 1; }); if (s > bs) { bs = s; best = x; } }); return best; }
@@ -58,13 +87,13 @@
     var m; bubble('you', t);
     if (/^(next|next step|done|continue)\.?$/i.test(t)) return readStep(1);
     if (/^(repeat|again|say that again)\.?$/i.test(t)) return readStep(0);
-    if (/^(stop|be quiet|quiet)\.?$/i.test(t)) return stopSpeaking();
+    if (/^(stop|be quiet|quiet|bye|goodbye|thank you|thanks|that's all|that is all|no thanks)[.!]?$/i.test(t)) { conv = false; stopSpeaking(); st.textContent = 'Okay. Tap the mic any time to talk again.'; return; }
     if ((m = t.match(/^(?:directions to|navigate to|how do i get to|take me to the address)\s+(.+)/i))) {
       var url = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(m[1].replace(/[.?!]$/, ''));
-      st.textContent = 'Opening directions to ' + m[1] + ' in Google Maps.'; bubble('bot', 'Opening directions to ' + m[1] + ' in Google Maps.'); say('Opening directions to ' + m[1]); window.open(url, '_blank', 'noopener'); return;
+      st.textContent = 'Opening directions to ' + m[1] + ' in Google Maps.'; bubble('bot', 'Opening directions to ' + m[1] + ' in Google Maps.'); say('Opening directions to ' + m[1]); conv = false; window.open(url, '_blank', 'noopener'); return;
     }
     if ((m = t.match(/^(?:take me to|open|go to|show me the)\s+(?:the\s+)?(.+?)(?:\s+page)?[.?!]?$/i))) {
-      var hit = rank(m[1]); if (hit) { st.textContent = 'Opening ' + hit.t + '...'; bubble('bot', 'Opening ' + hit.t + '.'); say('Opening ' + hit.t); setTimeout(function () { location.href = hit.u; }, 1200); return; }
+      var hit = rank(m[1]); if (hit) { st.textContent = 'Opening ' + hit.t + '...'; bubble('bot', 'Opening ' + hit.t + '.'); say('Opening ' + hit.t); conv = false; setTimeout(function () { location.href = hit.u; }, 1200); return; }
     }
     send(t);
   }
@@ -89,7 +118,7 @@
     var qa = a.querySelector('.aiqa p'); if (off) short = qa ? qa.textContent : ((top ? 'The best matching page is: ' + top.textContent + '.' : 'Here are the best matching pages.') + ' You can also tap a free AI below.');
     if (pending) { pending.querySelector('p').textContent = short || 'The full answer is below.'; var ja = el('a', null, 'See the full answer'); ja.href = '#'; ja.addEventListener('click', function (e) { e.preventDefault(); a.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); pending.appendChild(ja); if (off && top) { var tl = el('a', null, ' Open ' + top.textContent); tl.href = top.href; pending.appendChild(tl); } pending = null; }
     st.textContent = 'Answer ready.' + (steps.length ? ' Say "next step" to hear the steps.' : '');
-    if (cb.checked && short) say(short.slice(0, 1200) + (steps.length ? ' Tap to talk and say next step to hear the steps one by one.' : ''));
+    if (cb.checked && short) say(short.slice(0, 1200) + (steps.length ? ' Say next step to hear the steps one by one.' : '') + (conv ? ' What else can I help with?' : ''));
   }
   function readStep(delta) {
     var a = out.querySelectorAll('.aians'); a = a[a.length - 1]; if (!a) return;
@@ -100,10 +129,19 @@
     say('Step ' + stepIdx + '. ' + c.textContent.trim() + (stepIdx === steps.length ? ' That was the last step.' : ''));
   }
   function stopSpeaking() { try { if (tts) tts.stop(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { } }
+  function again() { if (conv && !listening) setTimeout(function () { if (conv && !listening) { st.textContent = 'Your turn. Listening...'; listen(); } }, 500); }
   function say(text) {
-    if (!cb.checked || !text) return;
-    if (tts) { tts.speak(text.slice(0, 1900)).catch(function () { webSay(text); }); return; }
+    if (!cb.checked || !text) { again(); return; }
+    if (tts) { tts.speak(text.slice(0, 1900)).then(again, function () { webSay(text); }); return; }
     webSay(text);
   }
-  function webSay(text) { try { var u = new SpeechSynthesisUtterance(text.slice(0, 1900)); if (sel.value) u.lang = sel.value; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { } }
+  function guess(t) { return /[ঀ-৿]/.test(t) ? 'bn-BD' : /[ऀ-ॿ]/.test(t) ? 'hi-IN' : /[一-鿿]/.test(t) ? 'zh-CN' : /[؀-ۿ஀-௿਀-੿가-힯぀-ヿͰ-Ͽ]/.test(t) ? '' : 'en-AU'; }
+  function webSay(text) {
+    try {
+      var t = text.slice(0, 1900), lg = sel.value || guess(t), parts = t.match(/[^.!?।]{1,220}[.!?।]?/g) || [t];
+      speechSynthesis.cancel();
+      parts.forEach(function (p, i) { var u = new SpeechSynthesisUtterance(p); if (window.EA_voice && lg) EA_voice.apply(u, lg); else if (lg) u.lang = lg; if (i === parts.length - 1) { u.onend = again; u.onerror = again; } speechSynthesis.speak(u); });
+    } catch (e) { again(); }
+  }
+  window.EA_talk = { start: function () { stopSpeaking(); conv = true; listen(); }, btn: btn, panel: panel, sel: sel, cb: cb, st: st };
 })();

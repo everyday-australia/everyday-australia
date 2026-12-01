@@ -81,6 +81,12 @@ function classify(t, chosen = []) {
   if (isHalal) return 'halal';
   return null;
 }
+function bestAround(label) {
+  const bestQ = [['Places to eat', 'halal restaurants'], ['Cafes and desserts', 'halal cafes'], ['Things to do', 'things to do'], ['Parks and playgrounds', 'parks'], ['Grocers and butchers', 'halal grocery'], ['Doctors and dentists', 'bulk billing GP']];
+  const c = center || ['', ''];
+  return '<section class="ncat bestaround"><h2>Best around ' + esc(label) + '</h2><p class="mut">Tap one to see the best rated places near you, with reviews.</p>' +
+    bestQ.map(x => '<div class="bestitem"><button type="button" class="btn grate" data-q="' + esc(x[1] + ' near ' + label) + '" data-lat="' + c[0] + '" data-lng="' + c[1] + '">' + esc(x[0]) + '</button><div class="grout"></div></div>').join('') + '</section>';
+}
 function tfetch(url, opts, ms) { // fetch that gives up after ms, so a search never spins forever
   const ac = window.AbortController ? new AbortController() : null;
   const t = setTimeout(() => { if (ac) ac.abort(); }, ms);
@@ -126,7 +132,7 @@ function gmFallback(where, why) {
   const chosen = [...document.querySelectorAll('#cats input:checked')].map(x => x.value);
   const cats = CATS.filter(c => chosen.includes(c.id));
   const w = where || $('place').value.trim() || 'near me';
-  $('nres').innerHTML = '<section class="ncat"><h2>Search these on Google Maps</h2><p class="mut">' + esc(why) + '</p><div class="airow">' +
+  $('nres').innerHTML = bestAround(w) + '<section class="ncat"><h2>Search these on Google Maps</h2><p class="mut">' + esc(why) + '</p><div class="airow">' +
     cats.map(c => '<a class="aibtn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.name + ' near ' + w) + '">' + esc(c.name) + ' near ' + esc(w) + ' \u2197</a>').join('') + '</div></section>';
 }
 async function search(lat, lon, label) {
@@ -155,7 +161,7 @@ async function search(lat, lon, label) {
   status(uniq.length ? uniq.length + ' places found within ' + $('radius').value + ' km of ' + label + '.' : 'Nothing found. Try a bigger distance or other categories.', !uniq.length);
   showMap(uniq);
   if (!uniq.length) { gmFallback(label, 'Nothing was found in the free map data. Google Maps may have more.'); return; }
-  $('nres').innerHTML = CATS.filter(c => chosen.includes(c.id)).map(c => {
+  $('nres').innerHTML = bestAround(label) + CATS.filter(c => chosen.includes(c.id)).map(c => {
     const list = uniq.filter(i => i.cat === c.id); if (!list.length) return '';
     const more = c.check ? '<a class="chk" href="' + c.check[1] + '" rel="noopener">How to check quality: ' + esc(c.check[0]) + '</a>' : '';
     return '<section class="ncat"><h2>' + esc(c.name) + ' <span class="mut">(' + list.length + ')</span></h2>' + more +
