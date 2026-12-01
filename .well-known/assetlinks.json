@@ -1,8 +1,15 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "com.aussteps.app",
-        "sha256_cert_fingerprints": ["0F:63:1B:0F:02:B2:48:4A:47:A1:46:7F:16:AD:7E:9E:D3:2E:43:85:7E:CF:FE:97:E3:AB:AF:54:92:EB:EF:D9"]
-      }
-    }]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.aussteps.app",
+      "sha256_cert_fingerprints": [
+        "0F:63:1B:0F:02:B2:48:4A:47:A1:46:7F:16:AD:7E:9E:D3:2E:43:85:7E:CF:FE:97:E3:AB:AF:54:92:EB:EF:D9",
+        "57:DA:89:E1:4F:24:CA:E1:CE:45:8B:72:45:B5:61:2A:F0:81:1F:A4:8D:49:97:FB:09:4A:C9:B1:15:C1:EE:B2"
+      ]
+    }
+  }
+]

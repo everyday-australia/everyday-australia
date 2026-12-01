@@ -35,12 +35,30 @@ function card(g) {
     const off = o.w && o.p ? Math.round((1 - o.p / o.w) * 100) : 0;
     const opts = [o.sh == null ? 'Delivery: check store' : o.sh === 0 ? 'Free delivery' : 'Delivery ' + m(o.sh), o.st, ...(o.x || [])].filter(Boolean).map(esc).join(' · ');
     return '<tr' + (i === 0 ? ' class="best"' : '') + '><td><b>' + esc(o.s) + '</b>' + (i === 0 && g.o.length > 1 ? ' <span class="off">Cheapest</span>' : '') + '<br><span class="mut">' + opts + '</span></td>' +
-      '<td class="num"><b>' + m(o.p) + '</b>' + (o.w ? '<br><span class="was">' + m(o.w) + '</span>' : '') + (off > 0 ? ' <span class="off">' + off + '% off</span>' : '') + (o.sh > 0 && o.p != null ? '<br><span class="mut">' + m(o.t) + ' with delivery</span>' : '') + '</td>' +
-      '<td><a class="btn" href="' + esc(o.u) + '" rel="sponsored nofollow noopener" target="_blank">View</a></td></tr>';
+      '<td class="num"><b>' + m(o.p) + '</b>' + (o.w ? '<br><span class="was">' + m(o.w) + '</span>' : '') + (off > 0 ? ' <span class="off">' + off + '% off</span>' : '') + (o.sh > 0 && o.p != null ? '<br><span class="mut">' + m(o.t) + ' with delivery</span>' : '') +
+      '<br><a class="btn" href="' + esc(o.u) + '" rel="sponsored nofollow noopener" target="_blank" aria-label="View at ' + esc(o.s) + '">View</a></td></tr>';
   }).join('');
-  return '<section class="cmp">' + (g.i ? '<img loading="lazy" alt="" src="' + esc(g.i) + '">' : '') + '<div><h3>' + esc(g.n) + '</h3><p class="mut">' + esc([g.b, g.c].filter(Boolean).join(' · ')) +
+  return '<section class="cmp">' + (g.i ? '<img loading="lazy" alt="" src="' + esc(g.i) + '">' : '') + '<div><h3>' + esc(g.n) + '</h3>' + (g.o.length > 1 && best.p != null ? '<p class="prange"><b>' + m(best.p) + '</b> to <b>' + m(Math.max(...g.o.map(o => o.p || 0))) + '</b></p>' : '') + '<p class="mut">' + esc([g.b, g.c].filter(Boolean).join(' · ')) +
     ' · ' + g.o.length + (g.o.length === 1 ? ' store' : ' stores') + (spread > 0 ? ' · save up to ' + m(spread) : '') + '</p>' +
-    '<div class="scroll"><table class="rates cmpt"><thead><tr><th>Store and options</th><th>Price</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div></div></section>';
+    '<div class="scroll"><table class="rates cmpt"><thead><tr><th>Store and options</th><th>Price</th></tr></thead><tbody>' + rows + '</tbody></table></div></div></section>';
+}
+
+/* Partner prices kept on the server (product feeds from affiliate networks, refreshed daily). */
+let liveT, liveQ = '';
+function when(iso) { if (!iso) return ''; const d = new Date(iso), h = (Date.now() - d) / 36e5; return h < 24 ? 'Updated today' : h < 48 ? 'Updated yesterday' : 'Updated ' + d.toLocaleDateString('en-AU', {day: 'numeric', month: 'short'}); }
+function live(raw) {
+  const none = raw ? 'No partner store prices for "' + raw + '" yet. Tap a store above to search it directly.' : 'Type a product above to compare prices from partner stores, or tap a store to search it directly.';
+  if (!raw || !/^https?:/.test(location.protocol)) { $('dstatus').textContent = none; $('dlist').innerHTML = ''; return; }
+  clearTimeout(liveT); liveT = setTimeout(() => {
+    liveQ = raw; $('dstatus').textContent = 'Checking partner store prices…';
+    fetch('/.netlify/functions/prices?q=' + encodeURIComponent(raw) + '&c=' + encodeURIComponent($('dc').value)).then(r => r.ok ? r.json() : null).then(j => {
+      if (liveQ !== raw) return;
+      if (!j || !j.groups || !j.groups.length) { $('dstatus').textContent = j && j.products ? none : 'Partner store prices are coming soon. Tap a store above to search it directly.'; $('dlist').innerHTML = ''; return; }
+      const gs = j.groups.map(o => { const h = o.find(x => x.i) || o[0]; return {n: h.n, b: h.b, c: h.c, i: h.i, o}; }).filter(g => !$('donly').checked || g.o.length > 1);
+      $('dstatus').textContent = gs.length + (gs.length === 1 ? ' product' : ' products') + ' from ' + j.stores + ' partner stores. ' + when(j.updated) + '. Prices can change: check the store before you buy. We may earn a small commission from partner links, at no cost to you.';
+      $('dlist').innerHTML = gs.map(card).join('');
+    }).catch(() => { $('dstatus').textContent = none; $('dlist').innerHTML = ''; });
+  }, 350);
 }
 function draw() {
   const raw = $('dq').value.trim();
@@ -49,7 +67,7 @@ function draw() {
   let list = groups.filter(g => (!c || g.c === c) && (!multi || g.o.length > 1) && words.every(w => g.text.includes(w)));
   list.sort((a, b) => (b.o.length - a.o.length) || ((a.o[0].t) - (b.o[0].t)));
   $('partner').hidden = false;
-  if (!groups.length) { $('dstatus').textContent = raw ? 'No partner store prices for "' + raw + '" yet. Tap a store above to search it directly.' : 'No partner stores share their prices with us yet. Type a product above and tap a store to search it directly.'; $('dlist').innerHTML = ''; return; }
+  if (!groups.length) { live(raw); return; }
   if (words.length && !list.length) { $('dstatus').textContent = 'No partner store prices for this yet. Use the store links above.'; $('dlist').innerHTML = ''; return; }
   $('dstatus').textContent = groups.length ? list.length + (list.length === 1 ? ' product found' : ' products found') + (list.length > 60 ? ', showing the first 60.' : '.') : '';
   $('dlist').innerHTML = list.slice(0, 60).map(card).join('');

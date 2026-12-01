@@ -17,15 +17,19 @@ window.EA_MY={"who": [{"id": "baby", "links": [["Step by step: having a baby", "
   }
   function profile() {
     var p = json(PK, {});
-    return { who: Array.isArray(p.who) ? p.who.filter(function (x) { return typeof x === 'string'; }) : [], state: (get('ea_state', '') || '').toLowerCase(), where: get('ea_where', '') };
+    return { who: Array.isArray(p.who) ? p.who.filter(function (x) { return typeof x === 'string'; }) : [], state: (get('ea_state', '') || '').toLowerCase(), where: get('ea_where', ''), age: p.age || '', gender: p.gender || '', likes: Array.isArray(p.likes) ? p.likes : [] };
   }
   // Links that match this person: their state guide, then links for each thing they ticked, without repeats.
   function picks(p) {
     var out = [], seen = {};
     function add(l) { if (l && !seen[l[1]]) { seen[l[1]] = 1; out.push(l); } }
+    var minor = p.age === 'u13' || p.age === '13-17', ADULTP = /^(market|community|buying-selling|online-side-business|buy-now-pay-later)/;
+    if (p.age === 'u13') add(['Kids zone: games and learning', 'kids.html']);
+    (window.EA_LIKES || []).forEach(function (L) { if (p.likes.indexOf(L[0]) >= 0 && !(minor && L[3] === 'adult')) L[2].slice(0, 2).forEach(add); });
     if (D.states[p.state]) add(D.states[p.state]);
     D.who.forEach(function (w) { if (p.who.indexOf(w.id) >= 0) w.links.forEach(add); });
     if (out.length < 4) D.base.forEach(add);
+    if (minor) out = out.filter(function (l) { return !ADULTP.test(l[1]); });
     return out.slice(0, 18);
   }
   function linkList(list) {
@@ -41,7 +45,7 @@ window.EA_MY={"who": [{"id": "baby", "links": [["Step by step: having a baby", "
   var fy = document.getElementById('foryou');
   if (fy) {
     var p0 = profile();
-    if (p0.who.length || p0.state) {
+    if (p0.who.length || p0.state || p0.likes.length) {
       fy.textContent = '';
       fy.appendChild(el('h2', { text: 'For you' }));
       fy.appendChild(linkList(picks(p0).slice(0, 8)));
@@ -60,6 +64,33 @@ window.EA_MY={"who": [{"id": "baby", "links": [["Step by step: having a baby", "
   if (!form) return;
   var out = document.getElementById('myout'), stat = document.getElementById('mystat'), msg = document.getElementById('mymsg');
   function say(t, bad) { msg.textContent = t; msg.className = 'mymsg' + (bad ? ' bad' : ''); }
+  (function addAbout() {
+    var fs = el('fieldset', { id: 'about' }); fs.appendChild(el('legend', { text: 'About you (optional)' }));
+    function radios(name, opts) { var r = el('div', { 'class': 'myrow' }); opts.forEach(function (o) { var i = el('input', { type: 'radio', name: name, value: o[0] }); r.appendChild(el('label', null, [i, document.createTextNode(' ' + o[1])])); }); return r; }
+    fs.appendChild(el('p', { 'class': 'mut', text: 'Age group' })); fs.appendChild(radios('age', [['u13', 'Under 13'], ['13-17', '13 to 17'], ['18+', '18 or over']]));
+    fs.appendChild(el('p', { 'class': 'mut', text: 'I am' })); fs.appendChild(radios('gender', [['boy', 'A boy or man'], ['girl', 'A girl or woman'], ['', 'Prefer not to say']]));
+    fs.appendChild(el('p', { 'class': 'mut', text: 'Things I like (we suggest pages for these)' }));
+    var lk = el('div', { 'class': 'mylikes' });
+    (window.EA_LIKES || []).forEach(function (L) { var i = el('input', { type: 'checkbox', name: 'likes', value: L[0] }); var lb = el('label', { 'data-adult': L[3] ? '1' : '' }, [i, document.createTextNode(' ' + L[1])]); lk.appendChild(lb); });
+    fs.appendChild(lk);
+    fs.appendChild(el('p', { 'class': 'mut', id: 'mystart' }));
+    form.insertBefore(fs, form.querySelector('button[type=submit]'));
+    function minorNow() { var a = form.querySelector('input[name=age]:checked'); return a && a.value !== '18+'; }
+    function showAdult() { var m = minorNow(); Array.prototype.forEach.call(lk.querySelectorAll('label[data-adult="1"]'), function (l) { l.hidden = m; if (m) l.querySelector('input').checked = false; }); }
+    function starter() {
+      var g = form.querySelector('input[name=gender]:checked'); g = g ? g.value : ''; if (!g) return;
+      if (lk.querySelector('input:checked')) return;
+      var key = g + (minorNow() ? '-minor' : '-adult'), start = (window.EA_LIKE_START || {})[key] || [];
+      start.forEach(function (v) { var i = lk.querySelector('input[value="' + v + '"]'); if (i && !i.closest('label').hidden) i.checked = true; });
+      if (start.length) document.getElementById('mystart').textContent = 'We ticked some popular picks to start. Change them to what you really like, then press Save.';
+    }
+    fs.addEventListener('change', function (e) { if (e.target.name === 'age') showAdult(); if (e.target.name === 'gender' || e.target.name === 'age') starter(); });
+    var p = profile();
+    Array.prototype.forEach.call(fs.querySelectorAll('input[name=age]'), function (i) { i.checked = i.value === p.age; });
+    Array.prototype.forEach.call(fs.querySelectorAll('input[name=gender]'), function (i) { i.checked = p.gender ? i.value === p.gender : false; });
+    Array.prototype.forEach.call(lk.querySelectorAll('input'), function (i) { i.checked = p.likes.indexOf(i.value) >= 0; });
+    showAdult();
+  })();
   function load() {
     var p = profile();
     form.elements.state.value = p.state || '';
@@ -69,7 +100,7 @@ window.EA_MY={"who": [{"id": "baby", "links": [["Step by step: having a baby", "
   function render() {
     var p = profile();
     out.textContent = '';
-    if (!p.who.length && !p.state) { out.appendChild(el('p', { 'class': 'mut', text: 'Choose your state and tick what applies, then press Save. Your links will show here.' })); }
+    if (!p.who.length && !p.state && !p.likes.length) { out.appendChild(el('p', { 'class': 'mut', text: 'Choose your state and tick what applies, then press Save. Your links will show here.' })); }
     else { out.appendChild(el('h2', { text: 'Your links' })); out.appendChild(linkList(picks(p))); }
     stat.textContent = '';
     counts().forEach(function (c) { stat.appendChild(el('a', { 'class': 'mystat', href: c[2] }, [el('b', { text: String(c[0]) }), el('span', { text: c[1] })])); });
@@ -80,7 +111,11 @@ window.EA_MY={"who": [{"id": "baby", "links": [["Step by step: having a baby", "
       .filter(function (v) { return D.who.some(function (w) { return w.id === v; }); });
     var st = form.elements.state.value; if (st && !D.states[st]) st = '';
     var where = String(form.elements.where.value || '').replace(/[^A-Za-z0-9 ,'-]/g, '').slice(0, 60);
-    var ok = set(PK, JSON.stringify({ v: 1, who: who })) && set('ea_state', st) && set('ea_where', where);
+    var ag = form.querySelector('input[name=age]:checked'), gd = form.querySelector('input[name=gender]:checked');
+    var likes = Array.prototype.map.call(form.querySelectorAll('input[name=likes]:checked'), function (c) { return c.value; });
+    var prev = json(PK, {}); prev.v = 1; prev.who = who; prev.age = ag ? ag.value : (prev.age || ''); prev.gender = gd ? gd.value : ''; prev.likes = likes;
+    var ok = set(PK, JSON.stringify(prev)) && set('ea_state', st) && set('ea_where', where);
+    document.documentElement.classList.toggle('minor', prev.age === 'u13' || prev.age === '13-17'); document.documentElement.classList.toggle('u13', prev.age === 'u13');
     say(ok ? 'Saved on this device.' : 'Could not save. Your browser may be blocking storage (for example in private mode).', !ok);
     render();
   });

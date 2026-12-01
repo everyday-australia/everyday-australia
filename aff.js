@@ -16,6 +16,7 @@ window.EA_AFF = {
 (function () {
   'use strict';
   var A = window.EA_AFF || {}, on = false;
+  function ebayLink(h) { var u = new URL(h); if (!/(^|\.)ebay\.com\.au$/.test(u.hostname)) return h; u.searchParams.set('mkcid', '1'); u.searchParams.set('mkrid', '705-53470-19255-0'); u.searchParams.set('siteid', '15'); u.searchParams.set('campid', A.ebay); u.searchParams.set('toolid', '10001'); u.searchParams.set('mkevt', '1'); return u.toString(); }
   if (A.booking && /^https:\/\//.test(A.booking)) document.querySelectorAll('a[data-aff="booking"]').forEach(function (a) { a.href = A.booking; a.rel = 'sponsored nofollow noopener'; on = true; });
   var P = A.partners || {};
   document.querySelectorAll('[data-partners]').forEach(function (box) {
@@ -32,6 +33,27 @@ window.EA_AFF = {
     if (k === 'amazon' && A.amazon) {
       try { var u = new URL(a.href); u.searchParams.set('tag', A.amazon); a.href = u.toString(); a.rel = 'sponsored nofollow noopener'; on = true; } catch (e) {}
     }
+    if (k === 'ebay' && /^\d{6,}$/.test(A.ebay || '')) {
+      try { a.href = ebayLink(a.href); a.rel = 'sponsored nofollow noopener'; on = true; } catch (e) {}
+    }
   });
+  // Search box on the Shop online page. Halal only: some searches are not sent.
+  var f = document.getElementById('shopq');
+  if (f) {
+    var NO = /\b(alcohol|wine|beer|vodka|whisk(e)?y|rum|gin|liquor|spirits|cider|champagne|bacon|ham|pork|salami|prosciutto|casino|poker|pokies|lottery|lotto|betting|gambling|vape|vapes|vaping|cigar|cigarettes?|tobacco|shisha|lingerie|adult toys?)\b/i;
+    var to = 'amazon';
+    f.querySelectorAll('button[data-to]').forEach(function (b) { b.addEventListener('click', function () { to = b.getAttribute('data-to'); }); });
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var q = (document.getElementById('shopqi').value || '').trim().slice(0, 80), msg = document.getElementById('shopqmsg');
+      if (!q) { msg.textContent = 'Type what you want to buy first.'; return; }
+      if (NO.test(q)) { msg.textContent = 'We do not link to that kind of product. Try something else.'; return; }
+      msg.textContent = '';
+      var url = to === 'ebay' ? 'https://www.ebay.com.au/sch/i.html?_nkw=' + encodeURIComponent(q) : 'https://www.amazon.com.au/s?k=' + encodeURIComponent(q);
+      if (to === 'ebay' && /^\d{6,}$/.test(A.ebay || '')) url = ebayLink(url);
+      if (to === 'amazon' && A.amazon) url += '&tag=' + encodeURIComponent(A.amazon);
+      window.open(url, '_blank', 'noopener');
+    });
+  }
   var disc = document.getElementById('affdisc'); if (disc) disc.hidden = !on;
 })();

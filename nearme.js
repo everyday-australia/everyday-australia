@@ -104,15 +104,32 @@ async function overpass(query) {
   } catch (e) { throw new Error('map data service busy'); }
   finally { ctls.forEach(c => { try { c && c.abort(); } catch (e) {} }); }
 }
+
+const ST_ABBR = {'New South Wales': 'NSW', 'Victoria': 'VIC', 'Queensland': 'QLD', 'Western Australia': 'WA', 'South Australia': 'SA', 'Tasmania': 'TAS', 'Australian Capital Territory': 'ACT', 'Northern Territory': 'NT'};
+function placeName(x) { const a = x.address || {}; return a.suburb || a.town || a.city || a.village || a.hamlet || a.locality || a.municipality || a.postcode || (x.display_name || '').split(',')[0]; }
+function placeState(x) { const s = (x.address || {}).state || ''; return ST_ABBR[s] || s; }
+function pickPlace(list, text) {
+  let mine = ''; try { mine = (localStorage.getItem('ea_state') || '').toUpperCase(); } catch (e) {}
+  const typed = (text.toUpperCase().match(/\b(NSW|VIC|QLD|WA|SA|TAS|ACT|NT)\b/) || [])[0] || '';
+  const town = x => /^(suburb|town|city|village|hamlet|locality|neighbourhood|quarter|postcode|municipality|administrative)$/.test(x.addresstype || x.type || '') || x.class === 'place' || x.class === 'boundary';
+  const score = x => (town(x) ? 4 : 0) + (typed && placeState(x) === typed ? 6 : 0) + (!typed && mine && placeState(x) === mine ? 2 : 0) + (x.importance || 0);
+  return list.slice().sort((a, b) => score(b) - score(a))[0];
+}
+function otherPlaces(list, best) {
+  const seen = new Set([placeName(best).toLowerCase() + placeState(best)]), out = [];
+  list.forEach(x => { const n = placeName(x), st = placeState(x), k = n.toLowerCase() + st; if (!st || seen.has(k) || n.toLowerCase() !== placeName(best).toLowerCase()) return; seen.add(k); out.push(n + ' ' + st); });
+  return out.slice(0, 4);
+}
 async function geocode(text) {
-  const key = 'ea_geo_' + text.trim().toLowerCase();
+  const key = 'ea_geo2_' + text.trim().toLowerCase();
   try { const c = JSON.parse(localStorage.getItem(key) || 'null'); if (c) return c; } catch (e) {} // reuse earlier results, as the Nominatim policy asks
   const wait = 1100 - (Date.now() - lastAt); if (wait > 0) await new Promise(r => setTimeout(r, wait)); // stay under 1 request per second
   lastAt = Date.now();
-  const r = await tfetch(NOMINATIM + '?format=json&countrycodes=au&limit=1&q=' + encodeURIComponent(text), null, 4000);
+  const r = await tfetch(NOMINATIM + '?format=json&countrycodes=au&addressdetails=1&limit=6&q=' + encodeURIComponent(text), null, 4000);
   const j = await r.json();
   if (!j.length) throw new Error('place not found');
-  const res = [parseFloat(j[0].lat), parseFloat(j[0].lon), j[0].display_name];
+  const best = pickPlace(j, text);
+  const res = [parseFloat(best.lat), parseFloat(best.lon), best.display_name, otherPlaces(j, best)];
   try { localStorage.setItem(key, JSON.stringify(res)); } catch (e) {}
   return res;
 }
@@ -173,12 +190,96 @@ async function search(lat, lon, label) {
       (/^https?:\/\//.test(i.web) ? '<a href="' + esc(i.web) + '" rel="noopener nofollow">Website</a>' : '') + '</div></li>').join('') + '</ul></section>';
   }).join('');
 }
+
+/* Understand a typed sentence, e.g. "I wanna book gp in lakemba today": pick the things to find and the place. */
+const PHRASES = {
+  gp: ['gp', 'gps', 'doctor', 'doctors', 'medical centre', 'medical center', 'clinic', 'bulk billing', 'bulk billed', 'bulkbilling'], hospital: ['hospital', 'emergency department'],
+  pharmacy: ['pharmacy', 'pharmacies', 'chemist', 'chemists'], school: ['school', 'schools', 'primary school', 'high school'], college: ['uni', 'university', 'tafe', 'college'],
+  childcare: ['childcare', 'child care', 'daycare', 'day care', 'preschool', 'kindy', 'kindergarten'], train: ['train station', 'train stations', 'train', 'station', 'metro'],
+  bus: ['bus stop', 'bus stops', 'bus station', 'bus', 'buses'], fuel: ['fuel', 'petrol', 'diesel', 'servo'], ev: ['ev charger', 'ev', 'charger', 'charging'], parking: ['parking', 'car park'],
+  police: ['police', 'police station'], library: ['library', 'libraries'], bank: ['bank', 'atm', 'money transfer'], supermarket: ['supermarket', 'grocery', 'groceries', 'grocer', 'woolworths', 'coles', 'aldi', 'iga'],
+  halal: ['halal', 'halal butcher', 'butcher'], worship: ['mosque', 'masjid', 'church', 'temple', 'gurdwara', 'prayer room', 'place of worship'], shops: ['shopping centre', 'mall', 'shops'],
+  trades: ['plumber', 'electrician', 'tradie', 'repairs'], hardware: ['hardware', 'bunnings'], market: ['market', 'markets'], park: ['park', 'parks', 'playground'], beach: ['beach', 'beaches'],
+  vet: ['vet', 'vets'], petshop: ['pet shop', 'groomer'], dogpark: ['dog park'], sights: ['museum', 'lookout', 'sights']
+};
+const AMB = new Set(['beach', 'beaches', 'park', 'parks', 'station', 'church', 'temple', 'market', 'markets', 'bank', 'shops', 'clinic', 'mall', 'lookout', 'museum', 'sights', 'ev', 'uni', 'college', 'police']);
+const PLIST = Object.entries(PHRASES).flatMap(([id, ps]) => ps.map(p => [p, id])).sort((x, y) => y[0].length - x[0].length);
+const WORDS = Object.entries(PHRASES).map(([id, ps]) => [new RegExp('\\b(' + ps.slice().sort((x, y) => y.length - x.length).join('|') + ')\\b'), id]);
+const FILLER = /\b(i|im|i'm|wanna|want|to|would|like|need|please|pls|help|me|my|can|you|find|search|show|book|booking|make|an|a|the|appointment|today|tonight|tomorrow|now|asap|urgent|some|any|good|best|nearest|closest|cheap|open|for|of|and|with|is|are|there|where|what|which|how|do|get|go|in|near|around|at|close|by)\b/g;
+const STATES = /\b(nsw|vic|qld|wa|sa|tas|act|nt|new south wales|victoria|queensland|western australia|south australia|tasmania|australian capital territory|northern territory)\b/;
+function catsIn(t) { const c = []; WORDS.forEach(([re, id]) => { if (re.test(' ' + t + ' ') && !c.includes(id)) c.push(id); }); return c; }
+function understand(text) {
+  const t = ' ' + text.toLowerCase().replace(/[?!.,;:]/g, ' ').replace(/\s+/g, ' ') + ' ';
+  let place = '';
+  const m = t.match(/\b(?:in|near|around|at|close to|nearby|to)\s+([a-z0-9][a-z0-9' -]{1,50}?)(?=\s+(?:today|tonight|tomorrow|now|please|pls|help|for|asap|and|so|because|i|me|area|suburb|this|next|on|with)\b|\s*$)/);
+  if (m) place = m[1].trim();
+  let alt = '';
+  if (!place) {
+    const strip = (str, amb) => { let rest = str, prev; do { prev = rest; for (const [w] of PLIST) { if (!amb && AMB.has(w)) continue; if (rest.startsWith(w + ' ')) rest = rest.slice(w.length + 1); else if (!amb && rest.endsWith(' ' + w)) rest = rest.slice(0, -w.length - 1); } } while (rest !== prev); return rest.trim(); };
+    const base = t.replace(FILLER, ' ').replace(/\s+/g, ' ').trim();
+    place = strip(base, false); alt = strip(place, true);
+    if (alt === place) alt = '';
+  }
+  if (!place) { const pc = t.match(/\b\d{4}\b/); if (pc) place = pc[0]; }
+  place = place.replace(/\s+(australia)$/, '').replace(/\s+/g, ' ').trim();
+  const cats = catsIn(place ? t.replace(place, ' ') : t), altCats = alt ? catsIn(t.replace(alt, ' ')) : cats;
+  const book = /\b(book|booking|appointment)\b/.test(t);
+  const question = /\?|\b(how|what|which|why|should|can i|could|help|need|wanna|want|is there|are there|recommend|suggest|best|cheap|open now|today|tonight)\b/.test(t) && t.trim().split(' ').length > 2;
+  return {cats, place, alt, altCats, book, question, sentence: t.trim().split(' ').length > 3};
+}
+function tickCats(ids) {
+  if (!ids.length) return;
+  document.querySelectorAll('#cats input').forEach(x => { x.checked = ids.includes(x.value); });
+}
+function bookBox(place) {
+  const w = (place || 'near me').replace(/\b[a-z]/g, ch => ch.toUpperCase());
+  return '<section class="ncat nbook"><h2>Book a GP</h2><p>Many clinics take online bookings through the HotDoc or HealthEngine apps, or you can phone the clinic. Ask for a bulk billing appointment if you have a Medicare card.</p><div class="airow">' +
+    '<a class="aibtn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('bulk billing GP ' + w) + '">GPs in ' + esc(w) + ' on Google Maps ↗</a>' +
+    '<a class="aibtn" target="_blank" rel="noopener" href="https://www.hotdoc.com.au/">HotDoc ↗</a>' +
+    '<a class="aibtn" target="_blank" rel="noopener" href="https://healthengine.com.au/">HealthEngine ↗</a>' +
+    '<a class="aibtn" href="find-a-gp-bulk-billing.html">How to find a bulk billing GP</a></div>' +
+    '<p class="mut">Not sure if you need a GP today? The free healthdirect line 1800 022 222 has nurses 24 hours a day. In an emergency call 000.</p></section>';
+}
+
+/* Questions typed here also get an answer from the AusSteps helper (the same one as the Ask page). */
+let aiLast = null;
+function aiHelp(question, place) {
+  if (window.EA_privateInfo && window.EA_privateInfo(question)) return Promise.resolve({err: 'private'});
+  if (!/^https?:/.test(location.protocol)) return Promise.resolve({err: 'none', question});
+  const where = place || '';
+  return tfetch('/.netlify/functions/ask', {method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({messages: [{role: 'user', content: question}], context: 'The person is on the Near me page looking for places' + (where ? ' around ' + where : '') + '. Give short practical next steps (who to contact, how to book, what to bring), then mention they can see places on the map below.', where, age: (window.EA_me ? (window.EA_me().age || '') : '')})}, 25000)
+    .then(r => r.ok ? r.json() : {err: 'http' + r.status}).then(j => (j && j.text) ? Object.assign(j, {question}) : Object.assign({err: (j && j.err) || 'empty'}, {question}))
+    .catch(() => ({err: 'net', question}));
+}
+function showAi(res) {
+  const box = document.querySelector('#nai .naians'); if (!box) return;
+  const ask = '<a class="aibtn" href="ask.html?q=' + encodeURIComponent(res.question || '') + '&go=1">Ask a follow-up question</a>';
+  if (res.err === 'private') { box.innerHTML = '<p>Please do not type card, TFN, Medicare or account numbers, or passwords. Ask the question without them.</p>'; return; }
+  if (res.err) { box.innerHTML = '<p>The helper could not answer from this page right now. The map results are below, and you can ask the helper on its own page.</p><div class="airow">' + ask + '</div>'; return; }
+  const div = document.createElement('div');
+  if (window.EA_renderAnswer) window.EA_renderAnswer(div, res.text); else div.textContent = res.text;
+  box.textContent = ''; box.appendChild(div);
+  box.insertAdjacentHTML('beforeend', '<p class="mut">General information only. Check with the service or an official site before you act. In an emergency call 000.</p><div class="airow">' + ask + '</div>');
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.nalt'); if (!b) return; $('place').value = b.dataset.p; if ($('nform').requestSubmit) $('nform').requestSubmit(); else $('nform').dispatchEvent(new Event('submit', {cancelable: true})); });
 $('nform').addEventListener('submit', async e => {
   e.preventDefault();
-  const q = $('place').value.trim(); if (!q) { status('Type a suburb or postcode first.', true); return; }
+  const raw = $('place').value.trim(); if (!raw) { status('Type a suburb or postcode first.', true); return; }
+  const u = understand(raw); tickCats(u.cats);
+  let q = u.place || raw;
+  const extra = u.book && (u.cats.includes('gp') || !u.cats.length) ? bookBox(q) : '';
   status('Finding ' + q + '…');
-  try { const [la, lo, name] = await geocode(q); await search(la, lo, name.split(',').slice(0, 2).join(',')); }
-  catch (err) { status('Could not look up that place here. Use the Google Maps buttons below, or try a suburb and state, e.g. "St Marys NSW".', true); gmFallback(q, 'The place lookup service could not be reached from this page.'); }
+  const aiP = u.question ? aiHelp(raw, q) : null;
+  let others = [];
+  try {
+    let g; try { g = await geocode(q); } catch (e1) { if (!u.alt) throw e1; g = await geocode(u.alt); q = u.alt; tickCats(u.altCats); }
+    others = g[3] || [];
+    await search(g[0], g[1], g[2].split(',').slice(0, 2).join(','));
+  } catch (err) { status('Could not find "' + q + '" on the map. Check the spelling or add the state, e.g. "Richmond VIC", or use the Google Maps buttons below.', true); gmFallback(q, 'You can open the same search on Google Maps.'); }
+  if (others.length) $('nres').insertAdjacentHTML('afterbegin', '<p class="nother">Did you mean another ' + esc(others[0].replace(/ \S+$/, '')) + '? ' + others.map(o => '<button type="button" class="aibtn nalt" data-p="' + esc(o) + '">' + esc(o) + '</button>').join(' ') + '</p>');
+  if (extra) $('nres').insertAdjacentHTML('afterbegin', extra);
+  if (aiP) $('nres').insertAdjacentHTML('afterbegin', '<section class="ncat nai" id="nai"><h2>AusSteps helper</h2><div class="naians" aria-live="polite"><p class="mut">Thinking about your question…</p></div></section>'), aiP.then(showAi);
 });
 $('locate').addEventListener('click', () => {
   const framed = (() => { try { return window.top !== window.self; } catch (e) { return true; } })();
