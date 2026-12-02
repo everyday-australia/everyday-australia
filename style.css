@@ -1732,4 +1732,15 @@ html.pro .salesnow ul.pkgrid li{padding-right:2px}
 .pcard .off{display:inline-block;background:var(--brand-solid);color:#fff;font-weight:800;font-size:12px;border-radius:4px;padding:1px 6px;margin-left:4px;white-space:normal}
 .pfoot{grid-column:1/-1;max-width:none;margin:0;font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between}
 @media (max-width:520px){.pcard{grid-template-columns:64px 1fr;gap:10px;padding:12px}.pimg{width:64px;height:64px}.poffers li{grid-template-columns:32px 1fr auto}.rlogo{width:32px;height:32px}}
+/* Rewards page */
+html.pro .rwlist{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin:12px 0 24px}
+html.pro .rwcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:6px}
+html.pro .rwcard h3{margin:0;font-size:1.05rem}
+html.pro .rwoffer{margin:0;font-weight:700;color:var(--ink)}
+html.pro .rwcode{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+html.pro .rwcode code{border:1px dashed var(--pro);padding:6px 10px;border-radius:8px;font-size:1rem;letter-spacing:.04em;background:var(--pro-soft);color:var(--ink)}
+html.pro .rwmeta,html.pro .rwterms,html.pro .rwad,html.pro .rwchk,html.pro .rwcount{margin:0;color:var(--mut);font-size:.9rem}
+html.pro .rwgo{align-self:flex-start;margin-top:4px}
+html.pro .rwempty{grid-column:1/-1;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:0;color:var(--mut)}
+html.pro .rwfilter select{width:auto;max-width:100%;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink)}
 /* ===== PRO THEME END ===== */
