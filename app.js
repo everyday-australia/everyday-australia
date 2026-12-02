@@ -232,7 +232,7 @@ const STORES = [
   {g: 'Games and toys', k: /\b(games?|video games?|ps5|playstation|xbox|nintendo|switch 2|controller|board games?|jigsaw|puzzles?|lego|chess|scrabble|monopoly|uno|toys?)\b/,
    s: [['EB Games', q => G('ebgames.com.au', q)], ['JB Hi-Fi', q => G('jbhifi.com.au', q)], ['Big W', q => G('bigw.com.au', q)], ['Kmart', q => 'https://www.kmart.com.au/search/?searchTerm=' + encodeURIComponent(q)], ['Target', q => G('target.com.au', q)], ['Free games on this site', q => 'games.html']]},
   {g: 'Online marketplaces', k: /$^/,
-   s: [['Amazon Australia', q => 'https://www.amazon.com.au/s?k=' + encodeURIComponent(q)], ['eBay Australia', q => 'https://www.ebay.com.au/sch/i.html?_nkw=' + encodeURIComponent(q)]]}
+   s: [['Amazon Australia', q => 'https://www.amazon.com.au/s?k=' + encodeURIComponent(q) + '&tag=aussteps-22'], ['eBay Australia', q => 'https://www.ebay.com.au/sch/i.html?_nkw=' + encodeURIComponent(q) + '&mkcid=1&mkrid=705-53470-19255-0&siteid=15&campid=5339266259&toolid=10001&mkevt=1']]}
 ];
 const BLOCK = /\b(alcohol|beer|wine|spirits|vodka|whisky|whiskey|gin|rum|bourbon|cider|champagne|pork|bacon|ham|salami|prosciutto|casino|betting|gambling|lotto|pokies|cigarettes?|vapes?|tobacco)\b/i;
 
@@ -241,7 +241,7 @@ const storeHits=q=>{if(BLOCK.test(q))return null;const ql=q.toLowerCase();const 
 const storeHtml=(q,esc,none)=>{const m=storeHits(q);if(m===null)return'';const enc=encodeURIComponent(q);
  if(!m.length&&!none)return'';
  const grp=m.length?m:STORES.slice(-1);
- return'<div class="shop"><div class="sh">'+(grp[0].g==='Tradies and services'?'Where to find':'Where to buy')+' "'+esc(q)+'"</div>'+grp.slice(0,2).map(g=>'<div class="sg"><span class="k">'+esc(g.g)+'</span>'+g.s.slice(0,5).map(([n,fn])=>'<a class="sl" href="'+esc(fn(q))+'" target="_blank" rel="nofollow noopener">'+esc(n)+' ↗</a>').join('')+'</div>').join('')+
+ return'<div class="shop"><div class="sh">'+(grp[0].g==='Tradies and services'?'Where to find':'Where to buy')+' "'+esc(q)+'"</div>'+grp.slice(0,2).map(g=>'<div class="sg"><span class="k">'+esc(g.g)+'</span>'+g.s.slice(0,5).map(([n,fn])=>'<a class="sl" href="'+esc(fn(q))+'" target="_blank" rel="'+(/^(Amazon|eBay) /.test(n)?'sponsored nofollow noopener':'nofollow noopener')+'">'+esc(n)+' ↗</a>').join('')+'</div>').join('')+(grp.some(g=>g.g==='Online marketplaces')?'<div class="sg"><span class="k">Note</span>We may earn a small commission from Amazon and eBay links. As an Amazon Associate I earn from qualifying purchases.</div>':'')+
   (grp[0].g==='Tradies and services'?'<a class="shopall" href="hiring-a-tradie-nsw-licences.html">Who to call, licences and quotes →</a>':'<a class="shopall" href="deals.html?q='+enc+'">All stores and Google Shopping prices →</a>')+'</div>';};
 const SK='ea_saved';const getS=()=>{try{return JSON.parse(localStorage.getItem(SK)||'[]')}catch(e){return[]}};const setS=v=>{try{localStorage.setItem(SK,JSON.stringify(v))}catch(e){}};
 const here=location.pathname.split('/').pop()||'index.html';const ttl=(document.querySelector('h1')||{}).textContent||document.title;

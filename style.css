@@ -1700,4 +1700,36 @@ html.pro .salesnow ul.pkgrid .kitl{margin:0;display:flex;gap:8px}
 html.pro .salesnow ul.pkgrid .kitl a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;min-width:68px;padding:0 10px;border-radius:8px;font-weight:700;font-size:14.5px;text-decoration:none;border:1.5px solid var(--pro);color:var(--pro)}
 html.pro .salesnow ul.pkgrid li{padding-right:2px}
 @media (max-width:760px){html.pro .salesnow ul.pkgrid{grid-template-columns:1fr}}
+
+/* Deals page stage 1: watchlist, filters, product cards */
+.dwatch{border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin:12px 0;background:var(--bg)}
+.dwatch h2{margin:0 0 4px;font-size:19px}.dwatch ul{list-style:none;margin:8px 0 0;padding:0}
+.dwatch li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.dwatch li:first-child{border-top:0}.dwatch .wn{flex:1 1 220px;min-width:0}
+.dwatch .wt{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:700}
+.dwatch .wt input{width:96px;min-height:44px;font:inherit;padding:6px 8px;border:1px solid var(--line-strong);border-radius:8px;background:var(--bg);color:var(--ink)}
+.dwatch .chip,.frow .chip,.pfoot .chip{min-height:44px;cursor:pointer;font:inherit;font-weight:700;background:transparent;color:var(--ink);text-decoration:none}
+.wbadge{display:inline-block;font-size:13px;font-weight:800;border-radius:4px;padding:2px 6px;background:var(--brand-solid);color:#fff}
+.frow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dmore{margin:10px 0}.dmore summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+.dfilt{border:1px solid var(--line);border-radius:var(--radius);padding:4px 12px;margin:10px 0}
+.dfilt summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.dfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:6px 0 10px}
+.dfgrid label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700}
+.dfgrid label.ck{flex-direction:row;align-items:center;gap:8px;min-height:44px}
+.dfgrid select,.dfgrid input[type=number]{min-height:44px;font:inherit;padding:6px 8px;border:1px solid var(--line-strong);border-radius:8px;background:var(--bg);color:var(--ink)}
+.pcard{display:grid;grid-template-columns:96px 1fr;gap:10px 14px;align-items:start;border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:12px 0;background:var(--bg)}
+.pimg{width:96px;height:96px;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid var(--line)}
+.pimg img{max-width:100%;max-height:100%;object-fit:contain}.pimg .noimg{font-size:12px;color:#555;text-align:center;padding:4px}
+.pbody{min-width:0}.pcard h3{margin:0 0 2px;font-size:18px;line-height:1.3}
+.pmeta{margin:0 0 6px;color:var(--mut);font-size:14px}.pbest{margin:0;font-size:15px}.pbest b{font-size:22px}
+.poffers{list-style:none;margin:0;padding:0;grid-column:1/-1;max-width:none}
+.poffers li{display:grid;grid-template-columns:36px 1fr auto;gap:6px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.rlogo{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;border:1px solid var(--line-strong);color:var(--ink)}
+.poffers .oinfo{min-width:0}.poffers small{display:block;color:var(--mut);font-size:13px}
+.poffers .oprice{text-align:right;white-space:nowrap}.poffers .oprice b{font-size:18px;display:block}
+.poffers .btn{grid-column:2/4;justify-self:start;min-height:44px;padding:8px 14px;white-space:normal;text-align:left}
+.pcard .off{display:inline-block;background:var(--brand-solid);color:#fff;font-weight:800;font-size:12px;border-radius:4px;padding:1px 6px;margin-left:4px;white-space:normal}
+.pfoot{grid-column:1/-1;max-width:none;margin:0;font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between}
+@media (max-width:520px){.pcard{grid-template-columns:64px 1fr;gap:10px;padding:12px}.pimg{width:64px;height:64px}.poffers li{grid-template-columns:32px 1fr auto}.rlogo{width:32px;height:32px}}
 /* ===== PRO THEME END ===== */

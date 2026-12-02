@@ -37,6 +37,26 @@ const num = x => { if (!x || !/[0-9]/.test(x)) return null; const v = parseFloat
 const norm = x => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
 // Turn one feed row into a compact offer. Same product across stores: barcode, then brand + model, then brand + name.
+// Matching rules: offers are grouped only when they are the same thing. A bundle, a refurbished or used item,
+// another size, colour, storage or capacity never shares a group with the plain new item.
+const COND = [[/\b(refurb(ished)?|renewed|remanufactured)\b/i, 'Refurbished'], [/\b(open ?box|ex[- ]?display|ex[- ]?demo|b[- ]?grade|seconds)\b/i, 'Open box'], [/\b(used|pre[- ]?owned|second[- ]?hand)\b/i, 'Used']];
+export function condition(name, field) {
+  const f = String(field || '');
+  for (const [re, label] of COND) if (re.test(f) || re.test(name)) return label;
+  return 'New';
+}
+export const isBundle = n => /\bbundle\b|\bcombo\b|\bvalue pack\b|\s\+\s|\bplus (a |an )?(free|bonus)\b|\bwith (a |an )?(free|bonus)\b|\bincl(udes|uding|\.)? (free|bonus)\b/i.test(n);
+// tokens that make two items different products even when the names are close
+export function variant(name) {
+  const n = String(name).toLowerCase(), t = [];
+  for (const m of n.matchAll(/\b(\d+(?:\.\d+)?)\s?(gb|tb)\b/g)) t.push(m[1] + m[2]);
+  for (const m of n.matchAll(/\b(\d+(?:\.\d+)?)\s?(l|litre|litres|liter|ml|kg|g|w|mah)\b/g)) t.push(m[1] + m[2].replace(/litres?|liter/, 'l'));
+  for (const m of n.matchAll(/\b(\d{2,3})\s?(?:"|inch|in\b|-inch)/g)) t.push(m[1] + 'in');
+  for (const m of n.matchAll(/\b(?:gen(?:eration)?\s?(\d+)|(\d+)(?:st|nd|rd|th) gen(?:eration)?)\b/g)) t.push('gen' + (m[1] || m[2]));
+  for (const m of n.matchAll(/\b(\d+)\s?(?:pack|pk|piece|pcs?)\b|\bpack of (\d+)\b/g)) t.push('x' + (m[1] || m[2]));
+  return [...new Set(t)].sort().join(' ');
+}
+
 export function offer(o, storeName) {
   const name = pick(o, ['name', 'productname', 'title', 'producttitle']);
   const url = pick(o, ['deeplink', 'trackinglink', 'affiliatelink', 'trackingurl', 'url', 'link', 'producturl']);
@@ -45,17 +65,31 @@ export function offer(o, storeName) {
   if (HARAM.test(name + ' ' + cat)) return null;
   const price = num(pick(o, ['saleprice', 'price', 'currentprice', 'priceaud']));
   if (price == null || price <= 0) return null;
+  // The feed's RRP or "was" price is kept for reference only. The page never shows a discount from it:
+  // discounts come only from prices AusSteps recorded itself (ACCC: a "was" price must be genuine).
   const wasRaw = num(pick(o, ['rrp', 'wasprice', 'originalprice', 'previousprice']));
   const img = pick(o, ['imageurl', 'image', 'imagelink', 'largeimage']);
   const brand = pick(o, ['brand', 'manufacturer']);
   const gtin = pick(o, ['gtin', 'ean', 'upc', 'barcode', 'gtin13', 'ean13']).replace(/\D/g, '');
-  const mpn = norm(pick(o, ['mpn', 'model', 'modelnumber', 'manufacturerpartnumber']));
-  const key = gtin.length >= 8 ? 'g' + gtin.replace(/^0+/, '') : (brand && mpn) ? 'm' + norm(brand) + '|' + mpn : 'n' + norm(brand + ' ' + name);
+  const mpnRaw = pick(o, ['mpn', 'model', 'modelnumber', 'manufacturerpartnumber']);
+  const mpn = norm(mpnRaw).replace(/ /g, '');
+  const size = norm(pick(o, ['size', 'productsize']));
+  const colour = norm(pick(o, ['colour', 'color', 'productcolour', 'productcolor']));
+  const cond = condition(name, pick(o, ['condition', 'itemcondition', 'productcondition']));
+  const bundle = isBundle(name);
+  // extra parts added to the key so different things never match
+  const extra = [cond !== 'New' ? norm(cond) : '', bundle ? 'bundle' : '', size ? 'size ' + size : '', colour ? 'col ' + colour : ''];
+  let key;
+  if (gtin.length >= 8) key = 'g' + gtin.replace(/^0+/, '') + (cond !== 'New' ? '|' + norm(cond) : '') + (bundle ? '|bundle' : '');
+  else if (brand && mpn) key = 'm' + norm(brand) + '|' + mpn + '|' + variant(name) + '|' + extra.filter(Boolean).join('|');
+  else key = 'n' + norm(brand + ' ' + name) + '|' + extra.filter(x => x && !norm(name).includes(x.replace(/^(size|col) /, ''))).join('|');
+  key = key.replace(/\|+$/, '');
   const ship = pick(o, ['shippingcost', 'deliverycost', 'shipping', 'delivery']);
   const stock = pick(o, ['stock', 'instock', 'availability', 'stockstatus']);
   return {
     n: name.slice(0, 140), u: url, s: (pick(o, ['merchant', 'merchantname', 'advertiser', 'advertisername', 'storename']) || storeName).slice(0, 50),
     c: cat.slice(0, 60), p: price, w: wasRaw && wasRaw > price ? wasRaw : null, i: /^https:\/\//.test(img) ? img : '', k: key, b: brand.slice(0, 40),
+    m: mpnRaw.slice(0, 40), cd: cond, bu: bundle || undefined, sz: size.slice(0, 20) || undefined, co: colour.slice(0, 20) || undefined,
     sh: ship ? (num(ship) ?? (/free/i.test(ship) ? 0 : null)) : null,
     st: stock ? (/^(y|yes|true|1|in ?stock|available)$/i.test(stock) ? 'In stock' : /out|^(n|no|false|0)$/i.test(stock) ? 'Out of stock' : '') : ''
   };
