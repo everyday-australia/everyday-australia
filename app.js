@@ -1580,7 +1580,7 @@ document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#
     var c = e.target.closest && e.target.closest(SEL); if (!c) return;
     var r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
     c.classList.add('tilt-on');
-    c.querySelectorAll('img').forEach(function(im){ im.style.setProperty('--ry', (x * 16).toFixed(1) + 'deg'); im.style.setProperty('--rx', (-y * 12).toFixed(1) + 'deg'); });
+    c.querySelectorAll('img').forEach(function(im){ im.style.setProperty('--ry', (x * 6).toFixed(1) + 'deg'); im.style.setProperty('--rx', (-y * 5).toFixed(1) + 'deg'); });
   }, {passive: true});
   document.addEventListener('pointerout', function(e){
     var c = e.target.closest && e.target.closest(SEL); if (!c || c.contains(e.relatedTarget)) return;

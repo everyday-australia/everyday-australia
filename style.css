@@ -1744,3 +1744,23 @@ html.pro .rwgo{align-self:flex-start;margin-top:4px}
 html.pro .rwempty{grid-column:1/-1;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:0;color:var(--mut)}
 html.pro .rwfilter select{width:auto;max-width:100%;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink)}
 /* ===== PRO THEME END ===== */
+
+/* ===== MOTION TUNE-UP (Dec 2026): one gentle effect per element, nothing stacked ===== */
+@media (prefers-reduced-motion:no-preference){
+  /* Cards: a soft fade and rise as they scroll in, instead of a 16 degree flip */
+  @supports (animation-timeline:view()){
+    @keyframes card3d{from{transform:translateY(20px);opacity:.4}to{transform:none;opacity:1}}
+    /* Cards that already slide in by script (.rv) skip the scroll animation, so the two never fight */
+    .rcard.rv,.ptile.rv{animation:none}
+  }
+  /* Phones: card photos drift slightly with the scroll, no rocking */
+  @media (hover:none){
+    @supports (animation-timeline:view()){
+      @keyframes img3d{from{transform:translateY(-3%) scale(1.06)}to{transform:translateY(3%) scale(1.06)}}
+    }
+  }
+  /* Computers: smaller hover zoom and a softer shadow */
+  .tilt-on{--s:1.03}
+  .tilt-on img,.tilt-on .mag-thumb{box-shadow:0 10px 24px rgba(0,0,0,.22)}
+}
+/* ===== MOTION TUNE-UP END ===== */
