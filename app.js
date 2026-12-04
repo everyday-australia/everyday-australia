@@ -255,7 +255,7 @@ if(gs&&gsr){let sel=-1;const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;
   const words=q.split(/\s+/).map(w=>new RegExp('(^|[^a-z0-9])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));const hits=SI.map(it=>{const hay=(it.t+' '+it.d+' '+it.k+' '+(it.x||'')).toLowerCase();let s=0;for(const w of words){if(!w.test(hay))return null;s+=w.test(it.t.toLowerCase())?3:(w.test(it.d.toLowerCase())?2:1);}const sf=window.EA_stateFit?window.EA_stateFit(it.t,it.u):0;if(sf<0)s*=0.3;else if(sf>0)s*=1.3;return[s,it];}).filter(Boolean).sort((a,b)=>b[0]-a[0]).filter((p,i,arr)=>p[0]>=arr[0][0]*0.34).slice(0,8);
   const raw=gs.value.trim();gsr.innerHTML=(hits.length?hits.map(([,it])=>'<a href="'+esc(it.u)+'"><span class="k">'+esc(it.k)+'</span>'+esc(it.t)+'</a>').join(''):'')+storeHtml(raw,esc,!hits.length)||'<div class="none">No match yet. Try another word, like tax, rent or solar.</div>';if(raw.length>=3){const pl=/\b\d{4}\b/.test(raw)||/\b(st|street|rd|road|ave|avenue|nsw|vic|qld|wa|sa|tas|act|nt)\b/i.test(raw)||!hits.length;const ml='<a class="gsmap" href="near-me.html?place='+encodeURIComponent(raw)+'"><span class="k">Map</span>Find \u201c'+esc(raw)+'\u201d on the map</a>';gsr.innerHTML=pl?ml+gsr.innerHTML.replace(/<div class="none">.*?<\/div>/,''):gsr.innerHTML+ml;if(/\bnear\b|\b(restaurants?|cafes?|takeaway|food|butchers?|grocer(y|ies)|supermarkets?|bakery|dentists?|doctors?|gp|clinic|pharmacy|chemist|physio|mechanics?|tyres?|barbers?|hairdressers?|plumbers?|electricians?|builders?|cleaners?|tutors?|mosques?|masjid|gyms?|childcare|daycare|schools?|driving school|vet|hotels?|motels?|car wash|panel beaters?|optometrist)\b/i.test(raw)&&!/\b(bar|pub|liquor|bottle ?shop|casino|pokies|betting|nightclub)\b/i.test(raw)){gsr.innerHTML=gsr.innerHTML.replace(ml,ml+'<a class="gsmap" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(raw)+'"><span class="k">Ratings</span>Best rated \u201c'+esc(raw)+'\u201d with Google reviews \u2197</a>');}}gsr.hidden=false;};
  gs.addEventListener('input',run);gs.addEventListener('focus',run);
- gs.addEventListener('keydown',e=>{const a=[...gsr.querySelectorAll('a')];if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=Math.max(0,Math.min(a.length-1,sel+(e.key==='ArrowDown'?1:-1)));a.forEach((x,i)=>x.classList.toggle('on',i===sel));}else if(e.key==='Enter'){const t=a[sel>=0?sel:0];if(t)location.href=t.getAttribute('href');}else if(e.key==='Escape'){gsr.hidden=true;}});
+ gs.addEventListener('keydown',e=>{const a=[...gsr.querySelectorAll('a')];if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=Math.max(0,Math.min(a.length-1,sel+(e.key==='ArrowDown'?1:-1)));a.forEach((x,i)=>x.classList.toggle('on',i===sel));}else if(e.key==='Enter'){const v=gs.value.trim(),qn=/\?$/.test(v)||/^(how|what|which|where|when|who|why|can|should|is|are|do|does|best|cheapest|compare|i need|i want)\b/i.test(v)||v.split(/\s+/).length>=5;if(qn&&sel<0){e.preventDefault();try{sessionStorage.setItem('ea_ask',v)}catch(_){}location.href='ask.html';return;}const t=a[sel>=0?sel:0];if(t)location.href=t.getAttribute('href');else if(v){try{sessionStorage.setItem('ea_ask',v)}catch(_){}location.href='ask.html';}}else if(e.key==='Escape'){gsr.hidden=true;}});
  document.addEventListener('click',e=>{if(!e.target.closest('.gsw'))gsr.hidden=true;});}
 
 
@@ -349,6 +349,7 @@ if(gs&&gsr){let sel=-1;const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;
     '## What to do\n(numbered steps, specific, in order)\n' +
     '## Where to go or find it\n(the kind of place, service, website or official contact to use, with how to find the nearest one, e.g. a Google Maps search phrase; never invent addresses or opening hours)\n' +
     '## Your options\n(2 to 4 options or alternatives, each with when it suits and its main pro and con; include free or cheaper help where it exists)\n' +
+    '## Compare who offers what\n(ONLY when the person is choosing a provider, plan, product, course or service: a table with a header row | Option | What you get | Cost | Best for | Source |, 3 to 8 real options. Use only figures from search results or the site pages given to you, with the date checked; if you could not confirm a price, write Check price, never guess. Then one line: Best fit for you, naming one option from the table and why, based on what they told you. Never call anything the cheapest in Australia; say cheapest of these options. Leave this section out when nothing is being chosen.)\n' +
     '## Watch out\n(deadlines, costs, risks, scams; 1 to 3 points)\n' +
     '## Useful links\n(official websites as [name](https://...) links, and any matching site pages given to you)\n' +
     'Rules: prefer the numbered site pages and official .gov.au sources; when you rely on general knowledge, say what to check because rules, prices and dates change. ' +
@@ -365,7 +366,7 @@ if(gs&&gsr){let sel=-1;const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;
     'Keep it halal: never suggest gambling, alcohol or interest-based loans; when money or loans come up, mention halal or interest-free alternatives where they exist. ' +
     'This is general information, not legal, tax, medical or financial advice; say when a professional or free service should be asked. ' +
     'If anyone is in danger, say call 000 first. If someone mentions self-harm or crisis, give Lifeline 13 11 14 and be kind. ' +
-    'If the question is unclear, give your best answer, then ask one short question to tailor it. Keep the whole answer under 350 words.';
+    'COMPLETE SOLUTION: solve the problem in the answer itself, not just suggestions or links: do any working out (costs, dates, amounts), write any wording they need (letter, email, what to say on the phone), and give every step, so they can act without leaving this page. Links are for checking and for doing the official step. If the question is unclear, give your best answer, then ask one short question to tailor it. Keep the whole answer under 350 words, or under 650 words when it includes a comparison table.';
   function inline(parent, text){
     var re = /\[([^\]]+)\]\((https:\/\/[^)\s]+|[a-z0-9-]+\.html(?:#[^)\s]*)?)\)|\*\*([^*]+)\*\*/g, last = 0, m;
     while ((m = re.exec(text))) {
@@ -379,8 +380,17 @@ if(gs&&gsr){let sel=-1;const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;
   function renderAnswer(box, text){
     box.textContent = '';
     var list = null, ltype = '';
+    var tbl = null;
     String(text).split('\n').forEach(function(line){
       var t = line.trim(), m;
+      if (/^\|.*\|$/.test(t)) {
+        list = null;
+        var cells = t.slice(1, -1).split('|').map(function(c){ return c.trim(); });
+        if (cells.every(function(c){ return /^:?-{2,}:?$/.test(c); })) return;
+        if (!tbl) { var wrap = el('div', 'ans-tw'); tbl = el('table', 'ans-t'); wrap.appendChild(tbl); box.appendChild(wrap); tbl._head = true; }
+        var tr = el('tr'); cells.forEach(function(c){ var td = el(tbl._head ? 'th' : 'td'); if (tbl._head) td.scope = 'col'; inline(td, c); tr.appendChild(td); }); tbl.appendChild(tr); tbl._head = false; return;
+      }
+      tbl = null;
       if (!t) { list = null; return; }
       if ((m = t.match(/^#{1,4}\s+(.*)/))) { list = null; box.appendChild(el('h3', '', m[1].replace(/\*\*/g, ''))); return; }
       if ((m = t.match(/^(\d+)[.)]\s+(.*)/)) || (m = t.match(/^[-*•]\s+(.*)/))) {
@@ -503,8 +513,8 @@ if(gs&&gsr){let sel=-1;const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;
       if (hits.length) { extra.appendChild(el('h3', '', 'Pages on this site')); var ol = el('ul'); hits.forEach(function(it){ var li = el('li'); var a = el('a', '', it.t); a.href = it.u; li.appendChild(a); ol.appendChild(li); }); extra.appendChild(ol); }
       var other = el('details', 'aimore'); other.appendChild(el('summary', '', 'Ask another AI instead')); other.appendChild(linkRow(text + ' (I live in Australia; please give options and official .gov.au links)')); extra.appendChild(other);
       turn.appendChild(extra);
-      function done(t, src, searched){ renderAnswer(ans, t); try { stepify(ans, text); } catch (e) {} try { helperTools(ans, extra, text); } catch (e) {} if (src && src.length) { var sb = el('div', 'aiweb'); sb.appendChild(el('h3', '', 'Sources from a live web search')); var ul = el('ul'); src.forEach(function(s){ if (!/^https:\/\//.test(s.url)) return; var li = el('li'); var a = el('a', '', s.title || s.url); a.href = s.url; a.target = '_blank'; a.rel = 'nofollow noopener'; li.appendChild(a); li.appendChild(el('span', 'mut', ' ' + s.url.replace(/^https:\/\/(www\.)?/, '').split('/')[0])); ul.appendChild(li); }); sb.appendChild(ul); ans.appendChild(sb); } history = msgs.concat([{role: 'assistant', content: t}]).slice(-8); q.placeholder = 'Ask a follow-up question'; }
-      function srv(j){ done(j.text, j.sources, j.searched); }
+      function done(t, src, searched, qs){ renderAnswer(ans, t); try { stepify(ans, text); } catch (e) {} try { helperTools(ans, extra, text); } catch (e) {} if (src && src.length) { var sb = el('div', 'aiweb'); sb.appendChild(el('h3', '', 'Sources from a live web search')); var ul = el('ul'); src.forEach(function(s){ if (!/^https:\/\//.test(s.url)) return; var li = el('li'); var a = el('a', '', s.title || s.url); a.href = s.url; a.target = '_blank'; a.rel = 'nofollow noopener'; li.appendChild(a); li.appendChild(el('span', 'mut', ' ' + (s.site || s.url.replace(/^https:\/\/(www\.)?/, '').split('/')[0]))); ul.appendChild(li); }); sb.appendChild(ul); if (qs && qs.length) { var qp = el('p', 'mut', 'Searched Google for: '); qs.forEach(function(x, i){ var qa = el('a', '', x); qa.href = 'https://www.google.com/search?q=' + encodeURIComponent(x); qa.target = '_blank'; qa.rel = 'nofollow noopener'; if (i) qp.appendChild(document.createTextNode(', ')); qp.appendChild(qa); }); sb.appendChild(qp); } sb.appendChild(el('p', 'mut', 'Prices from the web can change. Confirm on the provider\'s own website before you buy.')); ans.appendChild(sb); } history = msgs.concat([{role: 'assistant', content: t}]).slice(-8); q.placeholder = 'Ask a follow-up question'; }
+      function srv(j){ done(j.text, j.sources, j.searched, j.queries); }
       function fail(){
         ans.textContent = '';
         var good = hits.filter(function(it){ return it.x && it.x.length > 60 && !/^faq questions/.test(it.x); }).slice(0, 3);
@@ -835,6 +845,9 @@ var EA_NAV = [
   function el(t, cls, html) { var n = d.createElement(t); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var ICON = {
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>',
+    tag: '<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+    bookmark: '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
     money: '<path d="M3 7h18v10H3z"/><circle cx="12" cy="12" r="2.6"/><path d="M6 10v4M18 10v4"/>',
     home: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
     heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/><path d="M9 11h6M12 8v6"/>',
@@ -906,19 +919,19 @@ var EA_NAV = [
     // Bottom tab bar (phone)
     var bn = d.querySelector('.bnav') || (function () { var n = el('nav', 'bnav'); d.body.appendChild(n); return n; })();
     bn.setAttribute('aria-label', 'App menu');
-    bn.innerHTML = '<button type="button" class="bb js-back">' + ic('back') + '<span>Back</span></button>' +
-      '<a href="index.html"' + (isHome ? ' aria-current="page"' : '') + '>' + ic('house') + '<span>Home</span></a>' +
-      '<a class="askb" href="ask.html"' + (page === 'ask.html' ? ' aria-current="page"' : '') + '>' + ic('ask', 26) + '<span>Ask</span></a>' +
-      '<button type="button" class="bb menu">' + ic('grid') + '<span>Sections</span></button>' +
-      '<button type="button" class="bb js-fwd">' + ic('fwd') + '<span>Forward</span></button>';
+    bn.innerHTML = '<a href="index.html"' + (isHome ? ' aria-current="page"' : '') + '>' + ic('house') + '<span>Home</span></a>' +
+      '<button type="button" class="bb menu">' + ic('grid') + '<span>Explore</span></button>' +
+      '<a class="askb" href="ask.html"' + (page === 'ask.html' ? ' aria-current="page"' : '') + '>' + ic('search', 26) + '<span>Search</span></a>' +
+      '<a href="deals.html"' + (page === 'deals.html' ? ' aria-current="page"' : '') + '>' + ic('tag') + '<span>Deals</span></a>' +
+      '<a href="index.html#saved">' + ic('bookmark') + '<span>Saved</span></a>';
 
     // Drawer with every section
-    var dr = el('div', 'ea-drawer', '<div class="dh"><b>Sections</b><button type="button" class="x" aria-label="Close">' + ic('close') + '</button></div>' +
+    var dr = el('div', 'ea-drawer', '<div class="dh"><b>Explore</b><button type="button" class="x" aria-label="Close">' + ic('close') + '</button></div>' +
       '<a class="ask" href="ask.html">' + ic('ask') + 'Ask a question</a>' +
       NAV.map(function (s) { return '<details' + (here && here.sec === s ? ' open' : '') + '><summary><span class="ti t-' + TINT[s.id] + '">' + ic(s.icon, 20) + '</span>' + esc(s.label) + '</summary>' +
         s.groups.map(function (g) { return '<div class="grp"><h4>' + esc(g.h) + '</h4><ul>' + g.l.map(function (x) { return '<li><a href="' + esc(x[0]) + '"' + (x[0].toLowerCase() === page ? ' aria-current="page"' : '') + '>' + esc(x[1]) + '</a></li>'; }).join('') + '</ul></div>'; }).join('') + '</details>'; }).join('') +
       '<div class="dset"></div>');
-    dr.hidden = true; dr.setAttribute('role', 'dialog'); dr.setAttribute('aria-label', 'Sections');
+    dr.hidden = true; dr.setAttribute('role', 'dialog'); dr.setAttribute('aria-label', 'Explore');
     var shade = el('div', 'ea-shade'); shade.hidden = true;
     d.body.appendChild(shade); d.body.appendChild(dr);
     function open() { dr.hidden = false; shade.hidden = false; d.body.classList.add('ea-lock'); dr.querySelector('.x').focus(); }
@@ -1037,6 +1050,13 @@ var EA_NAV = [
   function footer() {
     var main = d.querySelector('main'); if (!main || d.querySelector('.ea-foot')) return;
     var f = el('footer', 'ea-foot', '<div class="in"><p class="ack"><b>Acknowledgement of Country.</b> AusSteps acknowledges the Traditional Custodians of Country throughout Australia and their continuing connection to land, waters and community. We pay our respects to Elders past and present.</p>' +
+'<div class="cols"><div class="about"><h3>AusSteps</h3><p>Free guides and tools for everyday life in Australia, with links to the official source on every page.</p></div>' +
+      '<nav aria-label="Live"><h3>Live</h3><ul><li><a href="living.html">Living in Australia</a></li><li><a href="renting-in-australia-find-apply.html">Renting</a></li><li><a href="medicare-australia-guide.html">Medicare and GPs</a></li><li><a href="emergency-numbers-australia.html">Emergency numbers</a></li><li><a href="your-state.html">Your state</a></li><li><a href="calendar.html">Calendar</a></li></ul></nav>' +
+      '<nav aria-label="Save"><h3>Save</h3><ul><li><a href="save.html">Save money</a></li><li><a href="money-saving-plan.html">Money-saving plan</a></li><li><a href="monthly-budget-calculator.html">Monthly budget</a></li><li><a href="electricity-bill-checker.html">Power bill checker</a></li><li><a href="what-help-can-i-get.html">Payments and rebates</a></li></ul></nav>' +
+      '<nav aria-label="Work"><h3>Work</h3><ul><li><a href="jobs-work-directory-australia.html">Jobs and work</a></li><li><a href="income-tax-calculator-australia.html">Income tax</a></li><li><a href="national-employment-standards-leave.html">Work rights</a></li><li><a href="education.html">Study and TAFE</a></li><li><a href="start-a-small-business-abn-gst.html">Start a business</a></li></ul></nav>' +
+      '<nav aria-label="Shop"><h3>Shop</h3><ul><li><a href="deals.html">Deals</a></li><li><a href="shop-online-amazon-ebay.html">Shop online safely</a></li><li><a href="unit-price-comparison-calculator.html">Unit price checker</a></li><li><a href="stores-services-directory-australia.html">Stores and services</a></li><li><a href="market.html">Buy and sell</a></li></ul></nav>' +
+      '<nav aria-label="Explore"><h3>Explore</h3><ul><li><a href="tour-australia-guide.html">Places and travel</a></li><li><a href="get-around.html">Getting around</a></li><li><a href="near-me.html">Near me</a></li><li><a href="community.html">Community</a></li><li><a href="guides.html">All guides</a></li><li><a href="everything.html">Everything A to Z</a></li></ul></nav>' +
+      '</div>' +
       '<p class="legal">General information only, not legal, financial or medical advice. Rules change, so confirm with the official source before you act. AusSteps is independent and not a government website. <span class="lk"><a href="about.html">About</a><a href="contact.html">Contact</a><a href="editorial-policy.html">Editorial policy</a><a href="editorial-policy.html#corrections">Corrections</a><a href="accessibility.html">Accessibility</a><a href="community-rules.html">Community rules</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="support.html">Support us</a><a href="advertise.html">Advertise</a><a href="everything.html">A to Z</a></span></p></div>');
     main.appendChild(f);
   }
@@ -1580,7 +1600,7 @@ document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#
     var c = e.target.closest && e.target.closest(SEL); if (!c) return;
     var r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
     c.classList.add('tilt-on');
-    c.querySelectorAll('img').forEach(function(im){ im.style.setProperty('--ry', (x * 16).toFixed(1) + 'deg'); im.style.setProperty('--rx', (-y * 12).toFixed(1) + 'deg'); });
+    c.querySelectorAll('img').forEach(function(im){ im.style.setProperty('--ry', (x * 6).toFixed(1) + 'deg'); im.style.setProperty('--rx', (-y * 5).toFixed(1) + 'deg'); });
   }, {passive: true});
   document.addEventListener('pointerout', function(e){
     var c = e.target.closest && e.target.closest(SEL); if (!c || c.contains(e.relatedTarget)) return;
@@ -1607,7 +1627,7 @@ document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#
     sec.querySelector('h2').textContent=it.t;sec.querySelector('.tipday-a').textContent=ans;
     sec.querySelector('.tipday-act a').href=it.u;sec.querySelector('.tipday-wa').href='https://wa.me/?text='+encodeURIComponent(msg);
     var cp=sec.querySelector('.tipday-cp');cp.addEventListener('click',function(){(navigator.clipboard?navigator.clipboard.writeText(msg):Promise.reject()).then(function(){cp.textContent='Copied';},function(){cp.textContent='Copy failed';});});
-    var at=main.querySelector('.howto4');if(at&&at.parentNode)at.parentNode.insertBefore(sec,at);else main.appendChild(sec);
+    var at=main.querySelector('.howto4')||main.querySelector('.mag-all');if(at&&at.parentNode)at.parentNode.insertBefore(sec,at);else main.appendChild(sec);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
   document.addEventListener('ea:search',build);
