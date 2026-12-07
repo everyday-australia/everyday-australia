@@ -1,4 +1,5 @@
 // Netlify Function: live web results for any search on AusSteps.
+// Live since 7 Dec 2026: TAVILY_API_KEY added in Netlify by Habibur (free Researcher plan, pay as you go off).
 // Free option: Tavily (tavily.com, free "Researcher" plan, 1,000 credits a month, no card). Set TAVILY_API_KEY.
 // Paid option, only if Habibur chooses it later: Brave Search API. Set SEARCH_PROVIDER=brave and BRAVE_API_KEY.
 // Keys are set in Netlify > Site configuration > Environment variables and never reach the browser.
