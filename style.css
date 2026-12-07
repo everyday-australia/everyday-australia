@@ -1807,6 +1807,50 @@ html.pro .sch-link{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 /* hub card titles match across hub pages (brief phase 1) */
 html.pro .az>li>a:first-child{text-decoration:none}
 html.pro .az>li>a:first-child:hover,html.pro .az>li>a:first-child:focus-visible{text-decoration:underline}
+
+/* live search results */
+.lv{margin:12px 0 20px}
+.lv-calm{font-weight:600;color:var(--ink);margin:4px 0 10px}
+.lv-sec{margin:14px 0}
+.lv-h{font-size:1rem;margin:0 0 8px;color:var(--ink)}
+.lv-row{display:flex;flex-wrap:wrap;gap:8px}
+.lv-btn{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border:1px solid var(--line-strong);border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;font-size:.95rem}
+.lv-btn:hover,.lv-btn:focus-visible{border-color:var(--pro);color:var(--pro)}
+.lv-btn.lv-main{background:var(--pro);border-color:var(--pro);color:var(--pro-on)}
+.lv-btn.lv-main:hover,.lv-btn.lv-main:focus-visible{color:var(--pro-on);filter:brightness(1.08)}
+.lv-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lv-item{padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);display:grid;gap:3px}
+.lv-title{font-weight:600;color:var(--pro);text-decoration:none}
+.lv-title:hover,.lv-title:focus-visible{text-decoration:underline}
+.lv-host{font-size:.85rem;color:var(--mut)}
+.lv-meta{font-size:.9rem;color:var(--mut);line-height:1.45}
+.lv-note{font-size:.9rem;color:var(--mut);margin:0 0 8px}
+.lv-ask{margin:16px 0 0}
+.lform{display:flex;gap:8px;margin:8px 0 4px}
+.lform input{flex:1;min-width:0}
+.nm-hide{display:none!important}
+.nstatus.calm{color:var(--ink);font-weight:600}
+.gsr-all{font-weight:700}
+/* tourist map */
+.tm{margin:8px 0 28px}
+.tm-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.tm-wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:760px){.tm-wrap{grid-template-columns:1fr;gap:10px}}
+.tm-mapbox{max-width:560px;width:100%}
+.tm-svg{width:100%;height:auto;display:block}
+.tm-st{fill:var(--pro-soft);stroke:var(--card);stroke-width:3;stroke-linejoin:round;cursor:pointer;transition:fill .15s}
+.tm-st:hover{fill:var(--line-strong)}
+.tm-st.on{fill:var(--pro)}
+.tm-st:focus{outline:none}
+.tm-st:focus-visible{stroke:var(--ink);stroke-width:5}
+.tm-act{stroke:var(--ink);stroke-width:2}
+.tm-lab{font:700 22px system-ui,sans-serif;fill:var(--ink);pointer-events:none;text-anchor:middle}
+.tm-panel{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);padding:14px 16px;margin:0 0 10px}
+.tm-js .tm-panel{margin:0}
+.tm-panel h3{margin:0 0 8px}
+.tm-list{margin:0 0 8px;padding-left:18px;display:grid;gap:6px}
+.tm-maplink{font-size:.9rem;margin-left:4px}
+.tm-all{font-weight:600}
 /* ===== PRO THEME END ===== */
 
 /* ===== MOTION TUNE-UP (Dec 2026): one gentle effect per element, nothing stacked ===== */

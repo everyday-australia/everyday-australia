@@ -263,11 +263,28 @@ function showAi(res) {
   box.textContent = ''; box.appendChild(div);
   box.insertAdjacentHTML('beforeend', '<p class="mut">General information only. Check with the service or an official site before you act. In an emergency call 000.</p><div class="airow">' + ask + '</div>');
 }
+/* Searches that are not places (jobs, things to buy, questions) get calm, relevant results instead of a map error. */
+const LIVE_HIDE = ['label[for="radius"]', '#radius', 'fieldset.cats', '#nmap', '#fuelbox', '#fuelbox + article', 'section.pageqa'];
+function liveHide(on) { LIVE_HIDE.forEach(sel => document.querySelectorAll(sel).forEach(n => n.classList.toggle('nm-hide', on))); }
+function liveMode(raw) {
+  liveHide(true);
+  $('nstatus').textContent = 'This looks like a search rather than a place, so here are results for it.'; $('nstatus').className = 'nstatus calm';
+  if (window.EA_live) window.EA_live.render($('nres'), raw, {mode: 'full'});
+  else $('nres').innerHTML = '<p class="lv-calm">Results for this search:</p><p><a class="aibtn" target="_blank" rel="noopener nofollow" href="https://www.google.com/search?q=' + encodeURIComponent(raw + ' Australia') + '">Search the web</a> <a class="aibtn" href="results.html?q=' + encodeURIComponent(raw) + '">All results</a></p>';
+}
+function notPlace(raw, u) {
+  if (!window.EA_live) return false;
+  if (window.EA_live.isHaram(raw)) return true;
+  const tp = window.EA_live.topics(raw).filter(t => t !== 'health' && t !== 'trades');
+  return tp.length > 0 && !u.cats.length;
+}
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.nalt'); if (!b) return; $('place').value = b.dataset.p; if ($('nform').requestSubmit) $('nform').requestSubmit(); else $('nform').dispatchEvent(new Event('submit', {cancelable: true})); });
 $('nform').addEventListener('submit', async e => {
   e.preventDefault();
-  const raw = $('place').value.trim(); if (!raw) { status('Type a suburb or postcode first.', true); return; }
-  const u = understand(raw); tickCats(u.cats);
+  const raw = $('place').value.trim(); if (!raw) { status('Type a suburb or postcode first.', false); return; }
+  const u = understand(raw);
+  if (notPlace(raw, u)) { liveMode(raw); return; }
+  liveHide(false); tickCats(u.cats);
   let q = u.place || raw;
   const extra = u.book && (u.cats.includes('gp') || !u.cats.length) ? bookBox(q) : '';
   status('Finding ' + q + '…');
@@ -277,7 +294,10 @@ $('nform').addEventListener('submit', async e => {
     let g; try { g = await geocode(q); } catch (e1) { if (!u.alt) throw e1; g = await geocode(u.alt); q = u.alt; tickCats(u.altCats); }
     others = g[3] || [];
     await search(g[0], g[1], g[2].split(',').slice(0, 2).join(','));
-  } catch (err) { status('Could not find "' + q + '" on the map. Check the spelling or add the state, e.g. "Richmond VIC", or use the Google Maps buttons below.', true); gmFallback(q, 'You can open the same search on Google Maps.'); }
+  } catch (err) {
+    if (!u.cats.length && !/\b\d{4}\b/.test(raw) && raw.split(/\s+/).length > 1) { liveMode(raw); return; }
+    status('We could not place "' + q + '" on the map. Try adding the state, e.g. "Richmond VIC", or use the Google Maps buttons below.', false); gmFallback(q, 'You can open the same search on Google Maps.');
+  }
   if (others.length) $('nres').insertAdjacentHTML('afterbegin', '<p class="nother">Did you mean another ' + esc(others[0].replace(/ \S+$/, '')) + '? ' + others.map(o => '<button type="button" class="aibtn nalt" data-p="' + esc(o) + '">' + esc(o) + '</button>').join(' ') + '</p>');
   if (extra) $('nres').insertAdjacentHTML('afterbegin', extra);
   if (aiP) $('nres').insertAdjacentHTML('afterbegin', '<section class="ncat nai" id="nai"><h2>AusSteps helper</h2><div class="naians" aria-live="polite"><p class="mut">Thinking about your question…</p></div></section>'), aiP.then(showAi);
