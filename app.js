@@ -1872,3 +1872,14 @@ var busy=false;new MutationObserver(function(){if(busy)return;busy=true;run();bu
   }
   t = setTimeout(tick, 1400);
 })();
+
+/* Seasonal bars hide themselves after their end date */
+(function(){ var now = new Date(); document.querySelectorAll('[data-until]').forEach(function(el){ var d = new Date(el.getAttribute('data-until') + 'T00:00:00+11:00'); if (!isNaN(d) && now >= d) el.remove(); }); })();
+
+/* Previews outside aussteps.com have no Netlify image service: load the original photo instead */
+(function(){
+  if (/(^|\.)aussteps\.com$/.test(location.hostname)) return;
+  function fix(img){ var s = img.getAttribute('src') || ''; if (s.indexOf('/.netlify/images?') !== 0) return; try { var u = new URL(s, location.href).searchParams.get('url'); if (u && /^https:\/\/images\.unsplash\.com\//.test(u)) img.src = u; } catch (e) {} }
+  document.querySelectorAll('img').forEach(function(img){ if (img.complete && !img.naturalWidth) fix(img); });
+  document.addEventListener('error', function(e){ if (e.target && e.target.tagName === 'IMG') fix(e.target); }, true);
+})();

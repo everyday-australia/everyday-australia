@@ -1901,6 +1901,17 @@ html.pro .mag-mast .hero-in{position:relative;z-index:2}
 @keyframes ea-pop{from{opacity:0;transform:scale(.4) translateY(30px)}}
 @keyframes ea-bob{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -10px;rotate:-3deg}}
 @media (prefers-reduced-motion:reduce){.hero-float img{animation:none}}
+.salebar{display:flex;align-items:center;gap:12px;margin:18px 0 6px;padding:10px 16px 10px 10px;border-radius:var(--radius);background:linear-gradient(100deg,#fff4d6,#ffe1d6);color:#3b2400;text-decoration:none;border:1px solid #f3c98b;transition:transform .18s cubic-bezier(.2,.7,.2,1)}
+.salebar img{flex:none;width:44px;height:44px}
+.salebar span{display:flex;flex-direction:column;line-height:1.3}
+.salebar b{font-size:1.02rem;color:#3b2400}
+.salebar small{color:#5c3d10;font-size:.88rem}
+.salebar:hover{transform:translateY(-2px)}
+.salebar:focus-visible{outline:3px solid var(--pro);outline-offset:2px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .salebar{background:linear-gradient(100deg,#3a2c10,#3a2018);border-color:#6b4a1c;color:#ffe9c2}:root:not([data-theme=light]) .salebar b{color:#ffe9c2}:root:not([data-theme=light]) .salebar small{color:#f1d2a4}}:root[data-theme=dark] .salebar{background:linear-gradient(100deg,#3a2c10,#3a2018);border-color:#6b4a1c;color:#ffe9c2}:root[data-theme=dark] .salebar b{color:#ffe9c2}:root[data-theme=dark] .salebar small{color:#f1d2a4}
+@media (prefers-reduced-motion:reduce){.salebar{transition:none}.salebar:hover{transform:none}}
+.linklist{padding-left:1.1em}
+@media (min-width:700px){.linklist{columns:2;column-gap:28px}.linklist li{break-inside:avoid}}
 /* ===== PRO THEME END ===== */
 
 /* ===== MOTION TUNE-UP (Dec 2026): one gentle effect per element, nothing stacked ===== */

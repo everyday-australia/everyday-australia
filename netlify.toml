@@ -7,6 +7,13 @@
   remote_images = ["https://images\\.unsplash\\.com/.*"]
 
 # Old "Plan a trip" link: page was never built, send visitors to the travel guide
+# One address for Google: send the Netlify subdomain to aussteps.com
+[[redirects]]
+  from = "https://aussteps.netlify.app/*"
+  to = "https://aussteps.com/:splat"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/get-around.html"
   to = "/travel-transport-freight-australia#getting-around-cities"
