@@ -1883,3 +1883,6 @@ var busy=false;new MutationObserver(function(){if(busy)return;busy=true;run();bu
   document.querySelectorAll('img').forEach(function(img){ if (img.complete && !img.naturalWidth) fix(img); });
   document.addEventListener('error', function(e){ if (e.target && e.target.tagName === 'IMG') fix(e.target); }, true);
 })();
+
+/* Live 3D cards on every page */
+(function(){ if (window.__l3d) return; window.__l3d = 1; var s = document.createElement('script'); s.src = 'live3d.js?v=l1'; s.defer = true; document.head.appendChild(s); })();
