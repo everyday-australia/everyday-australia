@@ -1854,3 +1854,21 @@ var bar=document.createElement('div');bar.className='instbar';bar.setAttribute('
 (function(){var ul=document.getElementById('rlist');if(!ul||!window.MutationObserver)return;var M=[[/rego/i,'Renew rego with your state','your-state.html'],[/licen[cs]e/i,'Renew your licence with your state','your-state.html'],[/passport/i,'Renew on passports.gov.au','https://www.passports.gov.au/'],[/visa/i,'Visas on Home Affairs','https://immi.homeaffairs.gov.au/'],[/medicare/i,'Medicare card help','medicare-australia-guide.html'],[/tax return/i,'How to lodge','lodge-tax-return-mytax-help.html'],[/electricity|gas bill/i,'Check your power bill','electricity-bill-checker.html'],[/phone|internet/i,'Find a cheaper plan','mobile-plans-compare.html'],[/insurance/i,'Compare insurance','insurance-directory-australia.html'],[/rent/i,'Renting help','renting-in-australia-find-apply.html'],[/enrol/i,'School enrolment','nsw-school-enrolment.html'],[/child care subsidy/i,'Child Care Subsidy','child-care-subsidy-3-day-guarantee.html'],[/doctor|dentist/i,'Find a GP','find-a-gp-bulk-billing.html'],[/zakat/i,'Zakat calculator','zakat-calculator-australia.html']];
 function run(){ul.querySelectorAll('li').forEach(function(li){if(li.querySelector('.plgo'))return;var t=(li.querySelector('b,strong,h3')||li).textContent||'';for(var i=0;i<M.length;i++){if(M[i][0].test(t)){var a=document.createElement('a');a.className='plgo';a.href=M[i][2];a.textContent=M[i][1]+(/^https?:/.test(M[i][2])?' ↗':'');if(/^https?:/.test(M[i][2])){a.target='_blank';a.rel='noopener';}li.appendChild(a);break;}}});}
 var busy=false;new MutationObserver(function(){if(busy)return;busy=true;run();busy=false;}).observe(ul,{childList:true});run();})();
+
+/* Hero search: cycle real example questions in the placeholder (stops on focus or typing) */
+(function(){
+  var gs = document.querySelector('.mag-search #gs'); if (!gs) return;
+  var base = gs.getAttribute('placeholder') || '';
+  var Q = ['How do I get a tax file number?','Find a bulk-billing GP near me','How much bond do I pay to rent?','Am I paying too much for power?','Is this text message a scam?','What payments can my family get?','How do I enrol my child in school?'];
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches, qi = 0, ci = 0, del = false, t = null, stop = false;
+  function halt(){ stop = true; clearTimeout(t); gs.setAttribute('placeholder', base); }
+  gs.addEventListener('focus', halt); gs.addEventListener('input', halt);
+  function tick(){
+    if (stop || gs.value) return;
+    var q = 'Try: ' + Q[qi];
+    if (still) { gs.setAttribute('placeholder', q); qi = (qi + 1) % Q.length; t = setTimeout(tick, 3500); return; }
+    if (!del) { ci++; gs.setAttribute('placeholder', q.slice(0, ci)); if (ci >= q.length) { del = true; t = setTimeout(tick, 1800); return; } t = setTimeout(tick, 45); }
+    else { ci -= 2; if (ci <= 5) { ci = 5; del = false; qi = (qi + 1) % Q.length; } gs.setAttribute('placeholder', q.slice(0, ci)); t = setTimeout(tick, 22); }
+  }
+  t = setTimeout(tick, 1400);
+})();
