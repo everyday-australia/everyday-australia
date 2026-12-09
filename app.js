@@ -1801,7 +1801,7 @@ document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#
       var row = el('div', 'airow');
       [[age === 'u13' ? 'Kids zone' : 'Study help', age === 'u13' ? 'kids.html' : 'education.html'], ['Games', 'games.html'], ['Home', 'index.html']].forEach(function (l) { var a = el('a', 'btn', l[0]); a.href = l[1]; row.appendChild(a); });
       s.appendChild(row);
-      var n = el('p', 'mut'); n.appendChild(D.createTextNode('Need to talk to someone? Kids Helpline is free, private and open 24 hours: 1800 55 1800. If this age is wrong, change it on ')); var m = el('a', null, 'My Australia'); m.href = 'my.html#about'; n.appendChild(m); n.appendChild(D.createTextNode('.'));
+      var n = el('p', 'mut'); n.appendChild(D.createTextNode('Need to talk to someone? Kids Helpline is free, private and open 24 hours: 1800 55 1800. If this age is wrong, change it on ')); var m = el('a', null, 'My Australia'); m.href = 'my.html#myform'; n.appendChild(m); n.appendChild(D.createTextNode('.'));
       s.appendChild(n); main.appendChild(s);
     }
   }
@@ -1885,4 +1885,4 @@ var busy=false;new MutationObserver(function(){if(busy)return;busy=true;run();bu
 })();
 
 /* Live 3D cards on every page */
-(function(){ if (window.__l3d) return; window.__l3d = 1; var s = document.createElement('script'); s.src = 'live3d.js?v=l1'; s.defer = true; document.head.appendChild(s); })();
+(function(){ if (window.__l3d) return; window.__l3d = 1; ['live3d.js?v=l4','sky.js?v=s2'].forEach(function(f){ var s = document.createElement('script'); s.src = f; s.defer = true; document.head.appendChild(s); }); })();
