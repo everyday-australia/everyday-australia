@@ -16,19 +16,30 @@
   var city = get('ea_wx_city');
   if (!CITIES[city]) city = BYSTATE[String(get('ea_state') || '').toUpperCase()] || 'sydney';
 
-  var box = d.createElement('section'); box.className = 'wx'; box.setAttribute('aria-label', 'Time and weather');
-  box.innerHTML = '<div class="wx-head"><p class="wx-hi"></p><label class="wx-city"><span class="vh">City</span><select></select></label></div>' +
-    '<div class="wx-top"><span class="wx-ic" aria-hidden="true"></span><p class="wx-temp"><b></b><span class="wx-feels"></span></p></div>' +
-    '<ul class="wx-facts"></ul><p class="wx-tip"></p><p class="wx-src"><a href="https://api.met.no/" target="_blank" rel="noopener">Weather: MET Norway</a> · <a href="https://www.bom.gov.au/" target="_blank" rel="noopener">Warnings: BOM</a></p>';
+  var TZ = { sydney: 'Australia/Sydney', melbourne: 'Australia/Melbourne', brisbane: 'Australia/Brisbane', perth: 'Australia/Perth', adelaide: 'Australia/Adelaide', hobart: 'Australia/Hobart', canberra: 'Australia/Sydney', darwin: 'Australia/Darwin' };
+  function cityHour() { try { return +new Intl.DateTimeFormat('en-AU', { hour: 'numeric', hourCycle: 'h23', timeZone: TZ[city] }).format(new Date()) % 24; } catch (e) { return new Date().getHours(); } }
+
+  /* A slim bar at the very top of the home page: small icon, temperature, city, local time. Tap More for details. */
+  var box = d.createElement('section'); box.className = 'wx wx-mini'; box.setAttribute('aria-label', 'Time and weather');
+  box.innerHTML = '<div class="wx-bar"><span class="wx-ic" aria-hidden="true"></span><b class="wx-temp"></b>' +
+    '<label class="wx-city"><span class="vh">City</span><select></select></label><span class="wx-hi"></span><span class="wx-uv"></span>' +
+    '<button type="button" class="wx-more" aria-expanded="false" aria-label="More weather" hidden>▾</button></div>' +
+    '<div class="wx-det" hidden><p class="wx-feels"></p><ul class="wx-facts"></ul><p class="wx-tip"></p>' +
+    '<p class="wx-src"><a href="https://api.met.no/" target="_blank" rel="noopener">Weather: MET Norway</a> · <a href="https://www.bom.gov.au/" target="_blank" rel="noopener">Warnings: BOM</a></p></div>';
   var sel = box.querySelector('select');
   Object.keys(CITIES).forEach(function (k) { var o = d.createElement('option'); o.value = k; o.textContent = CITIES[k]; if (k === city) o.selected = true; sel.appendChild(o); });
-  var anchor = d.querySelector('.salebar') || d.querySelector('.hstart');
-  if (anchor) anchor.parentNode.insertBefore(box, anchor);
+  var top = d.querySelector('main.wrap') || home.parentNode;
+  top.insertBefore(box, top.firstChild);
+  var more = box.querySelector('.wx-more'), det = box.querySelector('.wx-det');
+  more.addEventListener('click', function () { var open = det.hidden; det.hidden = !open; more.setAttribute('aria-expanded', String(open)); more.textContent = open ? '▴' : '▾'; more.setAttribute('aria-label', open ? 'Less weather' : 'More weather'); });
 
   function hello() {
-    var n = new Date(), h = n.getHours();
+    var h = cityHour();
     var g = h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : h < 21 ? 'Good evening' : 'Good night';
-    box.querySelector('.wx-hi').textContent = g + ' · ' + n.toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' });
+    var t; try { t = new Date().toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit', timeZone: TZ[city] }); } catch (e) { t = new Date().toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }); }
+    var hi = box.querySelector('.wx-hi'); hi.textContent = t; hi.title = g + ' in ' + CITIES[city];
+    root.setAttribute('data-sky', phase(h));
+    if (!box.classList.contains('ready')) box.querySelector('.wx-ic').textContent = h >= 6 && h < 19 ? '🕒' : '🌙';
   }
   hello(); setInterval(hello, 30e3);
 
@@ -48,8 +59,9 @@
   function show(w) {
     var night = /night/.test(w.symbol || '') || root.getAttribute('data-sky') === 'night';
     box.querySelector('.wx-ic').textContent = icon(w.symbol, night);
-    box.querySelector('.wx-temp b').textContent = w.temp != null ? w.temp + '°' : '';
+    box.querySelector('.wx-temp').textContent = w.temp != null ? w.temp + '°' : '';
     box.querySelector('.wx-feels').textContent = w.feels != null ? 'Feels like ' + w.feels + '°' : '';
+    var uvb = box.querySelector('.wx-uv'); uvb.textContent = w.uv_max != null ? 'UV ' + w.uv_max : ''; uvb.className = 'wx-uv' + (w.uv_max != null ? ' uv-' + uvWord(w.uv_max).toLowerCase().replace(' ', '-') : ''); uvb.title = w.uv_max != null ? 'UV today: ' + uvWord(w.uv_max) : '';
     var f = box.querySelector('.wx-facts'); f.textContent = '';
     if (w.max != null) f.appendChild(li('max', w.max + '°'));
     if (w.min != null) f.appendChild(li('min', w.min + '°'));
@@ -63,13 +75,13 @@
     if (w.temp >= 35 || w.max >= 35) tip = 'Very hot today: drink water often, stay cool indoors in the afternoon and check on older neighbours.';
     box.querySelector('.wx-tip').textContent = tip; box.querySelector('.wx-tip').hidden = !tip;
     root.setAttribute('data-wx', /rain|thunder/.test(w.symbol || '') ? 'rain' : 'dry');
-    box.classList.add('ready');
+    box.classList.remove('noweather'); box.classList.add('ready'); more.hidden = false;
   }
   function load() {
     fetch('/.netlify/functions/weather?city=' + encodeURIComponent(city), { credentials: 'same-origin' })
       .then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(show)
-      .catch(function () { box.classList.add('noweather'); });
+      .catch(function () { box.classList.remove('ready'); box.classList.add('noweather'); more.hidden = true; det.hidden = true; box.querySelector('.wx-temp').textContent = ''; box.querySelector('.wx-uv').textContent = ''; hello(); });
   }
-  sel.addEventListener('change', function () { city = sel.value; try { localStorage.setItem('ea_wx_city', city); } catch (e) {} load(); });
+  sel.addEventListener('change', function () { city = sel.value; try { localStorage.setItem('ea_wx_city', city); } catch (e) {} box.classList.remove('ready'); hello(); load(); });
   load();
 })();

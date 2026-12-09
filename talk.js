@@ -143,5 +143,5 @@
       parts.forEach(function (p, i) { var u = new SpeechSynthesisUtterance(p); if (window.EA_voice && lg) EA_voice.apply(u, lg); else if (lg) u.lang = lg; if (i === parts.length - 1) { u.onend = again; u.onerror = again; } speechSynthesis.speak(u); });
     } catch (e) { again(); }
   }
-  window.EA_talk = { start: function () { stopSpeaking(); conv = true; listen(); }, btn: btn, panel: panel, sel: sel, cb: cb, st: st };
+  window.EA_talk = { start: function () { stopSpeaking(); conv = true; listen(); }, stop: function () { conv = false; stopSpeaking(); try { if (window._eaRec) window._eaRec.stop(); } catch (e) { } if (dict) dict.stop().catch(function () { }); }, btn: btn, panel: panel, sel: sel, cb: cb, st: st };
 })();

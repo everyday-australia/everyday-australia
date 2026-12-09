@@ -56,4 +56,11 @@ window.EA_AFF = {
     });
   }
   var disc = document.getElementById('affdisc'); if (disc) disc.hidden = !on;
+  /* Every page that carries a tagged link shows the disclosure, even if the page has no disclosure paragraph of its own. */
+  if (on && !disc && !/Amazon Associate/.test(document.body.textContent)) {
+    var host = document.querySelector('main') || document.body, p = document.createElement('p');
+    p.className = 'note affdisc'; p.id = 'affdisc';
+    p.textContent = 'Some shop links on this page are affiliate links. If you buy through them, AusSteps may earn a small commission at no extra cost to you. As an Amazon Associate I earn from qualifying purchases. It never changes what we list.';
+    host.appendChild(p);
+  }
 })();

@@ -4,8 +4,9 @@
      donate         - one-off card payment page (for example a PayPal or Stripe payment link)
      paypal         - your PayPal.Me link, for example https://paypal.me/YourName
      coffee         - Ko-fi or Buy Me a Coffee page
-     plan_supporter - $3 a month subscription link
-     plan_family    - $7 a month subscription link
+     plan_supporter - $2 a month Supporter subscription link
+     plan_family    - $5 a month Family subscription link
+     plan_plus      - $10 a month Family Plus subscription link
      plan_listing   - $19 a month halal business listing link
      shop_budget    - Payhip product link for the Family budget planner
      shop_ramadan   - Payhip product link for the Ramadan 2027 family planner
@@ -13,8 +14,8 @@
      newsletter     - your email list sign-up page (for example a MailerLite form link)
      contact        - your contact email address (not a link) */
 window.EA_MONEY = {
-  donate: '', paypal: '', coffee: '',
-  plan_supporter: '', plan_family: '', plan_listing: '',
+  donate: 'https://www.paypal.com/paypalme/AusSteps', paypal: 'https://www.paypal.com/paypalme/AusSteps', coffee: 'https://www.paypal.com/paypalme/AusSteps/5AUD',
+  plan_supporter: 'https://www.paypal.com/paypalme/AusSteps/2AUD', plan_family: 'https://www.paypal.com/paypalme/AusSteps/5AUD', plan_plus: 'https://www.paypal.com/paypalme/AusSteps/10AUD', plan_listing: 'https://www.paypal.com/paypalme/AusSteps/19AUD',
   shop_budget: '', shop_ramadan: '', shop_coloring: '',
   newsletter: '', contact: '',
   shopback_ref: ''   // your own ShopBack refer-a-friend link, if you join

@@ -597,7 +597,7 @@ var other=!!(s&&s!=='nsw'&&G[s]);if(/(^|\/)(nsw-|[a-z-]*-nsw)/.test(location.pat
 main.querySelectorAll('.stfold').forEach(function(d){d.open=!other;d.hidden=false;var sm=d.querySelector('summary');if(sm)sm.textContent=(other?'NSW only: ':'')+d.dataset.h;});
 main.querySelectorAll('.stnote2').forEach(function(n){n.hidden=!other;if(other)n.innerHTML='Some links here are for NSW only and are hidden. For '+F[s]+', see the <a href="'+G[s]+'#more-help">'+F[s]+' official links</a>.';});
 if(!main.dataset.stf){main.dataset.stf='1';
- main.querySelectorAll('h2,h3').forEach(function(h){if(!/\b(NSW|New South Wales|Sydney)\b/.test(h.textContent)||h.closest('.stpane,.mag,.app-home,details,.pageqa,.sharebar,.faqs,.ncat'))return;var lvl=h.tagName,nodes=[],n=h.nextElementSibling;while(n&&!(n.tagName===lvl||(lvl==='H3'&&n.tagName==='H2'))){nodes.push(n);n=n.nextElementSibling;}if(!nodes.length)return;
+ main.querySelectorAll('h2,h3').forEach(function(h){if(!/\b(NSW|New South Wales|Sydney)\b/.test(h.textContent)||h.closest('.stpane,.mag,.app-home,details,.pageqa,.sharebar,.faqs,.ncat,.tgtrip,.tgtrips,.tm'))return;var lvl=h.tagName,nodes=[],n=h.nextElementSibling;while(n&&!(n.tagName===lvl||(lvl==='H3'&&n.tagName==='H2'))){nodes.push(n);n=n.nextElementSibling;}if(!nodes.length)return;
   var d=document.createElement('details');d.className='stfold';d.dataset.h=h.textContent.trim();var sm=document.createElement('summary');d.appendChild(sm);h.parentNode.insertBefore(d,h);d.appendChild(h);nodes.forEach(function(x){d.appendChild(x)});});
  main.querySelectorAll('ul,ol').forEach(function(l){if(l.closest('.stpane,.stfold,.bnav,.foot,.mag,.app-home,.sharebar'))return;var hid=0;[].forEach.call(l.children,function(li){var as=li.querySelectorAll('a[href]');if(!as.length)return;var all=[].every.call(as,function(a){var u=a.getAttribute('href')||'';return /(^https?:\/\/([a-z0-9-]+\.)*(nsw\.gov\.au|tafensw\.edu\.au|transportnsw\.info|visitnsw\.com))|(^|\/)nsw-|-nsw[.-]/i.test(u)});if(all){li.classList.add('stnsw');hid++;}});if(hid){var p=document.createElement('p');p.className='stnote2';p.hidden=true;l.parentNode.insertBefore(p,l.nextSibling);}});
  main.querySelectorAll('a[href]').forEach(function(a){var u=a.getAttribute('href')||'';if(!/(^https?:\/\/([a-z0-9-]+\.)*(nsw\.gov\.au|tafensw\.edu\.au|transportnsw\.info|visitnsw\.com))|(^|\/)nsw-|-nsw[.-]/i.test(u))return;if(a.dataset.oh||a.closest('p,td,th,li,summary,.stpane,.stfold,.foot,.bnav,.pageqa,.toc,.crumb,[data-stnote]'))return;a.classList.add('stnsw');});
@@ -1106,8 +1106,11 @@ var EA_NAV = [
     if (page !== 'ask.html') return;
     var q = ''; try { q = sessionStorage.getItem('ea_ask') || ''; sessionStorage.removeItem('ea_ask'); } catch (e) {}
     var inp = d.getElementById('askq'); if (!inp) return;
-    if (q) inp.value = q;
-    setTimeout(function () { try { inp.focus(); } catch (e) {} }, 50);
+    if (q) {
+      inp.value = q;
+      /* a question typed in a search box arrives here: answer it straight away, no second tap needed */
+      (window.EA_searchReady || Promise.resolve()).then(function () { setTimeout(function () { var f = d.getElementById('askf'); if (f && inp.value) { if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit', { cancelable: true })); } }, 150); });
+    } else setTimeout(function () { try { inp.focus(); } catch (e) {} }, 50);
   }
 
 
@@ -1885,4 +1888,4 @@ var busy=false;new MutationObserver(function(){if(busy)return;busy=true;run();bu
 })();
 
 /* Live 3D cards on every page */
-(function(){ if (window.__l3d) return; window.__l3d = 1; ['live3d.js?v=l4','sky.js?v=s2'].forEach(function(f){ var s = document.createElement('script'); s.src = f; s.defer = true; document.head.appendChild(s); }); })();
+(function(){ if (window.__l3d) return; window.__l3d = 1; ['live3d.js?v=l9','sky.js?v=s3'].forEach(function(f){ var s = document.createElement('script'); s.src = f; s.defer = true; document.head.appendChild(s); }); })();
