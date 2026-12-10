@@ -72,7 +72,8 @@ function finder(q) {
     g.s.map(([n, fn]) => '<a class="chip slink" href="' + esc(fn(q)) + '" rel="nofollow noopener" target="_blank">' + esc(n) + ' ↗</a>').join('') + '</div></div>';
   const sid = 'q:' + ql;
   return '<h2>Find "' + esc(q) + '" at Australian stores</h2>' +
-    '<p class="frow"><a class="btn gshop" href="https://www.google.com/search?tbm=shop&q=' + encodeURIComponent(q) + '" rel="nofollow noopener" target="_blank">Compare prices on Google Shopping</a> <button type="button" class="chip" data-watch="' + esc(sid) + '" data-wq="' + esc(q) + '">Watch</button></p>' +
+    '<p class="frow dtop"><a class="btn" href="' + esc(AMZ(q)) + '" rel="sponsored nofollow noopener" target="_blank">See it on Amazon</a> <a class="btn" href="' + esc(EBY(q)) + '" rel="sponsored nofollow noopener" target="_blank">See it on eBay</a></p>' +
+    '<p class="frow"><a class="btn tgbtn gshop" href="https://www.google.com/search?tbm=shop&q=' + encodeURIComponent(q) + '" rel="nofollow noopener" target="_blank">Compare prices on Google Shopping</a> <button type="button" class="chip" data-watch="' + esc(sid) + '" data-wq="' + esc(q) + '">Watch</button></p>' +
     hit.map(g => grp(g, true)).join('') +
     '<div class="sgrp mkt"><h3>Online marketplaces</h3><div class="pop"><a class="chip slink" href="' + esc(AMZ(q)) + '" rel="' + SPON + '" target="_blank">Amazon Australia ↗</a><a class="chip slink" href="' + esc(EBY(q)) + '" rel="' + SPON + '" target="_blank">eBay Australia ↗</a></div></div>' +
     (rest.length ? '<details class="dmore"><summary>More stores (' + rest.reduce((a, g) => a + g.s.length, 0) + ')</summary>' + rest.map(g => grp(g, false)).join('') + '</details>' : '') +
@@ -172,6 +173,7 @@ function live(raw) {
     liveQ = raw; $('dstatus').textContent = 'Checking partner store prices…';
     fetch('/.netlify/functions/prices?q=' + encodeURIComponent(raw) + '&c=' + encodeURIComponent($('dc').value)).then(r => r.ok ? r.json() : null).then(j => {
       if (liveQ !== raw) return;
+      var dp = document.getElementById('dpartner'); if (dp) dp.hidden = !(j && j.groups && j.groups.length);
       if (!j || !j.groups || !j.groups.length) { clearList(j && j.products ? none : 'Partner store prices are coming soon. Use the store links above.'); return; }
       updated = j.updated; srcLabel = ' from ' + j.stores + ' partner stores.';
       source = j.groups.map(toGroup); buildFilters(); render();

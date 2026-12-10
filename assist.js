@@ -13,12 +13,12 @@
   home.appendChild(el('p', 'astsub', 'Ask me anything about everyday life in Australia. Type, or tap the mic and talk with me in your own language.'));
   home.appendChild(el('h2', 'asth', 'Things I can do'));
   var grid = el('div', 'astcards');
-  [['🏦', 'Show me how to open a bank account', 'Show me how to open a bank account, step by step. Before you start, tell me what I need.'],
-   ['🩺', 'Find a bulk billing doctor', 'How do I find a bulk billing GP near me?'],
-   ['🛡️', 'Check if a message is a scam', 'How can I tell if a text message or email is a scam?'],
-   ['🏠', 'Get my rental bond back', 'How do I get my rental bond back when I move out?'],
-   ['💳', 'Apply for Medicare', 'How do I apply for a Medicare card?'],
-   ['🧾', 'Get a tax file number', 'How do I apply for a tax file number?']].forEach(function (c) {
+  [['', 'Show me how to open a bank account', 'Show me how to open a bank account, step by step. Before you start, tell me what I need.'],
+   ['', 'Find a bulk billing doctor', 'How do I find a bulk billing GP near me?'],
+   ['', 'Check if a message is a scam', 'How can I tell if a text message or email is a scam?'],
+   ['', 'Get my rental bond back', 'How do I get my rental bond back when I move out?'],
+   ['', 'Apply for Medicare', 'How do I apply for a Medicare card?'],
+   ['', 'Get a tax file number', 'How do I apply for a tax file number?']].forEach(function (c) {
     var b = el('button', 'astcard'); b.type = 'button';
     b.appendChild(el('span', 'astic', c[0])); b.appendChild(el('span', 'astct', c[1]));
     b.addEventListener('click', function () { ask(c[2]); });

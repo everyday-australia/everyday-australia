@@ -23,3 +23,15 @@
   from = "/get-around"
   to = "/travel-transport-freight-australia#getting-around-cities"
   status = 301
+
+[[redirects]]
+  from = "/step-by-step.html"
+  to = "/life-moments.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/step-by-step"
+  to = "/life-moments.html"
+  status = 301
+  force = true

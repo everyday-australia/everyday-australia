@@ -93,8 +93,11 @@
 
 /* All tools: instant filter */
 (function () {
-  var box = document.querySelector('.alltools'); if (!box) return;
+  var box = document.querySelector('.alltools') || document.getElementById('f-tools'); if (!box) return;
+  function openHash() { if (location.hash === '#f-tools') { box.open = true; box.scrollIntoView(); } }
+  openHash(); window.addEventListener('hashchange', openHash);
   var inp = box.querySelector('input'), none = box.querySelector('.at-none');
+  if (!inp) return;
   inp.addEventListener('input', function () {
     var q = inp.value.trim().toLowerCase(), any = false;
     box.querySelectorAll('.at-g').forEach(function (g) {
@@ -118,7 +121,7 @@
         if (!('speechSynthesis' in window)) { location.href = 'tap-and-listen.html'; return; }
         if (speechSynthesis.speaking) { speechSynthesis.cancel(); b.setAttribute('aria-pressed', 'false'); return; }
         var main = d.querySelector('main'), parts = [];
-        main.querySelectorAll('h1,h2,.nd b,.sc-t b,.hc5-main b,.tt b').forEach(function (x) { if (x.offsetParent !== null) parts.push(x.textContent.trim()); });
+        main.querySelectorAll('h1,h2,.hd-t b,.nd b,.sc-t b,.hc5-main b,.tt b').forEach(function (x) { if (x.offsetParent !== null) parts.push(x.textContent.trim()); });
         var u = new SpeechSynthesisUtterance(parts.slice(0, 40).join('. ')); u.lang = 'en-AU'; u.rate = 0.95;
         u.onend = function () { b.setAttribute('aria-pressed', 'false'); };
         speechSynthesis.speak(u); b.setAttribute('aria-pressed', 'true');
@@ -190,3 +193,79 @@
     b.textContent = open ? 'Show less' : 'Show more: news, sales and your state';
   });
 })();
+
+/* Home: put the state picker inside the "Your state" topic row */
+(function () {
+  var t = document.getElementById('hd-state-in'); if (!t) return;
+  var n = 0, iv = setInterval(function () {
+    var s = document.getElementById('sthome');
+    if (s && s.parentNode !== t) { t.textContent = ''; t.appendChild(s); }
+    if ((s && s.parentNode === t) || ++n > 40) clearInterval(iv);
+  }, 250);
+})();
+
+/* Home: short silent clips in the top collage (photos stay as the fallback) */
+(function () {
+  var tiles = document.querySelectorAll('.hc-col .hc-t'); if (!tiles.length) return;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var c = navigator.connection; if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) return;
+  function add() {
+    [].forEach.call(tiles, function (t, i) {
+      var v = document.createElement('video');
+      v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.preload = 'auto';
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
+      v.addEventListener('playing', function () { t.classList.add('vid-on'); });
+      v.addEventListener('error', function () { t.classList.remove('vid-on'); });
+      v.src = '/v/hero' + (i + 1) + '.mp4';
+      t.appendChild(v);
+      var p = v.play(); if (p && p.catch) p.catch(function () {});
+    });
+  }
+  if (document.readyState === 'complete') setTimeout(add, 600); else window.addEventListener('load', function () { setTimeout(add, 600); });
+})();
+
+/* Home menu: keep the opened topic in view */
+(function () {
+  var rows = document.querySelectorAll('.hdir details.hd'); if (!rows.length) return;
+  [].forEach.call(rows, function (d) {
+    d.addEventListener('toggle', function () {
+      if (!d.open) return;
+      setTimeout(function () {
+        var r = d.getBoundingClientRect();
+        if (r.top < 70 || r.top > innerHeight * 0.55) { try { d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { d.scrollIntoView(); } }
+      }, 60);
+    });
+  });
+})();
+
+/* Every page: the top photo drifts and fades to a second photo on the same subject */
+(function () {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function go() {
+  var fig = document.querySelector('figure.pagephoto, .prohero'); if (!fig) return;
+  var img = fig.querySelector('img'); if (!img) return;
+  fig.classList.add('pp-live');
+  var c = navigator.connection; if (c && c.saveData) return;
+  var P = {
+    '1506973035872-a4ec16b8e8d9': '1513343987712-5da15ea2a9bb', '1513343987712-5da15ea2a9bb': '1506973035872-a4ec16b8e8d9',
+    '1523482580672-f109ba8cb9be': '1513343987712-5da15ea2a9bb', '1655300256335-beef51a914fe': '1694327671725-e2a81cda3436',
+    '1694327671725-e2a81cda3436': '1655300256335-beef51a914fe', '1560518883-ce09059eeffa': '1624137527136-66e631bdaa0e',
+    '1624137527136-66e631bdaa0e': '1560518883-ce09059eeffa', '1725258080098-727051947997': '1534951009808-766178b47a4f',
+    '1534951009808-766178b47a4f': '1656049471454-ff3c59812741', '1656049471454-ff3c59812741': '1725258080098-727051947997',
+    '1618147686002-84b07f8bcf69': '1615829386703-e2bb66a7cb7d', '1615829386703-e2bb66a7cb7d': '1618147686002-84b07f8bcf69',
+    '1542838132-92c53300491e': '1466637574441-749b8f19452f', '1466637574441-749b8f19452f': '1542838132-92c53300491e',
+    '1676181739859-08330dea8999': '1672264597620-d792bb6de88d', '1454496406107-dc34337da8d6': '1672264597620-d792bb6de88d',
+    '1505751172876-fa1923c5c528': '1631549916768-4119b2e5f926', '1631549916768-4119b2e5f926': '1505751172876-fa1923c5c528',
+    '1593254192056-e86a24a58c28': '1513343987712-5da15ea2a9bb', '1509414556967-312906f278a0': '1523482580672-f109ba8cb9be'
+  };
+  var src = img.getAttribute('src') || '', m = src.match(/photo-([0-9]+-[0-9a-f]+)/); if (!m || !P[m[1]]) return;
+  var i2 = new Image();
+  i2.alt = ''; i2.decoding = 'async'; i2.className = 'pp2'; i2.setAttribute('aria-hidden', 'true');
+  i2.onload = function () { img.parentNode.insertBefore(i2, img.nextSibling); };
+  i2.src = src.replace(m[1], P[m[1]]);
+  }
+  if (document.readyState === 'complete') setTimeout(go, 1200); else window.addEventListener('load', function () { setTimeout(go, 1200); });
+})();
+
+/* The "How to use this page" help starts closed so the page content comes first */
+(function () { [].forEach.call(document.querySelectorAll('details.easyhelp[open]'), function (d) { d.open = false; }); })();

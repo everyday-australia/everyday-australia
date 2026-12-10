@@ -333,7 +333,7 @@ if(gs&&gsr){let sel=-1;const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;
     var h1 = document.querySelector('h1'); var title = h1 ? h1.textContent : document.title;
     var bar = el('div', 'aibar');
     setupListen(bar);
-    var ask = el('a', 'aibtn', '✨ Ask a question'); ask.href = 'ask.html?from=' + encodeURIComponent(location.pathname.split('/').pop());
+    var ask = el('a', 'aibtn', 'Ask a question'); ask.href = 'ask.html?from=' + encodeURIComponent(location.pathname.split('/').pop());
     bar.appendChild(ask);
     var more = el('details', 'aimore'); more.appendChild(el('summary', '', 'Ask another AI about this page'));
     more.appendChild(linkRow('Using this page as a source: ' + SITE_URL + ' (' + title + '). Explain it simply for someone in Australia and tell me what to check on official websites.'));
@@ -438,6 +438,14 @@ if(gs&&gsr){let sel=-1;const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;
       var bar = el('div', 'aitools');
       var simp = el('button', 'aibtn', 'Explain more simply'); simp.type = 'button';
       simp.addEventListener('click', function(){ askMore('Please explain that again in very simple English, with short sentences and no hard words.'); });
+      var moreRow = el('div', 'aitools aiask2');
+      [['What do I need first?', 'What documents, details and accounts do I need before I start? Give me a short checklist.'],
+       ['What will it cost?', 'What will this cost in total, including any fees? Say which figures you checked and where, and what I should confirm myself.'],
+       ['Write it for me', 'Write the letter, email, form answer or phone script I need for this, ready for me to copy. Leave clear blanks for my private details.'],
+       ['Free or cheaper options', 'What free or cheaper ways are there to do this, and who can help me for free?'],
+       ['What if it goes wrong?', 'What can go wrong with this, what are the deadlines, and what do I do if I am refused or get no reply?']
+      ].forEach(function(p){ var b = el('button', 'aibtn', p[0]); b.type = 'button'; b.addEventListener('click', function(){ askMore(p[1]); }); moreRow.appendChild(b); });
+      try { box.appendChild(moreRow); } catch (e) {}
       var srcb = el('button', 'aibtn', 'Show official sources'); srcb.type = 'button';
       srcb.addEventListener('click', function(){ var w = box.querySelector('.aiweb') || (extra && extra.querySelector('ul') ? extra : null); if (w) { w.scrollIntoView({behavior: 'smooth', block: 'start'}); w.classList.add('aiflash'); setTimeout(function(){ w.classList.remove('aiflash'); }, 1600); } else askMore('Which official Australian government pages back this up? Please give the links.'); });
       var rep = el('button', 'aibtn', 'Report a wrong answer'); rep.type = 'button';
@@ -581,7 +589,7 @@ if(gs&&gsr){let sel=-1;const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;
 }
 
 
-(function(){var D=document;if(D.querySelector('.vfab')||/ask\.html$/.test(location.pathname)||!D.querySelector('.bnav'))return;var a=D.createElement('a');a.className='vfab';a.href='ask.html#talk';a.setAttribute('aria-label','Ask by voice in any language');a.innerHTML='<span aria-hidden="true">🎤</span>';D.body.appendChild(a);})();
+(function(){var D=document;if(D.querySelector('.vfab')||/ask\.html$/.test(location.pathname)||!D.querySelector('.bnav'))return;var a=D.createElement('a');a.className='vfab';a.href='ask.html#talk';a.setAttribute('aria-label','Ask by voice in any language');a.innerHTML='<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';D.body.appendChild(a);})();
 (function(){var D=document,s=D.querySelector('.sharebar'),mn=D.querySelector('main');
 if(!s&&mn&&!/(^|\/)(index\.html)?$/.test(location.pathname)&&!D.querySelector('.easyhelp-home')){s=D.createElement('section');s.className='sharebar';s.setAttribute('aria-label','Share this page');s.innerHTML='<h2>Share this page</h2><p class="mut">Send it to family and friends who might need it.</p><div class="sb"><button type="button" class="sb-native" hidden>Share</button><a data-net="wa" rel="noopener" target="_blank">WhatsApp</a><a data-net="fb" rel="noopener" target="_blank">Facebook</a><a data-net="tg" rel="noopener" target="_blank">Telegram</a><a data-net="em">Email</a><button type="button" class="sb-copy">Copy link</button></div>';var bn=mn.querySelector('.bnav');if(bn)mn.insertBefore(s,bn);else mn.appendChild(s);}
 if(!s)return;
@@ -597,7 +605,7 @@ var other=!!(s&&s!=='nsw'&&G[s]);if(/(^|\/)(nsw-|[a-z-]*-nsw)/.test(location.pat
 main.querySelectorAll('.stfold').forEach(function(d){d.open=!other;d.hidden=false;var sm=d.querySelector('summary');if(sm)sm.textContent=(other?'NSW only: ':'')+d.dataset.h;});
 main.querySelectorAll('.stnote2').forEach(function(n){n.hidden=!other;if(other)n.innerHTML='Some links here are for NSW only and are hidden. For '+F[s]+', see the <a href="'+G[s]+'#more-help">'+F[s]+' official links</a>.';});
 if(!main.dataset.stf){main.dataset.stf='1';
- main.querySelectorAll('h2,h3').forEach(function(h){if(!/\b(NSW|New South Wales|Sydney)\b/.test(h.textContent)||h.closest('.stpane,.mag,.app-home,details,.pageqa,.sharebar,.faqs,.ncat,.tgtrip,.tgtrips,.tm'))return;var lvl=h.tagName,nodes=[],n=h.nextElementSibling;while(n&&!(n.tagName===lvl||(lvl==='H3'&&n.tagName==='H2'))){nodes.push(n);n=n.nextElementSibling;}if(!nodes.length)return;
+ main.querySelectorAll('h2,h3').forEach(function(h){if(h.closest('.tgstate'))return;if(!/\b(NSW|New South Wales|Sydney)\b/.test(h.textContent)||h.closest('.stpane,.mag,.app-home,details,.pageqa,.sharebar,.faqs,.ncat,.tgtrip,.tgtrips,.tm'))return;var lvl=h.tagName,nodes=[],n=h.nextElementSibling;while(n&&!(n.tagName===lvl||(lvl==='H3'&&n.tagName==='H2'))){nodes.push(n);n=n.nextElementSibling;}if(!nodes.length)return;
   var d=document.createElement('details');d.className='stfold';d.dataset.h=h.textContent.trim();var sm=document.createElement('summary');d.appendChild(sm);h.parentNode.insertBefore(d,h);d.appendChild(h);nodes.forEach(function(x){d.appendChild(x)});});
  main.querySelectorAll('ul,ol').forEach(function(l){if(l.closest('.stpane,.stfold,.bnav,.foot,.mag,.app-home,.sharebar'))return;var hid=0;[].forEach.call(l.children,function(li){var as=li.querySelectorAll('a[href]');if(!as.length)return;var all=[].every.call(as,function(a){var u=a.getAttribute('href')||'';return /(^https?:\/\/([a-z0-9-]+\.)*(nsw\.gov\.au|tafensw\.edu\.au|transportnsw\.info|visitnsw\.com))|(^|\/)nsw-|-nsw[.-]/i.test(u)});if(all){li.classList.add('stnsw');hid++;}});if(hid){var p=document.createElement('p');p.className='stnote2';p.hidden=true;l.parentNode.insertBefore(p,l.nextSibling);}});
  main.querySelectorAll('a[href]').forEach(function(a){var u=a.getAttribute('href')||'';if(!/(^https?:\/\/([a-z0-9-]+\.)*(nsw\.gov\.au|tafensw\.edu\.au|transportnsw\.info|visitnsw\.com))|(^|\/)nsw-|-nsw[.-]/i.test(u))return;if(a.dataset.oh||a.closest('p,td,th,li,summary,.stpane,.stfold,.foot,.bnav,.pageqa,.toc,.crumb,[data-stnote]'))return;a.classList.add('stnsw');});
@@ -866,6 +874,7 @@ var EA_NAV = [
     train: '<rect x="6" y="3" width="12" height="14" rx="3"/><path d="M6 11h12M9 21l1.5-4M15 21l-1.5-4"/><circle cx="9" cy="14" r=".8"/><circle cx="15" cy="14" r=".8"/>',
     taxi: '<path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/><path d="M10 3h4v3h-4z"/>',
     bike: '<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-7h5l3 7M10 9 8 6H6M14 6h2"/>',
+    people: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20v-1.5A4.5 4.5 0 0 1 7.5 14h3a4.5 4.5 0 0 1 4.5 4.5V20"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14.2A4 4 0 0 1 21 18.2V20"/>',
     grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'
   };
   var TINT = { money: 'blue', home: 'teal', health: 'pink', transport: 'amber', safety: 'red', tools: 'violet' };
@@ -921,18 +930,18 @@ var EA_NAV = [
     var bn = d.querySelector('.bnav') || (function () { var n = el('nav', 'bnav'); d.body.appendChild(n); return n; })();
     bn.setAttribute('aria-label', 'App menu');
     bn.innerHTML = '<a href="index.html"' + (isHome ? ' aria-current="page"' : '') + '>' + ic('house') + '<span>Home</span></a>' +
-      '<button type="button" class="bb menu">' + ic('grid') + '<span>Explore</span></button>' +
-      '<a class="askb" href="ask.html"' + (page === 'ask.html' ? ' aria-current="page"' : '') + '>' + ic('search', 26) + '<span>Search</span></a>' +
+      '<button type="button" class="bb menu">' + ic('menu') + '<span>Menu</span></button>' +
+      '<a class="askb" href="ask.html"' + (page === 'ask.html' ? ' aria-current="page"' : '') + '>' + ic('ask', 26) + '<span>Ask</span></a>' +
       '<a href="deals.html"' + (page === 'deals.html' ? ' aria-current="page"' : '') + '>' + ic('tag') + '<span>Deals</span></a>' +
-      '<a href="index.html#saved">' + ic('bookmark') + '<span>Saved</span></a>';
+      '<a href="community.html"' + (page === 'community.html' ? ' aria-current="page"' : '') + '>' + ic('people') + '<span>Community</span></a>';
 
     // Drawer with every section
-    var dr = el('div', 'ea-drawer', '<div class="dh"><b>Explore</b><button type="button" class="x" aria-label="Close">' + ic('close') + '</button></div>' +
-      '<a class="ask" href="ask.html">' + ic('ask') + 'Ask a question</a>' +
+    var dr = el('div', 'ea-drawer', '<div class="dh"><b>Menu</b><button type="button" class="x" aria-label="Close">' + ic('close') + '</button></div>' +
+      '<a class="ask" href="ask.html">' + ic('ask') + 'Ask a question</a>' + '<a class="ask" href="near-me.html">' + ic('pin') + 'Near me</a>' + '<a class="ask" href="index.html#saved">' + ic('bookmark') + 'Saved pages</a>' +
       NAV.map(function (s) { return '<details' + (here && here.sec === s ? ' open' : '') + '><summary><span class="ti t-' + TINT[s.id] + '">' + ic(s.icon, 20) + '</span>' + esc(s.label) + '</summary>' +
         s.groups.map(function (g) { return '<div class="grp"><h4>' + esc(g.h) + '</h4><ul>' + g.l.map(function (x) { return '<li><a href="' + esc(x[0]) + '"' + (x[0].toLowerCase() === page ? ' aria-current="page"' : '') + '>' + esc(x[1]) + '</a></li>'; }).join('') + '</ul></div>'; }).join('') + '</details>'; }).join('') +
       '<div class="dset"></div>');
-    dr.hidden = true; dr.setAttribute('role', 'dialog'); dr.setAttribute('aria-label', 'Explore');
+    dr.hidden = true; dr.setAttribute('role', 'dialog'); dr.setAttribute('aria-label', 'Menu');
     var shade = el('div', 'ea-shade'); shade.hidden = true;
     d.body.appendChild(shade); d.body.appendChild(dr);
     function open() { dr.hidden = false; shade.hidden = false; d.body.classList.add('ea-lock'); dr.querySelector('.x').focus(); }
@@ -1621,7 +1630,7 @@ document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#
   function build(){
     var main=document.querySelector('main');if(!main||document.getElementById('tipday'))return;
     var SI=window.H2C_SEARCH||[];var fit=window.EA_stateFit||function(){return 0};
-    var L=SI.filter(function(x){return x&&x.k==='Q&A'&&x.d&&!/halal/i.test(x.t)&&!/^about\.html/.test(x.u||'')&&!/\b(die|dies|died|death|dead|funeral|grief|divorce|separat|violence|abuse|suicid|self-harm|crisis|mental|arrest|police|court|debt|bankrupt|homeless|evict)/i.test(x.t+' '+x.d)&&fit(x.t+' '+x.d,x.u)>=0;});
+    var L=SI.filter(function(x){return x&&x.k==='Q&A'&&x.d&&!/halal/i.test(x.t)&&!/^about\.html/.test(x.u||'')&&!/\b(die|dies|died|death|dead|funeral|grief|divorce|separat|violence|abuse|suicid|self-harm|crisis|mental|arrest|police|court|debt|bankrupt|homeless|evict|afterpay|pay later|bnpl|credit card|loan|interest|gambl|alcohol)/i.test(x.t+' '+x.d)&&fit(x.t+' '+x.d,x.u)>=0;});
     if(!L.length)return;
     var day=Math.floor((Date.now()+11*36e5)/864e5),it=L[day%L.length];var full=String(it.x||it.d||'');if(full.indexOf(it.t)===0)full=full.slice(it.t.length).trim();var ss=full.match(/[^.!?]+[.!?]+/g)||[full],ans='';for(var k=0;k<ss.length&&(ans+ss[k]).length<=320;k++)ans+=ss[k];ans=(ans||ss[0]).trim();
     var url='https://aussteps.com/'+String(it.u||'').replace(/^\//,'');
@@ -1888,4 +1897,61 @@ var busy=false;new MutationObserver(function(){if(busy)return;busy=true;run();bu
 })();
 
 /* Live 3D cards on every page */
-(function(){ if (window.__l3d) return; window.__l3d = 1; ['live3d.js?v=l9','sky.js?v=s3'].forEach(function(f){ var s = document.createElement('script'); s.src = f; s.defer = true; document.head.appendChild(s); }); })();
+(function(){ if (window.__l3d) return; window.__l3d = 1; ['live3d.js?v=l16','sky.js?v=s5'].forEach(function(f){ var s = document.createElement('script'); s.src = f; s.defer = true; document.head.appendChild(s); }); })();
+
+/* Long pages: fold each section under its heading so people see a short list of topics first. */
+(function(){var D=document,main=D.querySelector('main');if(!main||D.body.scrollHeight<11000||/(^|\/)(index|tour-australia-guide|everything)\.html$|\/$/.test(location.pathname))return;
+var hs=[].filter.call(main.querySelectorAll('h2'),function(h){return !h.closest('.sharebar,[data-picks],nav,details,form,.hdir,.tgstate,.journey,.related,.box,.pk,.donate,footer')&&h.nextElementSibling&&h.textContent.trim();});
+if(hs.length<6)return;var items=[];
+hs.forEach(function(h){var body=[],n=h.nextElementSibling;while(n&&n.tagName!=='H2'){body.push(n);n=n.nextElementSibling;}
+var b=D.createElement('button');b.type='button';b.className='tgfold';b.setAttribute('aria-expanded','false');b.innerHTML=h.innerHTML;h.innerHTML='';h.appendChild(b);h.classList.add('tgfoldh');
+function set(o){b.setAttribute('aria-expanded',o?'true':'false');body.forEach(function(x){x.classList.toggle('tgfolded',!o);});}
+set(false);b.addEventListener('click',function(){set(b.getAttribute('aria-expanded')!=='true');});items.push({h:h,body:body,set:set});});
+function all(o){items.forEach(function(i){i.set(o);});}
+function reveal(el){if(!el)return;items.forEach(function(i){if(i.h===el||i.h.contains(el)||i.body.some(function(x){return x===el||x.contains(el);}))i.set(true);});}
+var bar=D.createElement('p');bar.className='tgfoldbar';bar.innerHTML='<span>'+items.length+' sections. Tap a heading to open it.</span> <button type="button" class="aichip">Open all</button>';
+var ob=bar.querySelector('button');ob.addEventListener('click',function(){var o=ob.textContent==='Open all';all(o);ob.textContent=o?'Close all':'Open all';});
+hs[0].parentNode===main?main.insertBefore(bar,hs[0]):hs[0].parentNode.parentNode.insertBefore(bar,hs[0].parentNode);
+function byHash(){var id=decodeURIComponent(location.hash.slice(1));if(!id)return;var el=D.getElementById(id);if(el){reveal(el);setTimeout(function(){el.scrollIntoView();},50);}}
+[].forEach.call(main.querySelectorAll('p,nav'),function(x){if(/^\s*Jump to:/.test(x.textContent))x.hidden=true;});byHash();addEventListener('hashchange',byHash);main.addEventListener('input',function(e){if(e.target.matches('input[type=search],input[type=text],#azf'))all(true);});
+})();
+
+/* Self-repair: the site quietly fixes common faults on the visitor's phone.
+   1 broken picture: try the direct address once, then remove the empty frame;  2 a site script that failed to load: try once more;
+   3 repeated script errors with an old saved copy of the site: clear the saved copy and reload once;  4 a link to a missing spot on the page: go to the top of the content. */
+(function(){var D=document,W=window,SS;try{SS=W.sessionStorage;}catch(e){SS=null;}
+function once(k){try{if(!SS||SS.getItem(k))return false;SS.setItem(k,'1');return true;}catch(e){return false;}}
+function log(kind,what){try{var a=JSON.parse(localStorage.getItem('ea_heal')||'[]');a.push([new Date().toISOString().slice(0,16),kind,String(what).slice(0,120),location.pathname.split('/').pop()]);localStorage.setItem('ea_heal',JSON.stringify(a.slice(-40)));}catch(e){}}
+D.addEventListener('error',function(e){var t=e.target;if(!t||!t.tagName)return;
+ if(t.tagName==='IMG'){var src=t.getAttribute('src')||'';
+  if(!t.dataset.heal){t.dataset.heal='1';var m=src.match(/[?&]url=([^&]+)/);if(src.indexOf('/.netlify/images')>-1&&m){log('img-retry',src);t.src=decodeURIComponent(m[1]);return;}}
+  if(t.dataset.heal!=='2'){t.dataset.heal='2';log('img-hide',src);var f=t.closest('figure,.pagephoto,.rc-shot,.pkhero,.tgsph,.hd-ph,.tgcph');if(f&&f.querySelectorAll('img').length===1&&!f.textContent.trim())f.hidden=true;else t.hidden=true;}}
+ else if(t.tagName==='SCRIPT'){var u=t.getAttribute('src')||'';if(!u||/^https?:/.test(u)||t.dataset.heal)return;log('script-retry',u);
+  var n=D.createElement('script');n.src=u+(u.indexOf('?')>-1?'&':'?')+'r='+Date.now();n.dataset.heal='1';n.defer=true;n.onerror=function(){log('script-fail',u);fresh('script');};D.head.appendChild(n);}
+},true);
+var bad=0;function fresh(why){if(!once('ea_healed'))return;log('refresh',why);
+ var done=function(){location.reload();};
+ try{var p=[];if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister();}));}));
+  if(W.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x);}));}));
+  Promise.all(p).then(done,done);}catch(e){done();}}
+W.addEventListener('error',function(e){if(!e||!e.filename||e.filename.indexOf(location.origin)!==0)return;log('js',(e.message||'')+' @'+e.filename.split('/').pop()+':'+e.lineno);
+ if(++bad>=3&&navigator.serviceWorker&&navigator.serviceWorker.controller)fresh('errors');});
+W.addEventListener('load',function(){var h=location.hash;if(h.length>1&&!/^#(tour-|!)/.test(h)){var id;try{id=decodeURIComponent(h.slice(1));}catch(e){return;}
+ if(!D.getElementById(id)&&!D.getElementsByName(id).length){log('anchor',h);var m=D.querySelector('main h1,main');if(m)m.scrollIntoView();}}});
+W.EA_health=function(){try{return JSON.parse(localStorage.getItem('ea_heal')||'[]');}catch(e){return[];}};
+})();
+
+/* Tick-off steps: numbered steps on any page can be ticked as you do them. Saved on this phone only. */
+(function(){var D=document,main=D.querySelector('main');if(!main)return;var K='ea_ticks',pg=location.pathname.split('/').pop()||'index.html',all;
+try{all=JSON.parse(localStorage.getItem(K)||'{}')||{};}catch(e){all={};}
+function save(){try{var k=Object.keys(all);if(k.length>80)delete all[k[0]];localStorage.setItem(K,JSON.stringify(all));}catch(e){}}
+var lists=[].filter.call(main.querySelectorAll('ol'),function(o){return !o.closest('.src,nav,form,details,.steps,.journey,[data-picks],footer,.tgcard')&&!o.classList.contains('src')&&o.children.length>=3;});
+lists.forEach(function(ol,i){var key=pg+'#'+i,st=all[key]||[],lis=[].slice.call(ol.children).filter(function(x){return x.tagName==='LI';});
+ ol.classList.add('tk');var bar=D.createElement('div');bar.className='tkbar';bar.innerHTML='<span class="tkt" aria-live="polite"></span><span class="tkm"><i></i></span><button type="button" class="tkr" hidden>Start again</button>';ol.parentNode.insertBefore(bar,ol);
+ var t=bar.querySelector('.tkt'),m=bar.querySelector('i'),r=bar.querySelector('.tkr');
+ function draw(){var n=0;lis.forEach(function(li,j){var on=!!st[j];if(on)n++;li.classList.toggle('tkd',on);li.firstChild.setAttribute('aria-checked',on?'true':'false');});
+  t.textContent=n===0?'Tick each step as you do it':n===lis.length?'All '+n+' steps done. Well done.':n+' of '+lis.length+' steps done';m.style.width=Math.round(n/lis.length*100)+'%';r.hidden=n===0;bar.classList.toggle('tkall',n===lis.length);}
+ lis.forEach(function(li,j){var b=D.createElement('button');b.type='button';b.className='tkb';b.setAttribute('role','checkbox');b.setAttribute('aria-label','Mark step '+(j+1)+' as done');
+  b.addEventListener('click',function(){st[j]=st[j]?0:1;all[key]=st;save();draw();});li.insertBefore(b,li.firstChild);});
+ r.addEventListener('click',function(){st=[];delete all[key];save();draw();});draw();});
+})();

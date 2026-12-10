@@ -31,6 +31,15 @@
       ['Tile spacers and leveller', 'tile spacers leveling system', 'Keeps tile gaps even.'],
       ['Safety glasses', 'safety glasses', 'Protect your eyes when cutting or drilling.'],
       ['Dust mask (P2)', 'p2 dust mask', 'For sanding, cutting and concrete dust.']]],
+    travel: ['Handy for your trip', [
+      ['Sunscreen SPF 50+', 'sunscreen spf 50+', 'The Australian sun is strong all year.'],
+      ['Wide brim sun hat', 'wide brim sun hat', 'Shade for face and neck on walks and beaches.'],
+      ['Insulated water bottle', 'insulated water bottle', 'Carry water on every walk and drive.'],
+      ['Cooler bag', 'cooler bag', 'Keeps food and drinks cold on long drives.'],
+      ['Insect repellent', 'insect repellent', 'Useful in the tropical north and the bush.'],
+      ['Travel first aid kit', 'travel first aid kit', 'Small kit for the car or day pack.'],
+      ['Power bank', 'power bank', 'Phone signal and charging are patchy outside towns.'],
+      ['Beach shelter', 'beach shelter', 'Shade for families on a long beach day.']]],
     car: ['Handy for your car', [
       ['Dash cam', 'dash cam', 'Useful evidence if there is an accident.'],
       ['Tyre pressure gauge', 'tyre pressure gauge', 'Correct pressure saves fuel and tyres.'],
@@ -50,7 +59,7 @@
       ['Water containers', 'water container jerry can', 'Store drinking water for a few days.']]],
     kids: ['Fun learning for kids', [
       ['Australia map puzzle', 'australia map puzzle kids', 'Learn the states and territories.'],
-      ['Islamic stories for kids', 'islamic books for kids', 'Picture books about prophets, manners and Ramadan.'],
+      ['Kids activity books', 'kids activity book', 'Puzzles, mazes and colouring for quiet time.'],
       ['Washable crayons and markers', 'washable markers kids', 'For colouring pages and printables.'],
       ['Early maths games', 'maths board games kids', 'Practise numbers through play.'],
       ['Kids reading books', 'early readers books kids', 'Short books for new readers.']]],
@@ -61,14 +70,12 @@
       ['Small whiteboard', 'small whiteboard', 'Good for revision and planning.'],
       ['Headphones', 'over ear headphones', 'Block out noise while studying.']]],
     support: ['Support AusSteps for free: popular picks', [
-      ['Prayer mat', 'prayer mat', 'Soft, foldable and travel options.'],
       ['School backpack', 'kids school backpack', 'School goes back in late January.'],
       ['Power bank', 'power bank', 'Keeps your phone going all day out.'],
       ['Insulated water bottle', 'insulated water bottle', 'Stays cold on hot summer days.'],
       ['SPF 50+ sunscreen', 'sunscreen spf 50', 'The Australian summer sun is strong.'],
       ['First aid kit', 'first aid kit home', 'For the car, home and holidays.'],
-      ['Rice cooker', 'rice cooker', 'Perfect rice with no watching.'],
-      ['Quran stand (rehal)', 'quran stand rehal', 'Wooden and foldable stands.']]],
+      ['Rice cooker', 'rice cooker', 'Perfect rice with no watching.']]],
     ramadan: ['For Ramadan and Eid', [
       ['Prayer mat', 'prayer mat', 'Soft and travel options available.'],
       ['Quran stand (rehal)', 'quran stand rehal', 'Wooden and foldable stands.'],

@@ -35,11 +35,12 @@
 
   function hello() {
     var h = cityHour();
+    root.setAttribute('data-sky', phase(h));
     var g = h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : h < 21 ? 'Good evening' : 'Good night';
     var t; try { t = new Date().toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit', timeZone: TZ[city] }); } catch (e) { t = new Date().toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }); }
     var hi = box.querySelector('.wx-hi'); hi.textContent = t; hi.title = g + ' in ' + CITIES[city];
     root.setAttribute('data-sky', phase(h));
-    if (!box.classList.contains('ready')) box.querySelector('.wx-ic').textContent = h >= 6 && h < 19 ? '🕒' : '🌙';
+    if (!box.classList.contains('ready')) box.querySelector('.wx-ic').textContent = '';
   }
   hello(); setInterval(hello, 30e3);
 

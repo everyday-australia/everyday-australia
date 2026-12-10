@@ -13,7 +13,7 @@
   var sel = el('select'); sel.id = 'talklang'; LANGS.forEach(function (l) { sel.appendChild(new Option(l[1], l[0])); });
   try { sel.value = localStorage.getItem('ea_talklang') || ''; } catch (e) { }
   sel.addEventListener('change', function () { try { localStorage.setItem('ea_talklang', sel.value); } catch (e) { } });
-  var btn = el('button', 'talkbtn', '🎤 Tap to talk'); btn.type = 'button';
+  var btn = el('button', 'talkbtn', 'Tap to talk'); btn.type = 'button';
   var spk = el('label', 'talkspk'); var cb = el('input'); cb.type = 'checkbox'; cb.checked = true; spk.appendChild(cb); spk.appendChild(d.createTextNode(' Read answers aloud'));
   row.appendChild(lab); row.appendChild(sel); row.appendChild(btn); row.appendChild(spk); panel.appendChild(row);
   var vd = el('details', 'talkvoice'); vd.appendChild(el('summary', null, 'Voice choices'));
@@ -60,7 +60,7 @@
   panel.id = 'talk';
   if (location.hash === '#talk') setTimeout(function () { try { panel.scrollIntoView({ block: 'start' }); btn.focus(); } catch (e) { } }, 300);
   var dict = null, tts = null, R = window.SpeechRecognition || window.webkitSpeechRecognition, listening = false, buf = '', stepIdx = 0, conv = false;
-  cuse('dictation').then(function (x) { dict = x; if (dict) { dict.onFinal(function (r) { buf = (buf ? buf + ' ' : '') + r.text; st.textContent = 'Heard: ' + buf; }); dict.onPartial(function (r) { st.textContent = 'Listening: ' + (buf ? buf + ' ' : '') + r.text; }); dict.onState(function (s) { if (s.state === 'listening') { listening = true; btn.textContent = '■ Done talking'; } else { listening = false; btn.textContent = '🎤 Tap to talk'; if (buf.trim()) { var t = buf.trim(); buf = ''; handle(t); } } }); } });
+  cuse('dictation').then(function (x) { dict = x; if (dict) { dict.onFinal(function (r) { buf = (buf ? buf + ' ' : '') + r.text; st.textContent = 'Heard: ' + buf; }); dict.onPartial(function (r) { st.textContent = 'Listening: ' + (buf ? buf + ' ' : '') + r.text; }); dict.onState(function (s) { if (s.state === 'listening') { listening = true; btn.textContent = '■ Done talking'; } else { listening = false; btn.textContent = 'Tap to talk'; if (buf.trim()) { var t = buf.trim(); buf = ''; handle(t); } } }); } });
   cuse('tts').then(function (x) { tts = x; });
   if (!R) setTimeout(function () { if (!dict) { btn.disabled = true; st.textContent = 'Voice input is not available in this browser. Use Chrome or Edge, or type below.'; } }, 1500);
   btn.addEventListener('click', function () {
@@ -75,7 +75,7 @@
       var r = new R(); window._eaRec = r; r.lang = sel.value || navigator.language || 'en-AU'; r.interimResults = true; r.maxAlternatives = 1;
       r.onstart = function () { listening = true; btn.textContent = '■ Stop'; btn.classList.add('on'); st.textContent = 'Listening... speak now'; };
       var heard = '', gotErr = false; r.onresult = function (e) { var t = ''; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; heard = t; st.textContent = 'Heard: ' + t; if (e.results[e.results.length - 1].isFinal) buf = t; };
-      r.onend = function () { listening = false; btn.textContent = '🎤 Tap to talk'; btn.classList.remove('on'); var t = (buf || heard).trim(); buf = ''; heard = ''; if (t) handle(t); else { conv = false; if (!gotErr) st.textContent = 'I did not hear anything. Tap the button, wait for "Listening...", then speak clearly. You can also type below.'; } };
+      r.onend = function () { listening = false; btn.textContent = 'Tap to talk'; btn.classList.remove('on'); var t = (buf || heard).trim(); buf = ''; heard = ''; if (t) handle(t); else { conv = false; if (!gotErr) st.textContent = 'I did not hear anything. Tap the button, wait for "Listening...", then speak clearly. You can also type below.'; } };
       r.onerror = function (ev) { gotErr = true; conv = false; var c = ev && ev.error; st.textContent = c === 'not-allowed' || c === 'service-not-allowed' ? 'The microphone is blocked for AusSteps. Allow it: tap the lock or settings icon next to the web address (or your phone settings for the app), turn Microphone on, then try again.' : c === 'no-speech' ? 'I did not hear anything. Tap the button and speak a little louder, or type below.' : c === 'audio-capture' ? 'No microphone was found. Check your microphone, or type below.' : c === 'network' ? 'Voice needs an internet connection. Check your connection, or type below.' : 'Could not hear that. Tap and try again, or type below.'; };
       r.start();
     } catch (e) { conv = false; st.textContent = 'Voice input could not start. Please type instead.'; }
