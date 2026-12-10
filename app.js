@@ -347,7 +347,7 @@ if(gs&&gsr){let sel=-1;const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;
     'Give a proper, practical solution like a knowledgeable friend. Plain English, short sentences, no long dashes. Use this structure with these exact headings:\n' +
     '## Short answer\n(1 or 2 sentences that directly answer)\n' +
     '## What to do\n(numbered steps, specific, in order)\n' +
-    '## Where to go or find it\n(the kind of place, service, website or official contact to use, with how to find the nearest one, e.g. a Google Maps search phrase; never invent addresses or opening hours)\n' +
+    '## Where to go or find it\n(bullet points. Every website must be a clickable link written as [Site name](https://full-address), going to the exact page that does the job where you know it (for example the search results page for that suburb), not just the home page. For a place or office, give its name and suburb and a Google Maps link written as [Open in Google Maps](https://www.google.com/maps/search/?api=1&query=Name+Suburb). Write phone numbers in full. Never invent addresses, opening hours, numbers or links; say if you could not confirm them.)\n' +
     '## Your options\n(2 to 4 options or alternatives, each with when it suits and its main pro and con; include free or cheaper help where it exists)\n' +
     '## Compare who offers what\n(ONLY when the person is choosing a provider, plan, product, course or service: a table with a header row | Option | What you get | Cost | Best for | Source |, 3 to 8 real options. Use only figures from search results or the site pages given to you, with the date checked; if you could not confirm a price, write Check price, never guess. Then one line: Best fit for you, naming one option from the table and why, based on what they told you. Never call anything the cheapest in Australia; say cheapest of these options. Leave this section out when nothing is being chosen.)\n' +
     '## Watch out\n(deadlines, costs, risks, scams; 1 to 3 points)\n' +
@@ -367,20 +367,43 @@ if(gs&&gsr){let sel=-1;const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;
     'This is general information, not legal, tax, medical or financial advice; say when a professional or free service should be asked. ' +
     'If anyone is in danger, say call 000 first. If someone mentions self-harm or crisis, give Lifeline 13 11 14 and be kind. ' +
     'COMPLETE SOLUTION: solve the problem in the answer itself, not just suggestions or links: do any working out (costs, dates, amounts), write any wording they need (letter, email, what to say on the phone), and give every step, so they can act without leaving this page. Links are for checking and for doing the official step. If the question is unclear, give your best answer, then ask one short question to tailor it. Keep the whole answer under 350 words, or under 650 words when it includes a comparison table.';
+  var AUTO = /(^|[^@\w.\/-])((?:https?:\/\/)?(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com\.au|gov\.au|org\.au|net\.au|edu\.au|asn\.au|id\.au|com|org|net|info|io|app)(?:\/[^\s),;]*[^\s),;.])?)(?![\w@-])|(^|[^\d,.$])((?:1[38]00|13)(?:[ -]?\d){4,6}|0[2-478](?:[ -]?\d){8}|000)(?!\d)|([a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+)/gi;
+  function autoText(parent, s){
+    var last = 0, m; AUTO.lastIndex = 0;
+    while ((m = AUTO.exec(s))) {
+      var pre = m[1] != null ? m[1] : (m[3] != null ? m[3] : ''), val = m[2] || m[4] || m[5], start = m.index + pre.length;
+      if (start > last) parent.appendChild(document.createTextNode(s.slice(last, start)));
+      var a = el('a', 'autolink', val);
+      if (m[2]) { a.href = /^https?:/i.test(val) ? val.replace(/^http:/i, 'https:') : 'https://' + val.toLowerCase(); a.target = '_blank'; a.rel = 'nofollow noopener'; }
+      else if (m[4]) { a.href = 'tel:' + val.replace(/\D/g, ''); }
+      else { a.href = 'mailto:' + val; }
+      parent.appendChild(a); last = start + val.length;
+    }
+    if (last < s.length) parent.appendChild(document.createTextNode(s.slice(last)));
+  }
   function inline(parent, text){
     var re = /\[([^\]]+)\]\((https:\/\/[^)\s]+|[a-z0-9-]+\.html(?:#[^)\s]*)?)\)|\*\*([^*]+)\*\*/g, last = 0, m;
     while ((m = re.exec(text))) {
-      if (m.index > last) parent.appendChild(document.createTextNode(text.slice(last, m.index)));
+      if (m.index > last) autoText(parent, text.slice(last, m.index));
       if (m[1]) { var a = el('a', '', m[1]); a.href = m[2]; if (/^https:/.test(m[2])) { a.target = '_blank'; a.rel = 'nofollow noopener'; } parent.appendChild(a); }
-      else parent.appendChild(el('b', '', m[3]));
+      else { var b = el('b'); autoText(b, m[3]); parent.appendChild(b); }
       last = re.lastIndex;
     }
-    if (last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
+    if (last < text.length) autoText(parent, text.slice(last));
+  }
+  function mapLink(li, where){
+    if (li.querySelector('a')) return;
+    var b = li.querySelector('b'); var name = (b ? b.textContent : li.textContent).replace(/:\s*$/, '').trim();
+    if (!name || name.length > 90) return;
+    var q = name + (where && name.toLowerCase().indexOf(where.toLowerCase()) < 0 ? ' ' + where : '') + ' Australia';
+    var a = el('a', 'maplink', 'Open in Google Maps'); a.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q); a.target = '_blank'; a.rel = 'nofollow noopener';
+    li.appendChild(document.createTextNode(' ')); li.appendChild(a);
   }
   function renderAnswer(box, text){
     box.textContent = '';
     var list = null, ltype = '';
-    var tbl = null;
+    var tbl = null, sect = '';
+    var where = ''; try { var wi = document.getElementById('askwhere'); where = wi && wi.value ? wi.value.trim().slice(0, 60) : ''; } catch (e) {}
     String(text).split('\n').forEach(function(line){
       var t = line.trim(), m;
       if (/^\|.*\|$/.test(t)) {
@@ -392,10 +415,10 @@ if(gs&&gsr){let sel=-1;const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;
       }
       tbl = null;
       if (!t) { list = null; return; }
-      if ((m = t.match(/^#{1,4}\s+(.*)/))) { list = null; box.appendChild(el('h3', '', m[1].replace(/\*\*/g, ''))); return; }
+      if ((m = t.match(/^#{1,4}\s+(.*)/))) { list = null; sect = m[1]; box.appendChild(el('h3', '', m[1].replace(/\*\*/g, ''))); return; }
       if ((m = t.match(/^(\d+)[.)]\s+(.*)/)) || (m = t.match(/^[-*•]\s+(.*)/))) {
         var ord = /^\d/.test(t); if (!list || ltype !== (ord ? 'ol' : 'ul')) { ltype = ord ? 'ol' : 'ul'; list = el(ltype); box.appendChild(list); }
-        var li = el('li'); inline(li, ord ? m[2] : m[1]); list.appendChild(li); return;
+        var li = el('li'); inline(li, ord ? m[2] : m[1]); if (/where to go|find it/i.test(sect)) mapLink(li, where); list.appendChild(li); return;
       }
       list = null; var p = el('p'); inline(p, t); box.appendChild(p);
     });

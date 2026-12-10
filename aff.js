@@ -8,6 +8,14 @@ window.EA_AFF = {
   ebay: '5339266259',    // eBay Partner Network campaign ID (numbers only), from partner.ebay.com
   wise: '',    // Wise affiliate link from Partnerize (full https link), used on the Send money overseas page
   booking: '', // Booking.com affiliate link from Awin (full https link), used on travel and visiting pages
+  // Awin: publisher ID and the advertisers that have APPROVED AusSteps. Links to an approved shop's own site become Awin tracking links by themselves.
+  // Add a shop only after Awin shows it as approved: 'shop domain': advertiser ID (the number in the Awin advertiser page address).
+  awin: { id: '3180913', shops: {
+    // 'simbye.com': 107814,   // Simbye travel eSIMs (invited 10 Dec; Habibur accepts on Awin first)
+    // 'etsy.com': 10781,      // Etsy AU (apply on Awin)
+    // 'europcar.com.au': 10777, // Europcar AU/NZ (apply on Awin)
+    // 'interparcel.com.au': 32851 // Interparcel (apply on Awin)
+  } },
   // Shop partners from Commission Factory, Impact or Awin. Paste the tracking link each network gives you.
   // Topics: pets, moving, kids, energy, outdoors, home, study. Halal only: no alcohol, gambling, pork, interest or buy now pay later.
   // Example: pets: [{ name: 'Pet shop name', url: 'https://t.cfjump.com/...', note: 'Food, toys and supplies' }]
@@ -18,6 +26,14 @@ window.EA_AFF = {
   var A = window.EA_AFF || {}, on = false;
   function ebayLink(h) { var u = new URL(h); if (!/(^|\.)ebay\.com\.au$/.test(u.hostname)) return h; u.searchParams.set('mkcid', '1'); u.searchParams.set('mkrid', '705-53470-19255-0'); u.searchParams.set('siteid', '15'); u.searchParams.set('campid', A.ebay); u.searchParams.set('toolid', '10001'); u.searchParams.set('mkevt', '1'); return u.toString(); }
   if (A.booking && /^https:\/\//.test(A.booking)) document.querySelectorAll('a[data-aff="booking"]').forEach(function (a) { a.href = A.booking; a.rel = 'sponsored nofollow noopener'; on = true; });
+  var W = A.awin || {}, WS = W.shops || {};
+  if (/^\d+$/.test(W.id || '') && Object.keys(WS).length) document.querySelectorAll('a[href^="https://"]').forEach(function (a) {
+    var u; try { u = new URL(a.href); } catch (e) { return; }
+    var host = u.hostname.replace(/^www\./, ''), mid = WS[host] || WS[host.split('.').slice(-3).join('.')];
+    if (!mid || /awin1\.com$/.test(u.hostname)) return;
+    a.href = 'https://www.awin1.com/cread.php?awinmid=' + mid + '&awinaffid=' + W.id + '&ued=' + encodeURIComponent(u.toString());
+    a.rel = 'sponsored nofollow noopener'; on = true;
+  });
   var P = A.partners || {};
   document.querySelectorAll('[data-partners]').forEach(function (box) {
     var list = (P[box.getAttribute('data-partners')] || []).filter(function (p) { return p && p.name && /^https:\/\//.test(p.url || ''); });
