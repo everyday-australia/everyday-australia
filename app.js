@@ -482,6 +482,39 @@ if(gs&&gsr){let sel=-1;const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;
       bar.appendChild(simp); bar.appendChild(srcb); bar.appendChild(rep);
       box.appendChild(bar);
     }
+    function quickLinks(text, where){
+      var t = ' ' + String(text).toLowerCase().replace(/[?.!]+/g, ' ') + ' ', out = [];
+      var prop = /\b(house|houses|home|unit|units|apartment|apartments|flat|flats|studio|townhouse|granny flat|property|properties|place to live|accommodation)\b/.test(t);
+      var room = /\b(room|rooms|share house|sharehouse|flatmate|flatmates|roommate)\b/.test(t);
+      var rent = /\b(rent|rental|rentals|renting|lease|to let)\b/.test(t) && (prop || room);
+      var buy = !rent && /\b(buy|buying|for sale|purchase)\b/.test(t) && prop;
+      var job = !rent && !buy && /\b(job|jobs|hiring|vacancy|vacancies)\b/.test(t);
+      if (!rent && !buy && !job && !room) return out;
+      var ST = 'nsw|vic|qld|sa|wa|tas|nt|act';
+      var m = t.match(new RegExp("\\b(?:in|near|around|at)\\s+([a-z][a-z' -]{1,30}?)(?:[,\\s]+(" + ST + "))?(?:[,\\s]+(\\d{4}))?\\s*(?:,|$|\\s(?:for|under|with|please|area|suburb|and|that|which|near|today|now)\\b)"));
+      if (!m || /^(australia|my area|my suburb|the city|here)$/.test(m[1].trim())) m = (' ' + String(where || '').toLowerCase() + ' ').match(new RegExp("\\s([a-z][a-z' -]{1,30}?)(?:[,\\s]+(" + ST + "))?(?:[,\\s]+(\\d{4}))?\\s*$"));
+      var sub = m ? m[1].trim().replace(/\s+/g, ' ') : '', st = m && m[2] || '', pc = m && m[3] || '';
+      if (new RegExp('^(' + ST + ')$').test(sub)) sub = '';
+      if (pc && !st) { var n = +pc; st = (n >= 2600 && n <= 2618) || (n >= 2900 && n <= 2920) || (n >= 200 && n <= 299) ? 'act' : pc.charAt(0) === '2' ? 'nsw' : pc.charAt(0) === '3' ? 'vic' : pc.charAt(0) === '4' ? 'qld' : pc.charAt(0) === '5' ? 'sa' : pc.charAt(0) === '6' ? 'wa' : pc.charAt(0) === '7' ? 'tas' : pc.charAt(0) === '0' ? 'nt' : ''; }
+      var nice = sub.replace(/\b[a-z]/g, function(c){ return c.toUpperCase(); }), place = [nice, st.toUpperCase(), pc].filter(Boolean).join(' ');
+      var re = sub && st ? 'in-' + sub.replace(/ /g, '+') + ',+' + st + (pc ? '+' + pc : '') + '/list-1' : '';
+      var dm = sub && st && pc ? sub.replace(/[' ]+/g, '-') + '-' + st + '-' + pc + '/' : '';
+      if (rent || buy) {
+        var kind = /\bhouses?\b/.test(t) ? 'house' : /\b(unit|units|apartment|apartments|flat|flats)\b/.test(t) ? 'unit' : '';
+        var mode = rent ? 'rent' : 'buy';
+        if (re && !(room && !prop)) out.push(['realestate.com.au: ' + (rent ? 'to rent' : 'for sale') + ' in ' + nice, 'https://www.realestate.com.au/' + mode + '/' + (kind === 'house' ? 'property-house-' : kind === 'unit' ? 'property-unit+apartment-' : '') + re]);
+        if (dm && !(room && !prop)) out.push(['Domain: ' + (rent ? 'to rent' : 'for sale') + ' in ' + nice, 'https://www.domain.com.au/' + (rent ? 'rent' : 'sale') + '/' + dm + (kind === 'house' ? 'house/' : kind === 'unit' ? 'apartment/' : '')]);
+      }
+      if (room && sub && pc) out.push(['Flatmates: rooms in ' + nice, 'https://flatmates.com.au/rooms/' + sub.replace(/[' ]+/g, '-') + '-' + pc]);
+      if (job) {
+        var kw = t.replace(new RegExp("\\b(?:in|near|around|at)\\s+" + (sub ? sub.replace(/[-\\^$*+?.()|[\\]{}]/g, '\\$&') : 'zzzz') + ".*$"), ' ').replace(/\b(search|find|show|get|give|me|some|any|ads?|adverts?|for|a|an|the|jobs?|hiring|vacanc\w+|please|i|want|need|looking|to|work|as|can|you|list|of|new|latest)\b/g, ' ').replace(/\s+/g, ' ').trim();
+        out.push(['SEEK: ' + (kw || 'all') + ' jobs' + (place ? ' in ' + nice : ''), 'https://www.seek.com.au/jobs?' + (kw ? 'keywords=' + encodeURIComponent(kw) + '&' : '') + 'where=' + encodeURIComponent(place || 'All Australia')]);
+        out.push(['Indeed: ' + (kw || 'all') + ' jobs' + (place ? ' in ' + nice : ''), 'https://au.indeed.com/jobs?q=' + encodeURIComponent(kw) + '&l=' + encodeURIComponent(place)]);
+      }
+      if (!out.length) return out;
+      out.push(['Search Google for this', 'https://www.google.com/search?q=' + encodeURIComponent(String(text).slice(0, 200))]);
+      return out;
+    }
     function askMore(t){ q.value = t; if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit', {cancelable: true})); }
     function stepify(box, question){
       var ol = null, hs = box.querySelectorAll('h3');
@@ -538,6 +571,7 @@ if(gs&&gsr){let sel=-1;const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;
       }
       var hits = rank(text + ' ' + (history.length ? history[0].content : ''));
       var ans = el('div', 'aians', 'Working on your answer…'); turn.appendChild(ans);
+      try { var ql = quickLinks(text, whereVal()); if (ql.length) { var qb = el('div', 'aiquick'); qb.appendChild(el('h3', '', 'Open the live results now')); var qr = el('div', 'aiquick-row'); ql.forEach(function(x){ var a = el('a', 'aiquick-a', x[0]); a.href = x[1]; a.target = '_blank'; a.rel = 'nofollow noopener'; qr.appendChild(a); }); qb.appendChild(qr); qb.appendChild(el('p', 'mut', 'These open the current listings on each site. AusSteps does not copy their ads.')); turn.insertBefore(qb, ans); } } catch (e) {}
       var ctx = hits.map(function(it, i){ return '[' + (i + 1) + '] ' + it.t + ' (' + it.u + ')\n' + it.d + '\n' + String(it.x || '').slice(0, 700); }).join('\n\n');
       var msgs = history.concat([{role: 'user', content: text}]);
       var extra = el('div', 'aisrc');
@@ -1868,13 +1902,16 @@ document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#
 })();
 
 /* Private page-view counter: sends only the page address, the referring site's name and whether this is the app.
-   No cookies, no IDs. Skipped for automated browsers and on preview copies. */
+   No cookies, no IDs. The first view of the day from a browser is flagged (a date kept on the device only) to count visitors.
+   Skipped for automated browsers, on preview copies, and on devices switched off on the Site visits page. */
 (function(){
   try {
     if (navigator.webdriver || !/^(aussteps\.com|www\.aussteps\.com|aussteps\.netlify\.app)$/.test(location.hostname)) return;
     var ref = ''; try { var h = document.referrer ? new URL(document.referrer).hostname : ''; if (h && h !== location.hostname) ref = h; } catch (e) {}
     var app = /^android-app:/.test(document.referrer) || (matchMedia && matchMedia('(display-mode: standalone)').matches);
-    var body = JSON.stringify({ p: location.pathname, r: ref.replace(/^android-app:\/\//, ''), a: app ? 1 : 0 });
+    try { if (localStorage.getItem('ea_nocount') === '1') return; } catch (e) {}
+    var first = 0; try { var td = new Date().toLocaleDateString('en-CA', { timeZone: 'Australia/Sydney' }); if (localStorage.getItem('ea_seen') !== td) { first = 1; localStorage.setItem('ea_seen', td); } } catch (e) {}
+    var body = JSON.stringify({ p: location.pathname, r: ref.replace(/^android-app:\/\//, ''), a: app ? 1 : 0, u: first });
     if (navigator.sendBeacon) navigator.sendBeacon('/.netlify/functions/hit', new Blob([body], { type: 'application/json' }));
     else fetch('/.netlify/functions/hit', { method: 'POST', body: body, keepalive: true });
   } catch (e) {}
@@ -1922,8 +1959,53 @@ var busy=false;new MutationObserver(function(){if(busy)return;busy=true;run();bu
 /* Live 3D cards on every page */
 (function(){ if (window.__l3d) return; window.__l3d = 1; ['live3d.js?v=l16','sky.js?v=s5'].forEach(function(f){ var s = document.createElement('script'); s.src = f; s.defer = true; document.head.appendChild(s); }); })();
 
+/* Guide pages: sections become pages that change as you swipe (same look as the home page).
+   Only where the sections sit side by side in the page; other layouts are left as they are. */
+(function(){
+  var D = document, main = D.querySelector('main'); if (!main) return;
+  if (/(^|\/)(index|ask|community|community-admin|market|near-me|deals|results|everything|games|sitestats|tour-australia-guide|find|search|404|kids-daily-challenge|australia-quiz|calendar|compare|photo-helper|scam-checker|share-card|tap-and-listen|videos|checklists|mine|save|support)\.html$|\/$/.test(location.pathname)) return;
+  var STOP = '.sharebar,.relcards,.related,footer,.supunit,.donate,[data-picks]';
+  function headOf(k){ if (k.matches(STOP) || k.hidden || k.matches('nav,form,details,.hero,.crumbs,.pf,.hdir')) return null; if (k.tagName === 'H2') return k.textContent.trim() ? k : null; if (!/^(SECTION|DIV)$/.test(k.tagName)) return null; var h = k.querySelector(':scope > h2, :scope > header > h2'); return h && h.textContent.trim() ? h : null; }
+  var best = null, bestN = 0;
+  [main].concat([].slice.call(main.querySelectorAll('article'))).forEach(function(c){ var n = [].filter.call(c.children, function(k){ return headOf(k); }).length; if (n > bestN) { bestN = n; best = c; } });
+  if (!best || bestN < 3) return;
+  var par = best, groups = [], hs = [], g = null;
+  [].slice.call(par.children).forEach(function(k){
+    if (k.matches(STOP)) { g = null; groups.stop = true; return; }
+    if (groups.stop) return;
+    var h = headOf(k);
+    if (h) { g = [k]; groups.push(g); hs.push(h); } else if (g) g.push(k);
+  });
+  if (!groups || groups.length < 3) return;
+  var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var tabsEl = D.createElement('div'); tabsEl.className = 'pf-tabs gp-tabs'; tabsEl.setAttribute('role', 'group'); tabsEl.setAttribute('aria-label', 'Sections of this page');
+  var hint = D.createElement('p'); hint.className = 'pf-hint mut'; hint.textContent = 'Swipe sideways, or tap a section, to change page.';
+  var box = D.createElement('div'); box.className = 'pf-pages gp-pages';
+  par.insertBefore(tabsEl, groups[0][0]); par.insertBefore(hint, groups[0][0]); par.insertBefore(box, groups[0][0]);
+  var pages = [], tabs = [], cur = 0, st = null;
+  groups.forEach(function(g, i){
+    var pg = D.createElement('div'); pg.className = 'pf-page gp-page'; g.forEach(function(x){ pg.appendChild(x); });
+    var name = hs[i].textContent.trim().replace(/\s+/g, ' ');
+    var t = D.createElement('button'); t.type = 'button'; t.className = 'pf-tab' + (i ? '' : ' on'); t.setAttribute('aria-pressed', i ? 'false' : 'true'); t.textContent = name.length > 30 ? name.slice(0, 28).replace(/\s+\S*$/, '') + '…' : name; t.title = name;
+    t.addEventListener('click', function(){ go(i); }); tabsEl.appendChild(t); tabs.push(t);
+    if (i < groups.length - 1) { var np = D.createElement('p'); np.className = 'pf-nextp'; var nb = D.createElement('button'); nb.type = 'button'; nb.className = 'pf-next'; nb.textContent = 'Next: ' + hs[i + 1].textContent.trim().replace(/\s+/g, ' ').slice(0, 60); nb.addEventListener('click', function(){ go(i + 1); tabsEl.scrollIntoView({block: 'start', behavior: calm ? 'auto' : 'smooth'}); }); np.appendChild(nb); pg.appendChild(np); }
+    box.appendChild(pg); pages.push(pg);
+  });
+  main.setAttribute('data-paged', '1');
+  function fit(){ var p = pages[cur]; if (p) box.style.height = p.offsetHeight + 'px'; }
+  function mark(){ tabs.forEach(function(t, n){ var on = n === cur; t.classList.toggle('on', on); t.setAttribute('aria-pressed', on ? 'true' : 'false'); if (on && tabsEl.scrollWidth > tabsEl.clientWidth) { try { tabsEl.scrollTo({left: t.offsetLeft - 16, behavior: calm ? 'auto' : 'smooth'}); } catch (e) {} } }); fit(); }
+  function go(n, quick){ if (n < 0 || n >= pages.length) return; cur = n; try { box.scrollTo({left: n * box.clientWidth, behavior: quick || calm ? 'auto' : 'smooth'}); } catch (e) { box.scrollLeft = n * box.clientWidth; } mark(); }
+  box.addEventListener('scroll', function(){ clearTimeout(st); st = setTimeout(function(){ var n = Math.round(box.scrollLeft / (box.clientWidth || 1)); if (n !== cur && n >= 0 && n < pages.length) { cur = n; mark(); } }, 90); }, {passive: true});
+  box.addEventListener('load', fit, true);
+  window.addEventListener('resize', function(){ go(cur, true); });
+  if ('ResizeObserver' in window) { var ro = new ResizeObserver(fit); pages.forEach(function(p){ ro.observe(p); }); }
+  function byHash(){ var id = ''; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) {} if (!id) return; var el = D.getElementById(id); if (!el || !box.contains(el)) return; for (var n = 0; n < pages.length; n++) if (pages[n].contains(el)) { go(n, true); setTimeout(function(){ el.scrollIntoView({block: 'start'}); }, 80); break; } }
+  window.addEventListener('hashchange', byHash); mark(); byHash();
+  setTimeout(fit, 600); setTimeout(fit, 2500);
+})();
+
 /* Long pages: fold each section under its heading so people see a short list of topics first. */
-(function(){var D=document,main=D.querySelector('main');if(!main||D.body.scrollHeight<11000||/(^|\/)(index|tour-australia-guide|everything)\.html$|\/$/.test(location.pathname))return;
+(function(){var D=document,main=D.querySelector('main');if(!main||main.getAttribute('data-paged')||D.body.scrollHeight<11000||/(^|\/)(index|tour-australia-guide|everything)\.html$|\/$/.test(location.pathname))return;
 var hs=[].filter.call(main.querySelectorAll('h2'),function(h){return !h.closest('.sharebar,[data-picks],nav,details,form,.hdir,.tgstate,.journey,.related,.box,.pk,.donate,footer')&&h.nextElementSibling&&h.textContent.trim();});
 if(hs.length<6)return;var items=[];
 hs.forEach(function(h){var body=[],n=h.nextElementSibling;while(n&&n.tagName!=='H2'){body.push(n);n=n.nextElementSibling;}

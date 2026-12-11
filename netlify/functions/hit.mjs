@@ -23,6 +23,7 @@ export default async (req) => {
   const store = getStore('stats');
   const d = (await store.get(key, { type: 'json' })) || { views: 0, app: 0, pages: {}, refs: {} };
   d.views++; if (b.a) d.app++;
+  if (b.u) d.uniq = (d.uniq || 0) + 1;   // first view today from that browser: a plain count, nothing about the visitor is kept
   d.pages[p] = (d.pages[p] || 0) + 1;
   if (r) d.refs[r] = (d.refs[r] || 0) + 1;
   await store.setJSON(key, d);
