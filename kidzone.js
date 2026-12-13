@@ -39,7 +39,7 @@
       if (n >= total) {
         var nb = best(name, score);
         area.appendChild($('p', { cls: 'kzbig', text: score + ' out of ' + total }));
-        area.appendChild($('p', { cls: 'kzstars', text: new Array(Math.round(score / total * 5) + 1).join('⭐') }));
+        area.appendChild($('p', { cls: 'kzstars', text: new Array(Math.round(score / total * 5) + 1).join('\u2605') }));
         area.appendChild($('p', { text: nb ? 'New best score!' : 'Best score: ' + best(name) + ' out of ' + total }));
         area.appendChild($('button', { type: 'button', cls: 'btn', text: 'Play again', on: { click: function () { n = 0; score = 0; next(); } } }));
         say('Well done! You got ' + score + ' out of ' + total);
@@ -49,14 +49,14 @@
       area.appendChild($('p', { cls: 'kzcount', text: 'Question ' + (n + 1) + ' of ' + total }));
       if (it.node) area.appendChild(it.node);
       area.appendChild($('p', { cls: 'kzbig', text: it.q }));
-      if (it.speak) { area.appendChild($('button', { type: 'button', cls: 'kzsay', text: '🔊 Hear it', on: { click: function () { say(it.speak); } } })); say(it.speak); }
+      if (it.speak) { area.appendChild($('button', { type: 'button', cls: 'kzsay', text: 'Hear it', on: { click: function () { say(it.speak); } } })); say(it.speak); }
       if (it.type) {
         var inp = $('input', { cls: 'kzin', inputmode: it.type === 'num' ? 'numeric' : 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Your answer' });
         var fb = $('p', { cls: 'kzfb', 'aria-live': 'polite' });
         var go = function () {
           var v = inp.value.trim().toLowerCase();
           if (!v) return;
-          if (v === String(it.right).toLowerCase()) { if (first) score++; fb.textContent = '✅ Correct!'; say('Correct'); n++; setTimeout(next, 800); }
+          if (v === String(it.right).toLowerCase()) { if (first) score++; fb.textContent = 'Correct!'; say('Correct'); n++; setTimeout(next, 800); }
           else { first = false; fb.textContent = 'Not quite. ' + (it.hint || 'Try again.'); say('Try again'); }
         };
         inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
@@ -74,17 +74,17 @@
     // ---------- early primary ----------
     abc: function (p) {
       var W = 'Apple Ball Cat Dog Egg Fish Goat Hat Igloo Jam Kite Lion Moon Nest Orange Pencil Queen Rabbit Sun Tree Umbrella Van Water Box Yoyo Zebra'.split(' ');
-      var E = ['🍎', '⚽', '🐱', '🐶', '🥚', '🐟', '🐐', '🧢', '🛧', '🍓', '🪁', '🦁', '🌙', '🪹', '🍊', '✏️', '👸', '🐇', '☀️', '🌳', '☂️', '🚐', '💧', '📦', '🪀', '🦓'];
+      var E = [];
       var show = $('p', { cls: 'kzbig', 'aria-live': 'polite', text: 'Tap a letter' });
       var g = $('div', { cls: 'kzgrid' });
       W.forEach(function (w, i) {
         var L = w[0];
-        g.appendChild($('button', { type: 'button', cls: 'kzl', 'aria-label': L, text: L + L.toLowerCase(), on: { click: function () { show.textContent = E[i] + ' ' + L + ' is for ' + w; say(L + '. ' + L + ' is for ' + w); } } }));
+        g.appendChild($('button', { type: 'button', cls: 'kzl', 'aria-label': L, text: L + L.toLowerCase(), on: { click: function () { show.textContent = L + ' is for ' + w; say(L + '. ' + L + ' is for ' + w); } } }));
       });
       p.appendChild(show); p.appendChild(g);
     },
     count: function (p) {
-      var EM = ['🍎', '⭐', '🐟', '🎈', '🚗', '🌼'];
+      var EM = ['\u25cf'];
       quiz(p, 'count', function () {
         var add = Math.random() < 0.5, a = rnd(1, add ? 5 : 9), b = add ? rnd(1, 5) : 0, e = EM[rnd(0, EM.length - 1)];
         var pic = $('p', { cls: 'kzpic', 'aria-hidden': 'true', text: new Array(a + 1).join(e) + (add ? '  +  ' + new Array(b + 1).join(e) : '') });

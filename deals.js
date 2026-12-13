@@ -71,8 +71,8 @@
       var map = el('a', 'btn', 'Directions'); map.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(v.name + ' ' + addr); map.target = '_blank'; map.rel = 'noopener'; acts.appendChild(map);
       if (v.phone) { var ph = el('a', 'btn', 'Call'); ph.href = 'tel:' + v.phone.replace(/[^\d+]/g, ''); acts.appendChild(ph); }
       if (/^https:\/\//.test(v.web || '')) { var w = el('a', 'btn', 'Website'); w.href = v.web; w.target = '_blank'; w.rel = 'noopener'; acts.appendChild(w); }
-      var favs = jget('ea_dfav', []), fb = el('button', 'btn', favs.indexOf(v.id) >= 0 ? '♥ Saved' : '♡ Save venue'); fb.type = 'button';
-      fb.onclick = function () { var f = jget('ea_dfav', []), i = f.indexOf(v.id); if (i >= 0) f.splice(i, 1); else f.push(v.id); jset('ea_dfav', f); var n = jget('ea_dfavn', {}); n[v.id] = v.name; jset('ea_dfavn', n); fb.textContent = i >= 0 ? '♡ Save venue' : '♥ Saved'; render(); };
+      var favs = jget('ea_dfav', []), fb = el('button', 'btn', favs.indexOf(v.id) >= 0 ? 'Saved' : 'Save venue'); fb.type = 'button';
+      fb.onclick = function () { var f = jget('ea_dfav', []), i = f.indexOf(v.id); if (i >= 0) f.splice(i, 1); else f.push(v.id); jset('ea_dfav', f); var n = jget('ea_dfavn', {}); n[v.id] = v.name; jset('ea_dfavn', n); fb.textContent = i >= 0 ? 'Save venue' : 'Saved'; render(); };
       acts.appendChild(fb);
       var sh = el('button', 'btn', 'Share'); sh.type = 'button'; sh.onclick = function () { var t = x.pct + '% off at ' + v.name + ' (' + v.suburb + '): ' + x.title + '. Deal on AusSteps'; if (navigator.share) navigator.share({ title: v.name, text: t, url: location.href.split('#')[0] }).catch(function () { }); else location.href = 'https://wa.me/?text=' + encodeURIComponent(t + ' ' + location.href.split('#')[0]); }; acts.appendChild(sh);
       body.appendChild(acts);
@@ -159,7 +159,7 @@
     ck.addEventListener('submit', function (e) {
       e.preventDefault(); co.textContent = 'Checking...';
       post('check', { code: ci.value }).then(function (r) {
-        co.textContent = ''; co.appendChild(el('p', 'dok', '✓ Valid: ' + r.pct + '% off · ' + r.title));
+        co.textContent = ''; co.appendChild(el('p', 'dok', 'Valid: ' + r.pct + '% off · ' + r.title));
         var ub = el('button', 'btn', 'Mark as used'); ub.type = 'button'; ub.onclick = function () { post('check', { code: ci.value, use: true }).then(function () { co.textContent = ''; co.appendChild(el('p', 'dok', 'Done. Code marked as used. Give the ' + r.pct + '% discount.')); ci.value = ''; loadDeals(); }).catch(function (e) { co.textContent = (e && e.message) || 'Could not update.'; }); }; co.appendChild(ub);
       }).catch(function (e) { co.textContent = ''; co.appendChild(el('p', 'note', '✗ ' + ((e && e.message) || 'Not valid.'))); });
     });

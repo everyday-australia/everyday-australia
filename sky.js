@@ -44,22 +44,23 @@
   }
   hello(); setInterval(hello, 30e3);
 
+  var WXI = {"storm": "<svg viewBox=\"0 0 48 48\" width=\"1em\" height=\"1em\" aria-hidden=\"true\"><path d=\"M14 36a9 9 0 0 1 1-18 12 12 0 0 1 23 3 7.5 7.5 0 0 1-1 15z\" fill=\"#cbd5e1\"/><path d=\"M24 28l-5 9h5l-3 8 9-11h-5l3-6z\" fill=\"#facc15\"/></svg>", "snow": "<svg viewBox=\"0 0 48 48\" width=\"1em\" height=\"1em\" aria-hidden=\"true\"><path d=\"M14 36a9 9 0 0 1 1-18 12 12 0 0 1 23 3 7.5 7.5 0 0 1-1 15z\" fill=\"#cbd5e1\"/><g fill=\"#e0f2fe\"><circle cx=\"16\" cy=\"42\" r=\"2.5\"/><circle cx=\"25\" cy=\"44\" r=\"2.5\"/><circle cx=\"34\" cy=\"42\" r=\"2.5\"/></g></svg>", "rain": "<svg viewBox=\"0 0 48 48\" width=\"1em\" height=\"1em\" aria-hidden=\"true\"><path d=\"M14 36a9 9 0 0 1 1-18 12 12 0 0 1 23 3 7.5 7.5 0 0 1-1 15z\" fill=\"#cbd5e1\"/><g stroke=\"#38bdf8\" stroke-width=\"3\" stroke-linecap=\"round\"><path d=\"M16 40l-2 5M25 40l-2 5M34 40l-2 5\"/></g></svg>", "fog": "<svg viewBox=\"0 0 48 48\" width=\"1em\" height=\"1em\" aria-hidden=\"true\"><g stroke=\"#cbd5e1\" stroke-width=\"4\" stroke-linecap=\"round\"><path d=\"M6 16h36M10 24h28M6 32h36M12 40h24\"/></g></svg>", "part": "<svg viewBox=\"0 0 48 48\" width=\"1em\" height=\"1em\" aria-hidden=\"true\"><circle cx=\"17\" cy=\"16\" r=\"9\" fill=\"#fbbf24\"/><path d=\"M14 36a9 9 0 0 1 1-18 12 12 0 0 1 23 3 7.5 7.5 0 0 1-1 15z\" fill=\"#cbd5e1\"/></svg>", "cloud": "<svg viewBox=\"0 0 48 48\" width=\"1em\" height=\"1em\" aria-hidden=\"true\"><path d=\"M14 36a9 9 0 0 1 1-18 12 12 0 0 1 23 3 7.5 7.5 0 0 1-1 15z\" fill=\"#cbd5e1\"/></svg>", "moon": "<svg viewBox=\"0 0 48 48\" width=\"1em\" height=\"1em\" aria-hidden=\"true\"><path d=\"M30 6a18 18 0 1 0 12 30A16 16 0 0 1 30 6z\" fill=\"#fde68a\"/></svg>", "sun": "<svg viewBox=\"0 0 48 48\" width=\"1em\" height=\"1em\" aria-hidden=\"true\"><circle cx=\"24\" cy=\"24\" r=\"10\" fill=\"#fbbf24\"/><g stroke=\"#fbbf24\" stroke-width=\"3.5\" stroke-linecap=\"round\"><path d=\"M24 4v6M24 38v6M4 24h6M38 24h6M10 10l4 4M34 34l4 4M38 10l-4 4M14 34l-4 4\"/></g></svg>"};
   function icon(sym, night) {
     sym = sym || '';
-    if (/thunder/.test(sym)) return '⛈️';
-    if (/snow|sleet/.test(sym)) return '🌨️';
-    if (/rain/.test(sym)) return '🌧️';
-    if (/fog/.test(sym)) return '🌫️';
-    if (/partlycloudy|fair/.test(sym)) return night ? '☁️' : '⛅';
-    if (/cloudy/.test(sym)) return '☁️';
-    return night ? '🌙' : '☀️';
+    if (/thunder/.test(sym)) return WXI.storm;
+    if (/snow|sleet/.test(sym)) return WXI.snow;
+    if (/rain/.test(sym)) return WXI.rain;
+    if (/fog/.test(sym)) return WXI.fog;
+    if (/partlycloudy|fair/.test(sym)) return night ? WXI.cloud : WXI.part;
+    if (/cloudy/.test(sym)) return WXI.cloud;
+    return night ? WXI.moon : WXI.sun;
   }
   function uvWord(u) { return u >= 11 ? 'Extreme' : u >= 8 ? 'Very high' : u >= 6 ? 'High' : u >= 3 ? 'Moderate' : 'Low'; }
   function li(label, value) { var x = d.createElement('li'); var b = d.createElement('b'); b.textContent = value; x.appendChild(b); x.appendChild(d.createTextNode(' ' + label)); return x; }
 
   function show(w) {
     var night = /night/.test(w.symbol || '') || root.getAttribute('data-sky') === 'night';
-    box.querySelector('.wx-ic').textContent = icon(w.symbol, night);
+    box.querySelector('.wx-ic').innerHTML = icon(w.symbol, night);
     box.querySelector('.wx-temp').textContent = w.temp != null ? w.temp + '°' : '';
     box.querySelector('.wx-feels').textContent = w.feels != null ? 'Feels like ' + w.feels + '°' : '';
     var uvb = box.querySelector('.wx-uv'); uvb.textContent = w.uv_max != null ? 'UV ' + w.uv_max : ''; uvb.className = 'wx-uv' + (w.uv_max != null ? ' uv-' + uvWord(w.uv_max).toLowerCase().replace(' ', '-') : ''); uvb.title = w.uv_max != null ? 'UV today: ' + uvWord(w.uv_max) : '';

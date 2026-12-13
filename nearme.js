@@ -40,7 +40,22 @@ let map = null, layer = null, center = null, lastAt = 0;
 const qp = new URLSearchParams(location.search), pre = (qp.get('cat') || '').split(',').filter(x => CATS.some(c => c.id === x));
 if (pre.length) CATS.forEach(c => { c.on = pre.includes(c.id); });
 if (qp.get('embed') === '1') document.documentElement.classList.add('embed');
+if (qp.get('embed') === '1' && !/fuel/.test(qp.get('cat') || '')) document.documentElement.classList.add('nofuel');
+(function () { const sel = $('radius'), form = $('nform'); if (!sel || !form) return;
+  const lab = form.querySelector('label[for="radius"]'), seg = document.createElement('div'); seg.className = 'nseg'; seg.setAttribute('role', 'radiogroup'); seg.setAttribute('aria-label', 'Distance');
+  [...sel.options].forEach(o => { const b = document.createElement('button'); b.type = 'button'; b.textContent = o.textContent; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', o.selected ? 'true' : 'false');
+    b.onclick = () => { sel.value = o.value; [...seg.children].forEach(c => c.setAttribute('aria-checked', c === b ? 'true' : 'false')); sel.dispatchEvent(new Event('change', {bubbles: true})); }; seg.appendChild(b); });
+  sel.classList.add('nselhide'); sel.setAttribute('tabindex', '-1'); sel.setAttribute('aria-hidden', 'true'); if (lab) lab.removeAttribute('for'); sel.after(seg);
+  const row = form.querySelector('.nrow'); if (row) row.classList.add('nsearch');
+  const loc = $('locate'); if (loc && !loc.querySelector('svg')) loc.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="currentColor"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>');
+})();
 $('cats').innerHTML = CATS.map(c => '<label class="chip"><input type="checkbox" value="' + c.id + '"' + (c.on ? ' checked' : '') + '> ' + c.name + '</label>').join('');
+(function () { const box = $('cats'); if (!box) return; const on = [...box.querySelectorAll('.chip')].filter(c => c.querySelector('input').checked); if (!on.length || on.length > 8) return;
+  on.forEach(c => { c.classList.add('keep'); box.prepend(c); }); on.reverse().forEach(c => box.prepend(c));
+  const more = document.createElement('button'); more.type = 'button'; more.className = 'ncmore'; more.textContent = 'More types of places'; more.setAttribute('aria-expanded', 'false');
+  more.onclick = () => { const open = box.classList.toggle('nless') === false; more.textContent = open ? 'Fewer types' : 'More types of places'; more.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+  box.classList.add('nless'); box.appendChild(more);
+})();
 
 function status(t, bad) { $('nstatus').textContent = t; $('nstatus').className = bad ? 'nstatus bad' : 'nstatus'; }
 function km(a, b) {
@@ -264,7 +279,7 @@ function showAi(res) {
   box.insertAdjacentHTML('beforeend', '<p class="mut">General information only. Check with the service or an official site before you act. In an emergency call 000.</p><div class="airow">' + ask + '</div>');
 }
 /* Searches that are not places (jobs, things to buy, questions) get calm, relevant results instead of a map error. */
-const LIVE_HIDE = ['label[for="radius"]', '#radius', 'fieldset.cats', '#nmap', '#fuelbox', '#fuelbox + article', 'section.pageqa'];
+const LIVE_HIDE = ['#nform > label:not([for])', '.nseg', '#radius', 'fieldset.cats', '#nmap', '#fuelbox', '#fuelbox + article', 'section.pageqa'];
 function liveHide(on) { LIVE_HIDE.forEach(sel => document.querySelectorAll(sel).forEach(n => n.classList.toggle('nm-hide', on))); }
 function liveMode(raw) {
   liveHide(true);
@@ -279,6 +294,17 @@ function notPlace(raw, u) {
   return tp.length > 0 && !u.cats.length;
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.nalt'); if (!b) return; $('place').value = b.dataset.p; if ($('nform').requestSubmit) $('nform').requestSubmit(); else $('nform').dispatchEvent(new Event('submit', {cancelable: true})); });
+
+/* Always offer the same search on Google Maps, so there is a result even when the free map data is thin or offline. */
+function gmBar(place) {
+  let box = $('ngm'); if (!box) { box = document.createElement('div'); box.id = 'ngm'; box.className = 'ngm'; const m = $('nmap'); m.parentNode.insertBefore(box, m); }
+  const chosen = [...document.querySelectorAll('#cats input:checked')].map(x => x.value), where = place ? ' near ' + place : ' near me';
+  const list = CATS.filter(c => chosen.includes(c.id)).slice(0, 8);
+  if (!list.length) { box.innerHTML = ''; return; }
+  box.innerHTML = '<p class="ngm-h">Open on Google Maps' + (place ? ' for <b>' + esc(place) + '</b>' : ' near you') + '</p><div class="ngm-r">' + list.map(c => '<a class="ngm-b" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.name.replace(/ and .*/, '') + where) + '">' + esc(c.name) + '</a>').join('') + '</div><p class="mut ngm-n">Google Maps shows opening hours, phone numbers, reviews and directions.</p>';
+}
+let gmPlace = '';
+document.addEventListener('change', e => { if (e.target.closest && e.target.closest('#cats') && $('ngm')) gmBar(gmPlace); });
 $('nform').addEventListener('submit', async e => {
   e.preventDefault();
   const raw = $('place').value.trim(); if (!raw) { status('Type a suburb or postcode first.', false); return; }
@@ -286,6 +312,7 @@ $('nform').addEventListener('submit', async e => {
   if (notPlace(raw, u)) { liveMode(raw); return; }
   liveHide(false); tickCats(u.cats);
   let q = u.place || raw;
+  gmPlace = q; gmBar(q);
   const extra = u.book && (u.cats.includes('gp') || !u.cats.length) ? bookBox(q) : '';
   status('Finding ' + q + '…');
   const aiP = u.question ? aiHelp(raw, q) : null;
@@ -303,6 +330,7 @@ $('nform').addEventListener('submit', async e => {
   if (aiP) $('nres').insertAdjacentHTML('afterbegin', '<section class="ncat nai" id="nai"><h2>AusSteps helper</h2><div class="naians" aria-live="polite"><p class="mut">Thinking about your question…</p></div></section>'), aiP.then(showAi);
 });
 $('locate').addEventListener('click', () => {
+  gmPlace = ''; gmBar('');
   const framed = (() => { try { return window.top !== window.self; } catch (e) { return true; } })();
   const newTab = '<a href="' + location.href.split('#')[0] + '" target="_blank" rel="noopener">open this page in its own tab</a>';
   const fail = (why) => {

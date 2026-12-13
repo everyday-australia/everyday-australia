@@ -1,6 +1,7 @@
 /* Home picture feed: topic tabs, videos that play only while on screen, picture fallbacks. */
 (function(){
-  var grid = document.getElementById('pf-grid'); if (!grid) return;
+  var one = !document.getElementById('pf-grid');   /* one set of topic pages on the home page */
+  var grid = document.getElementById('pf-grid') || document.getElementById('hp-pages'); if (!grid) return;
   var cards = [].slice.call(grid.querySelectorAll('.pf-c'));
   var tabs = [].slice.call(document.querySelectorAll('.pf-tab'));
   var calmp = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -26,7 +27,7 @@
     setTimeout(fit, 600); setTimeout(fit, 2500);
     return {go: go, byCat: byCat, pages: pages};
   }
-  mkPager(grid, tabs.filter(function(t){ return !t.closest('.hp-tabs'); }), 'ea_pf');
+  if (!one) mkPager(grid, tabs.filter(function(t){ return !t.closest('.hp-tabs'); }), 'ea_pf');
   var hpb = document.getElementById('hp-pages');
   if (hpb) {
     var hp = mkPager(hpb, [].slice.call(document.querySelectorAll('.hp-tabs .pf-tab')), 'ea_hp');
@@ -62,6 +63,54 @@
   })();
   /* picture cards with 3 photos change only while on screen */
   if ('IntersectionObserver' in window) { var ro = new IntersectionObserver(function(es){ es.forEach(function(en){ en.target.classList.toggle('pf-on', en.isIntersecting); }); }, {threshold: 0.3}); [].slice.call(document.querySelectorAll('.pf-rot')).forEach(function(m){ ro.observe(m); }); }
+  /* 3D card sliders: the middle card is in front, the others sit behind it on each side.
+     The one at the top changes by itself; the link sliders move only when the reader moves them. */
+  function c3init(box){ if (box.getAttribute('data-c3')) return; box.setAttribute('data-c3','1');
+    var stage = box.querySelector('.c3-stage'); if (!stage) return;
+    var cards = [].slice.call(stage.querySelectorAll('.c3-card')), dots = [].slice.call(box.querySelectorAll('.c3-dot'));
+    var auto = box.getAttribute('data-auto') === '1', pb = auto ? document.getElementById('c3-pause') : null;
+    var n = cards.length, cur = 0, paused = false, held = false, seen = true, moved = false, sx = null;
+    var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!n) return;
+    stage.addEventListener('error', function(e){ if (e.target && e.target.tagName === 'IMG') e.target.hidden = true; }, true);
+    function place(){
+      cards.forEach(function(c, i){ var d = ((i - cur) % n + n) % n; if (d > n / 2) d -= n; if (n === 2 && d === -1) d = 1; c.setAttribute('data-pos', Math.abs(d) <= 2 ? String(d) : 'x'); if (d === 0) { c.removeAttribute('tabindex'); c.removeAttribute('aria-hidden'); } else { c.setAttribute('tabindex', '-1'); c.setAttribute('aria-hidden', 'true'); } });
+      dots.forEach(function(d, i){ d.classList.toggle('on', i === cur); });
+    }
+    function go(i){ cur = ((i % n) + n) % n; place(); }
+    function stop(){ paused = true; if (pb) { pb.textContent = 'Play pictures'; pb.setAttribute('aria-pressed', 'true'); } }
+    var pv = box.querySelector('.c3-prev'), nx = box.querySelector('.c3-next');
+    if (pv) pv.addEventListener('click', function(){ stop(); go(cur - 1); });
+    if (nx) nx.addEventListener('click', function(){ stop(); go(cur + 1); });
+    if (n < 2) { if (pv) pv.hidden = true; if (nx) nx.hidden = true; }
+    dots.forEach(function(d, i){ d.addEventListener('click', function(){ stop(); go(i); }); });
+    cards.forEach(function(c, i){ c.addEventListener('click', function(e){ if (moved) { e.preventDefault(); return; } if (i !== cur) { e.preventDefault(); stop(); go(i); } }); });
+    box.addEventListener('keydown', function(e){ if (e.key === 'ArrowRight') { stop(); go(cur + 1); } else if (e.key === 'ArrowLeft') { stop(); go(cur - 1); } });
+    stage.addEventListener('pointerdown', function(e){ sx = e.clientX; moved = false; held = true; }, {passive: true});
+    stage.addEventListener('pointerup', function(e){ if (sx != null) { var dx = e.clientX - sx; if (Math.abs(dx) > 40) { moved = true; stop(); go(cur + (dx < 0 ? 1 : -1)); setTimeout(function(){ moved = false; }, 350); } } sx = null; setTimeout(function(){ held = false; }, 2500); }, {passive: true});
+    stage.addEventListener('pointercancel', function(){ sx = null; held = false; }, {passive: true});
+    /* laptop touchpad: a two-finger sideways slide moves the cards */
+    var wacc = 0, wlock = false;
+    box.addEventListener('wheel', function(e){
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || n < 2) return;
+      e.preventDefault(); e.stopPropagation(); if (wlock) return;
+      wacc += e.deltaX;
+      if (Math.abs(wacc) > 50) { stop(); go(cur + (wacc > 0 ? 1 : -1)); wacc = 0; wlock = true; setTimeout(function(){ wlock = false; wacc = 0; }, 420); }
+    }, {passive: false});
+    /* a sideways swipe on a card slider must not also turn the topic page */
+    stage.addEventListener('touchmove', function(e){ e.stopPropagation(); }, {passive: true});
+    ['mouseenter', 'focusin'].forEach(function(ev){ box.addEventListener(ev, function(){ held = true; }); });
+    ['mouseleave', 'focusout'].forEach(function(ev){ box.addEventListener(ev, function(){ held = false; }); });
+    if (pb) pb.addEventListener('click', function(){ if (paused) { paused = false; pb.textContent = 'Pause pictures'; pb.setAttribute('aria-pressed', 'false'); } else stop(); });
+    place(); box.classList.add('c3-on');
+    if (!auto) return;
+    if ('IntersectionObserver' in window) new IntersectionObserver(function(es){ seen = es[0].isIntersecting; }, {threshold: 0.3}).observe(box);
+    if (calm || (navigator.connection && navigator.connection.saveData) || n < 2) { if (pb) pb.hidden = true; return; }
+    setInterval(function(){ if (!paused && !held && seen && !document.hidden) go(cur + 1); }, 4000);
+  }
+  window.EA_c3 = c3init;
+  [].forEach.call(document.querySelectorAll('.c3'), c3init);
+  try { document.dispatchEvent(new Event('ea-c3')); } catch (e) {}
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var saver = navigator.connection && navigator.connection.saveData;
   var vids = [].slice.call(grid.querySelectorAll('video[data-src]'));

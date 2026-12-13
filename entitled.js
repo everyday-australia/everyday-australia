@@ -36,7 +36,7 @@
     NT: ['https://nt.gov.au/community/concessions-and-payments', 'NT concessions and payments', 'territory concessions']
   };
   var box = $('enbox'), f = $('enf'), out = $('enout'); if (!f) return;
-  Q.forEach(function (q) { var l = el('label'); l.style.display = 'block'; var c = el('input'); c.type = 'checkbox'; c.value = q[0]; l.appendChild(c); l.appendChild(d.createTextNode(' ' + q[1])); box.appendChild(l); });
+  Q.forEach(function (q) { var l = el('label', 'enq'); var c = el('input'); c.type = 'checkbox'; c.value = q[0]; l.appendChild(c); l.appendChild(d.createTextNode(' ' + q[1])); box.appendChild(l); });
   function li(x) { var i = el('li'), a = el('a'); a.href = x[0]; var ex = /^https:/.test(x[0]); if (ex) { a.target = '_blank'; a.rel = 'noopener'; } a.appendChild(el('b', null, x[1])); if (ex) a.appendChild(d.createTextNode(' ↗')); i.appendChild(a); i.appendChild(d.createTextNode(': ' + x[2])); return i; }
   f.addEventListener('submit', function (e) {
     e.preventDefault(); out.textContent = ''; out.hidden = false;

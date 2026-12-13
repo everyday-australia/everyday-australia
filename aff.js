@@ -11,7 +11,12 @@ window.EA_AFF = {
   // Awin: publisher ID and the advertisers that have APPROVED AusSteps. Links to an approved shop's own site become Awin tracking links by themselves.
   // Add a shop only after Awin shows it as approved: 'shop domain': advertiser ID (the number in the Awin advertiser page address).
   awin: { id: '3180913', shops: {
-    // 'simbye.com': 107814,   // Simbye travel eSIMs (invited 10 Dec; Habibur accepts on Awin first)
+    // 'newcv.io': 0,          // NEWCV.IO resume builder: APPROVED 12 Dec 2026. Replace 0 with the advertiser ID from the Awin advertiser page address, then remove the // at the start
+    'simbye.com': 107814,      // Simbye travel eSIMs: JOINED, confirmed by Simbye email 11 Dec 2026 (20% group; reader code AUSSTEPS15)
+    'willandbear.com': 119813, // Will & Bear hats: JOINED, Awin welcome email 12 Dec 2026 (ID from their tracking link)
+    // 'wondershare.com': 0,   // Wondershare: JOINED 12 Dec 2026. Put the Awin advertiser ID in place of 0 and remove the // to switch on tracking
+    // 'aliexpress.com': 0,    // AliExpress AU: JOINED 13 Dec 2026. Same: needs the Awin advertiser ID
+    // BambooSIM (travel eSIM): JOINED 12 Dec 2026. Needs its site address and Awin advertiser ID
     // 'etsy.com': 10781,      // Etsy AU (apply on Awin)
     // 'europcar.com.au': 10777, // Europcar AU/NZ (apply on Awin)
     // 'interparcel.com.au': 32851 // Interparcel (apply on Awin)

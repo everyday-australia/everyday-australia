@@ -58,56 +58,91 @@
   };
   var F = [['food', 'Food and treats, per week'], ['vet', 'Vet checks and vaccines, per year'], ['para', 'Flea, tick and worm treatment, per month'], ['ins', 'Pet insurance, per month (optional)'], ['groom', 'Grooming, per month'], ['other', 'Litter, toys and other, per month'], ['setup', 'Setting up (bed, carrier, bowls, registration), one-off']];
   function cost(root) {
-    var w = el('div', 'petcost'), sel = el('select'); sel.setAttribute('aria-label', 'Type of pet');
-    [['cat', 'Cat'], ['dog', 'Dog'], ['bird', 'Bird'], ['fish', 'Fish'], ['rabbit', 'Rabbit or guinea pig']].forEach(function (o) { var x = el('option', null, o[1]); x.value = o[0]; sel.appendChild(x); });
-    var l0 = el('label', null, 'Pet'); l0.appendChild(sel); w.appendChild(l0);
-    var ins = {};
-    F.forEach(function (f) { var l = el('label', null, f[1] + ' ($)'), i = el('input'); i.type = 'number'; i.min = 0; i.step = 1; i.inputMode = 'decimal'; ins[f[0]] = i; l.appendChild(i); w.appendChild(l); });
-    var out = el('div', 'pcout'); out.setAttribute('aria-live', 'polite');
-    function fill() { var p = PRE[sel.value]; F.forEach(function (f) { ins[f[0]].value = p[f[0]]; }); calc(); }
+    var PETS = [['cat', 'Cat', '1518791841217-8f162f1e1131'], ['dog', 'Dog', '1543466835-00a7907e9de1'], ['bird', 'Bird', '1552728089-57bdde30beb3'], ['rabbit', 'Rabbit', '1548767797-d8c844163c4c'], ['fish', 'Fish', '']];
+    var COL = { food: '#38bdf8', vet: '#f472b6', para: '#a78bfa', ins: '#fbbf24', groom: '#34d399', other: '#fb923c' }, MAX = { food: 80, vet: 1500, para: 80, ins: 150, groom: 200, other: 150, setup: 3000 };
+    var w = el('div', 'petcost pc2'), cur = 'cat', ins = {}, rng = {};
+    var pick = el('div', 'pcpick'); pick.setAttribute('role', 'group'); pick.setAttribute('aria-label', 'Type of pet');
+    PETS.forEach(function (p) { var bt = el('button', 'pcpet'); bt.type = 'button'; bt.dataset.p = p[0]; if (p[2]) { var im = d.createElement('img'); im.src = 'ph/' + p[2] + '.webp'; im.alt = ''; im.loading = 'lazy'; bt.appendChild(im); } else { var ic = el('i', 'pcico'); ic.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 24c6-9 16-12 25-8 4 2 7 5 9 8-2 3-5 6-9 8-9 4-19 1-25-8z" fill="#fff" opacity=".95"/><path d="M40 24l6-7v14z" fill="#fff" opacity=".8"/><circle cx="15" cy="21" r="2.2" fill="#0b1b3a"/></svg>'; bt.appendChild(ic); } bt.appendChild(el('span', null, p[1])); pick.appendChild(bt); });
+    w.appendChild(pick);
+    var grid = el('div', 'pcgrid');
+    F.forEach(function (f) { var box = el('div', 'pcf'), l = el('label', null, f[1]), i = el('input'), r = el('input'), row = el('div', 'pcrow'), dot = el('i', 'pcdot');
+      if (COL[f[0]]) dot.style.background = COL[f[0]]; else dot.style.background = '#94a3b8';
+      i.type = 'number'; i.min = 0; i.step = 1; i.inputMode = 'decimal'; i.setAttribute('aria-label', f[1] + ' in dollars'); r.type = 'range'; r.min = 0; r.max = MAX[f[0]]; r.step = f[0] === 'setup' || f[0] === 'vet' ? 10 : 1; r.setAttribute('aria-label', f[1] + ' slider');
+      r.addEventListener('input', function () { i.value = r.value; calc(); }); i.addEventListener('input', function () { r.value = i.value; calc(); });
+      ins[f[0]] = i; rng[f[0]] = r; l.insertBefore(dot, l.firstChild); box.appendChild(l); row.appendChild(el('b', 'pcd', '$')); row.appendChild(i); row.appendChild(r); box.appendChild(row); grid.appendChild(box); });
+    w.appendChild(grid);
+    var out = el('div', 'pcout pcres'); out.setAttribute('aria-live', 'polite');
+    function fill() { var p = PRE[cur]; F.forEach(function (f) { ins[f[0]].value = p[f[0]]; rng[f[0]].value = p[f[0]]; }); [].forEach.call(pick.children, function (b) { b.setAttribute('aria-pressed', String(b.dataset.p === cur)); }); calc(); }
     function v(k) { return Math.max(0, parseFloat(ins[k].value) || 0); }
+    function whole(n) { return '$' + Math.round(n).toLocaleString('en-AU'); }
     function calc() {
-      var year = v('food') * 52 + v('vet') + (v('para') + v('ins') + v('groom') + v('other')) * 12;
-      out.innerHTML = '';
-      var b = el('p', 'pcbig'); b.appendChild(el('b', null, money(year / 12) + ' a month')); b.appendChild(d.createTextNode(' (about ' + money(year) + ' a year), plus ' + money(v('setup')) + ' to set up.')); out.appendChild(b);
-      out.appendChild(el('p', 'mut', 'Starting numbers are rough examples, not quotes. Change them to your own prices. Keep some savings for surprise vet bills, which can cost hundreds or more.'));
+      var parts = { food: v('food') * 52, vet: v('vet'), para: v('para') * 12, ins: v('ins') * 12, groom: v('groom') * 12, other: v('other') * 12 }, year = 0, k; for (k in parts) year += parts[k];
+      var NAME = { food: 'Food', vet: 'Vet', para: 'Flea, tick, worm', ins: 'Insurance', groom: 'Grooming', other: 'Other' };
+      var bar = '', leg = ''; for (k in parts) if (parts[k] > 0) { var pc = parts[k] / (year || 1) * 100; bar += '<i style="width:' + pc.toFixed(1) + '%;background:' + COL[k] + '"></i>'; leg += '<span><i style="background:' + COL[k] + '"></i>' + NAME[k] + ' ' + money(parts[k]) + '</span>'; }
+      out.innerHTML = '<div class="pcnums"><div><b>' + whole(year / 52) + '</b><span>a week</span></div><div class="main"><b>' + whole(year / 12) + '</b><span>a month</span></div><div><b>' + whole(year) + '</b><span>a year</span></div></div>' +
+        '<div class="pcbar">' + bar + '</div><div class="pcleg">' + leg + '</div>' +
+        '<p class="pcset">Plus <b>' + money(v('setup')) + '</b> to set up. Over 10 years that is about <b>' + money(year * 10 + v('setup')) + '</b>.</p>' +
+        '<p class="mut">Starting numbers are rough examples, not quotes. Change them to your own prices. Keep some savings for surprise vet bills, which can cost hundreds or more.</p>';
     }
-    sel.addEventListener('change', fill); w.addEventListener('input', calc);
+    pick.addEventListener('click', function (e) { var b = e.target.closest('.pcpet'); if (b) { cur = b.dataset.p; fill(); } });
     root.appendChild(w); root.appendChild(out); fill();
   }
 
   /* ---------- 3. My pets and care reminders ---------- */
   var JOBS = [['flea', 'Flea, tick and worm treatment', 30], ['vacc', 'Vaccination or yearly vet check', 365], ['groom', 'Grooming or nail trim', 42], ['food', 'Buy more food', 14]];
+  var TYPES = [['Cat', '1518791841217-8f162f1e1131'], ['Dog', '1543466835-00a7907e9de1'], ['Bird', '1552728089-57bdde30beb3'], ['Rabbit', '1548767797-d8c844163c4c'], ['Fish', ''], ['Other', '']];
+  var ICO = { Fish: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 24c6-9 16-12 25-8 4 2 7 5 9 8-2 3-5 6-9 8-9 4-19 1-25-8z" fill="#fff" opacity=".95"/><path d="M40 24l6-7v14z" fill="#fff" opacity=".8"/><circle cx="15" cy="21" r="2.2" fill="#0b1b3a"/><path d="M24 17c3 4 3 10 0 14" fill="none" stroke="#0b1b3a" stroke-width="1.6" stroke-linecap="round" opacity=".45"/></svg>', Other: '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#fff"><ellipse cx="24" cy="31" rx="9" ry="7.5"/><circle cx="12" cy="21" r="4"/><circle cx="20" cy="13" r="4.2"/><circle cx="29" cy="13" r="4.2"/><circle cx="36" cy="21" r="4"/></g></svg>' };
+  function avatar(type, cls) { var a = el('span', cls || 'ppav'), t = TYPES.filter(function (x) { return x[0] === type; })[0] || TYPES[5]; if (t[1]) { var im = d.createElement('img'); im.src = 'ph/' + t[1] + '.webp'; im.alt = ''; im.loading = 'lazy'; a.appendChild(im); } else a.innerHTML = ICO[t[0]] || ICO.Other; return a; }
+  function field(label, input, hint) { var l = el('label', 'ppf'); l.appendChild(el('span', 'ppfl', label)); l.appendChild(input); if (hint) l.appendChild(el('small', null, hint)); return l; }
   function pets(root) {
-    var wrap = el('div', 'mypets'), list = el('div', 'pplist'), form = el('form', 'ppform');
-    var nm = el('input'); nm.placeholder = 'Pet name'; nm.setAttribute('aria-label', 'Pet name'); nm.maxLength = 30; nm.required = true;
-    var ty = el('select'); ty.setAttribute('aria-label', 'Type');['Cat', 'Dog', 'Bird', 'Fish', 'Rabbit', 'Other'].forEach(function (t) { ty.appendChild(el('option', null, t)); });
-    var vet = el('input'); vet.placeholder = 'Vet name and phone (optional)'; vet.setAttribute('aria-label', 'Vet name and phone'); vet.maxLength = 80;
-    var add = el('button', 'btn', 'Add pet'); add.type = 'submit';
-    [nm, ty, vet, add].forEach(function (x) { form.appendChild(x); });
-    form.addEventListener('submit', function (e) { e.preventDefault(); var a = load(); a.push({ id: Date.now(), n: nm.value.trim(), t: ty.value, v: vet.value.trim(), due: {} }); save(a); form.reset(); draw(); });
-    wrap.appendChild(form); wrap.appendChild(list); root.appendChild(wrap);
+    var wrap = el('div', 'mypets'), list = el('div', 'pplist'), form = el('form', 'ppform ppnew'), type = 'Cat';
+    form.setAttribute('aria-label', 'Add a pet');
+    form.appendChild(el('p', 'ppstep', 'Add a pet'));
+    var types = el('div', 'pptypes'); types.setAttribute('role', 'radiogroup'); types.setAttribute('aria-label', 'Type of pet');
+    TYPES.forEach(function (t) { var b = el('button', 'pptype'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', t[0] === type ? 'true' : 'false'); b.appendChild(avatar(t[0], 'pptav')); b.appendChild(el('span', null, t[0]));
+      b.onclick = function () { type = t[0]; [].forEach.call(types.children, function (c) { c.setAttribute('aria-checked', c === b ? 'true' : 'false'); }); nm.focus(); };
+      types.appendChild(b); });
+    form.appendChild(types);
+    var nm = el('input'); nm.placeholder = 'For example Milo'; nm.maxLength = 30; nm.required = true; nm.autocomplete = 'off';
+    var vet = el('input'); vet.placeholder = 'Clinic name'; vet.maxLength = 60; vet.autocomplete = 'off';
+    var ph = el('input'); ph.type = 'tel'; ph.placeholder = 'Clinic phone'; ph.maxLength = 20; ph.inputMode = 'tel'; ph.autocomplete = 'off';
+    var grid = el('div', 'ppgrid'); grid.appendChild(field("Pet's name", nm)); grid.appendChild(field('Vet clinic (optional)', vet)); grid.appendChild(field('Vet phone (optional)', ph));
+    form.appendChild(grid);
+    var add = el('button', 'btn ppadd'); add.type = 'submit'; add.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>'; add.appendChild(el('span', null, 'Add pet'));
+    form.appendChild(add);
+    form.addEventListener('submit', function (e) { e.preventDefault(); if (!nm.value.trim()) { nm.focus(); return; } var a = load(); a.push({ id: Date.now(), n: nm.value.trim(), t: type, v: vet.value.trim(), ph: ph.value.trim(), due: {} }); save(a); form.reset(); draw(); list.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+    wrap.appendChild(list); wrap.appendChild(form); root.appendChild(wrap);
     function draw() {
       var a = load(); list.innerHTML = '';
-      if (!a.length) { list.appendChild(el('p', 'mut', 'Add your pet to keep their vet details handy and get reminders for treatments and check-ups.')); return; }
+      if (!a.length) {
+        var em = el('div', 'ppempty'); em.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><ellipse cx="24" cy="31" rx="9" ry="7.5"/><circle cx="12" cy="21" r="4"/><circle cx="20" cy="13" r="4.2"/><circle cx="29" cy="13" r="4.2"/><circle cx="36" cy="21" r="4"/></g></svg>';
+        var bx = el('div'); bx.appendChild(el('b', null, 'No pets added yet')); var ul0 = el('ul');
+        ['Keep your vet’s name and phone one tap away', 'See when flea, worm and vaccination jobs are due', 'Send the reminders to your phone calendar'].forEach(function (x) { ul0.appendChild(el('li', null, x)); });
+        bx.appendChild(ul0); em.appendChild(bx); list.appendChild(em); return; }
       var today = new Date(); today.setHours(0, 0, 0, 0);
       a.forEach(function (p) {
-        var c = el('div', 'ppcard'); c.appendChild(el('h3', null, p.n + ' (' + p.t + ')'));
-        if (p.v) c.appendChild(el('p', 'mut', 'Vet: ' + p.v));
+        var c = el('div', 'ppcard'), hd = el('div', 'pphead'), tx = el('div');
+        hd.appendChild(avatar(p.t)); tx.appendChild(el('h3', null, p.n)); tx.appendChild(el('p', 'mut', p.t + (p.v ? ' · Vet: ' + p.v : ''))); hd.appendChild(tx);
+        var tel = (p.ph || '').replace(/[^\d+]/g, '');
+        if (tel.length >= 8) { var call = el('a', 'ppcall'); call.href = 'tel:' + tel; call.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2a1 1 0 011-.25c1.1.37 2.3.57 3.6.57a1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1z" fill="currentColor"/></svg>'; call.appendChild(el('span', null, 'Call vet')); hd.appendChild(call); }
+        c.appendChild(hd);
         var ul = el('ul', 'ppjobs');
         JOBS.forEach(function (j) {
-          var li = el('li'), due = p.due[j[0]], txt = j[1];
-          if (due) { var dd = new Date(due + 'T00:00:00'), n = Math.round((dd - today) / 864e5); txt += n < 0 ? ': overdue by ' + (-n) + ' days' : n === 0 ? ': due today' : ': due in ' + n + ' days'; if (n <= 0) li.className = 'ppdue'; }
-          li.appendChild(el('span', null, txt));
-          var b = el('button', 'chip', 'Done today'); b.type = 'button';
+          var li = el('li'), due = p.due[j[0]], pill = el('span', 'pppill'), tx2 = el('div', 'ppjt');
+          tx2.appendChild(el('b', null, j[1]));
+          if (due) { var dd = new Date(due + 'T00:00:00'), n = Math.round((dd - today) / 864e5); pill.textContent = n < 0 ? 'Overdue by ' + (-n) + (n === -1 ? ' day' : ' days') : n === 0 ? 'Due today' : 'Due in ' + n + (n === 1 ? ' day' : ' days'); pill.className += n <= 0 ? ' due' : n <= 7 ? ' soon' : ' ok'; if (n <= 0) li.className = 'ppdue'; }
+          else { pill.textContent = 'Not set yet'; pill.className += ' none'; }
+          tx2.appendChild(pill); li.appendChild(tx2);
+          var b = el('button', 'chip ppdone', 'Done today'); b.type = 'button';
           b.onclick = function () { var x = load(), q = x.find(function (y) { return y.id === p.id; }); var nd = new Date(); nd.setDate(nd.getDate() + j[2]); q.due[j[0]] = ld(nd); save(x); draw(); };
           li.appendChild(b); ul.appendChild(li);
         });
         c.appendChild(ul);
-        var row = el('p', 'hrow'), ics = el('button', 'btn', 'Add reminders to my calendar'), del = el('button', 'chip', 'Remove'); ics.type = del.type = 'button';
-        ics.onclick = function () { cal(p); };
-        del.onclick = function () { if (confirm('Remove ' + p.n + '?')) { save(load().filter(function (y) { return y.id !== p.id; })); draw(); } };
-        row.appendChild(ics); row.appendChild(del); c.appendChild(row); list.appendChild(c);
+        var note = el('p', 'ppnote'); note.hidden = true; note.setAttribute('role', 'status');
+        var row = el('p', 'hrow ppacts'), ics = el('button', 'btn', 'Add reminders to my calendar'), del = el('button', 'chip', 'Remove'); ics.type = del.type = 'button';
+        ics.onclick = function () { if (!cal(p)) { note.textContent = 'Tap "Done today" on at least one job first, so we know when the next one is due.'; note.hidden = false; } };
+        del.onclick = function () { if (del.dataset.sure) { save(load().filter(function (y) { return y.id !== p.id; })); draw(); } else { del.dataset.sure = '1'; del.textContent = 'Tap again to remove ' + p.n; del.classList.add('sure'); setTimeout(function () { delete del.dataset.sure; del.textContent = 'Remove'; del.classList.remove('sure'); }, 4000); } };
+        row.appendChild(ics); row.appendChild(del); c.appendChild(note); c.appendChild(row); list.appendChild(c);
       });
     }
     function cal(p) {
@@ -117,9 +152,9 @@
         var dt = due.replace(/-/g, ''), rr = j[2] >= 365 ? 'FREQ=YEARLY' : 'FREQ=DAILY;INTERVAL=' + j[2];
         L.push('BEGIN:VEVENT', 'UID:' + p.id + '-' + j[0] + '@everyday-australia', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + dt, 'RRULE:' + rr, 'SUMMARY:' + (p.n + ': ' + j[1]).replace(/[,;]/g, ' '), 'END:VEVENT');
       });
-      if (!any) { alert('Tap "Done today" on at least one job first, so we know when the next one is due.'); return; }
+      if (!any) return false;
       L.push('END:VCALENDAR');
-      var a = el('a'); a.href = URL.createObjectURL(new Blob([L.join('\r\n')], { type: 'text/calendar' })); a.download = p.n.replace(/[^\w-]+/g, '-') + '-reminders.ics'; d.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      var a = el('a'); a.href = URL.createObjectURL(new Blob([L.join('\r\n')], { type: 'text/calendar' })); a.download = p.n.replace(/[^\w-]+/g, '-') + '-reminders.ics'; d.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000); return true;
     }
     draw();
   }
