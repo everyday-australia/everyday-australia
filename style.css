@@ -4685,6 +4685,25 @@ html.pro .tgpph{cursor:pointer;position:relative}
 html.pro .tgpph.has3d{cursor:auto}
 html.pro .tgpph .tg3dhint{position:absolute;left:12px;top:12px;padding:6px 12px;border-radius:999px;background:linear-gradient(135deg,#38bdf8,#818cf8);color:#061226;font-size:.8rem;font-weight:800;pointer-events:none;box-shadow:0 6px 16px -6px rgba(0,0,0,.6)}
 html.pro .tgpph.has3d .tg3dhint{display:none}
+/* language button: globe icon (the label is hidden on phones, so the button looked empty) */
+html.pro .langbtn::before{content:"";display:inline-block;width:20px;height:20px;vertical-align:middle;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18'/%3E%3C/svg%3E") center/contain no-repeat;font-size:17px}
+html.pro .langbtn{color:light-dark(#0b1730,#e8eef6)}
+/* broker cost calculator */
+html.pro .bcalc{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:14px 0}
+html.pro .bcalc label{display:grid;gap:6px;font-weight:700;font-size:.95rem}
+html.pro .bcalc input{width:100%;min-width:0;padding:12px 14px;border-radius:14px;border:1.5px solid light-dark(#cbd5e1,#334155);background:light-dark(#fff,#0f172a);color:inherit;font:inherit;font-weight:600}
+html.pro .bcout{display:grid;gap:8px;margin:6px 0 10px}
+html.pro .bcrow{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:12px 16px;border-radius:14px;background:light-dark(#f1f5f9,#16233a)}
+html.pro .bcrow b{font-size:1.15rem;white-space:nowrap}
+html.pro .bcrow.bcsum{background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff}
+/* menu: Deals shortcut */
+html.pro .ea-drawer a.ask.dealsq{background:linear-gradient(135deg,#f59e0b,#ef4444)!important;color:#fff!important;border-color:transparent!important}
+html.pro .ea-drawer a.ask.dealsq svg{color:#fff!important;stroke:#fff}
+html.pro .ea-drawer a[href="deals.html"]{background:linear-gradient(135deg,#f59e0b,#ef4444)!important;color:#fff!important;border-color:transparent!important}
+html.pro .ea-drawer a[href="deals.html"] svg,html.pro .ea-drawer a[href="deals.html"] span{color:#fff!important}
+@media(min-width:900px) and (max-height:820px){html.pro .app-rail a:not(.logo){min-height:0!important;height:auto!important;padding-top:7px!important;padding-bottom:7px!important;margin-top:0!important;margin-bottom:0!important;font-size:.72rem!important}html.pro .app-rail{overflow-y:auto;scrollbar-width:none;gap:2px!important}}
+html.pro #pm-quick .qgrid a.qa[href="deals.html"]{background:linear-gradient(135deg,#f59e0b,#ef4444)!important;color:#fff!important;border-color:transparent!important}
+html.pro #pm-quick .qgrid a.qa[href="deals.html"] .qi{background:rgba(255,255,255,.22)!important;color:#fff!important}
 /* ===== PRO THEME END ===== */
 
 /* ===== MOTION TUNE-UP (Dec 2026): one gentle effect per element, nothing stacked ===== */

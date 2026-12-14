@@ -13,6 +13,7 @@ window.EA_AFF = {
   awin: { id: '3180913', shops: {
     // 'newcv.io': 0,          // NEWCV.IO resume builder: APPROVED 12 Dec 2026. Replace 0 with the advertiser ID from the Awin advertiser page address, then remove the // at the start
     'simbye.com': 107814,      // Simbye travel eSIMs: JOINED, confirmed by Simbye email 11 Dec 2026 (20% group; reader code AUSSTEPS15)
+    'worldbusinessesforsale.com': 116725, // World Businesses for Sale: JOINED, advertiser ID given in their email 13 Dec 2026 (20% on paid selling plans; reader code AWN10)
     'willandbear.com': 119813, // Will & Bear hats: JOINED, Awin welcome email 12 Dec 2026 (ID from their tracking link)
     // 'wondershare.com': 0,   // Wondershare: JOINED 12 Dec 2026. Put the Awin advertiser ID in place of 0 and remove the // to switch on tracking
     // 'aliexpress.com': 0,    // AliExpress AU: JOINED 13 Dec 2026. Same: needs the Awin advertiser ID
