@@ -95,7 +95,7 @@ export function offer(o, storeName) {
   };
 }
 
-// PRICE_FEEDS (set by Habibur in Netlify): one feed per line, "Store name|https://feed-url". Feed URLs may hold his
+// PRICE_FEEDS (set by the AusSteps team in Netlify): one feed per line, "Store name|https://feed-url". Feed URLs may hold our
 // network key, so they live only in Netlify's environment, never in the site files.
 export async function refresh() {
   const lines = String(process.env.PRICE_FEEDS || '').split(/\n|;/).map(s => s.trim()).filter(Boolean);

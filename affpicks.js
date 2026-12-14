@@ -1,6 +1,6 @@
 /* Handy picks for each page (affiliate-ready).
    Every link is a plain Amazon Australia search, not a single product, so there are no prices to go stale.
-   When Habibur adds his Amazon Associates ID in aff.js (window.EA_AFF.amazon), every link gets his tag
+   When AusSteps adds its Amazon Associates ID in aff.js (window.EA_AFF.amazon), every link gets its tag
    and the commission notice switches on by itself. Halal only: no alcohol, pork, gambling, interest-based
    finance or buy now pay later. Each pick was chosen for the page it sits on. */
 (function () {

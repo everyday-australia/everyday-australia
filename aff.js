@@ -1,6 +1,6 @@
 /* Affiliate settings for AusSteps.
    Empty = plain shop links, no commission, no disclosure shown.
-   When Habibur joins a program, put his own ID here (for example amazon: 'everydayau-22') and the
+   When AusSteps joins a program, put its own ID here (for example amazon: 'everydayau-22') and the
    links and the disclosure switch on by themselves. Halal products only: no alcohol, pork, gambling,
    interest-based finance or buy now pay later. */
 window.EA_AFF = {

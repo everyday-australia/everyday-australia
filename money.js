@@ -1,5 +1,5 @@
 /* AusSteps: payment and shop links, all in one place.
-   Habibur: paste your OWN links between the quotes once each account is set up (you create the accounts, not us).
+   AusSteps team: paste our OWN links between the quotes once each account is set up (the accounts are created by the team).
    Empty = the button stays "coming soon". Only https:// links are used. Halal only: no interest, no buy now pay later.
      donate         - one-off card payment page (for example a PayPal or Stripe payment link)
      paypal         - your PayPal.Me link, for example https://paypal.me/YourName
