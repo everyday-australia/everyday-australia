@@ -15,7 +15,11 @@
      contact        - your contact email address (not a link) */
 window.EA_MONEY = {
   donate: 'https://www.paypal.com/paypalme/AusSteps', paypal: 'https://www.paypal.com/paypalme/AusSteps', coffee: 'https://www.paypal.com/paypalme/AusSteps/5AUD',
-  plan_supporter: 'https://www.paypal.com/paypalme/AusSteps/2AUD', plan_family: 'https://www.paypal.com/paypalme/AusSteps/5AUD', plan_plus: 'https://www.paypal.com/paypalme/AusSteps/10AUD', plan_listing: 'https://www.paypal.com/paypalme/AusSteps/19AUD',
+  // Monthly plans stay "coming soon" until real PayPal SUBSCRIPTION links exist (15 Dec 2026, legal check):
+  // a paypal.me link takes ONE payment, so a button that says "$2 a month" must not point to it (misleading, ACL s18).
+  // Business listings stay off until paid listings open (advertise.html says nothing is charged today).
+  // When ready: paste the PayPal subscription button link for each plan, and check support.html "How monthly plans will work".
+  plan_supporter: '', plan_family: '', plan_plus: '', plan_listing: '',
   shop_budget: '', shop_ramadan: '', shop_coloring: '',
   newsletter: '', contact: '',
   shopback_ref: ''   // your own ShopBack refer-a-friend link, if you join
