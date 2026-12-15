@@ -78,11 +78,28 @@ window.EA_AFF = {
     });
   }
   var disc = document.getElementById('affdisc'); if (disc) disc.hidden = !on;
-  /* Every page that carries a tagged link shows the disclosure, even if the page has no disclosure paragraph of its own. */
-  if (on && !disc && !/Amazon Associate/.test(document.body.textContent)) {
-    var host = document.querySelector('main') || document.body, p = document.createElement('p');
-    p.className = 'note affdisc'; p.id = 'affdisc';
-    p.textContent = 'Some shop links on this page are affiliate links. If you buy through them, AusSteps may earn a small commission at no extra cost to you. As an Amazon Associate I earn from qualifying purchases. It never changes what we list.';
-    host.appendChild(p);
+  /* Every commission link: rel="sponsored nofollow", an Ad disclosure that comes BEFORE the first one (at the top of the page),
+     and, on pages with only a few such links (ordinary guides), a small "Ad" label inside each link. */
+  var AFFRE = /amazon\.com\.au\/.*[?&]tag=|ebay\.com\.au\/.*[?&]campid=\d|awin1\.com\/cread|cfjump\.com|prf\.hn\//i;
+  var T = [].filter.call(document.querySelectorAll('a[href]'), function (a) { return AFFRE.test(a.href); });
+  if (T.length) {
+    if (disc) disc.hidden = false;
+    T.forEach(function (a) { var r = (a.getAttribute('rel') || '').split(/\s+/).filter(Boolean); ['sponsored', 'nofollow', 'noopener'].forEach(function (x) { if (r.indexOf(x) < 0) r.push(x); }); a.setAttribute('rel', r.join(' ')); });
+    var ds = [].filter.call(document.querySelectorAll('.affdisc, .disc, #affdisc, .dz-disc'), function (x) { return !x.hidden && /commission|affiliate/i.test(x.textContent); });
+    var first = T[0], before = ds.some(function (x) { return x.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING; });
+    var main = document.querySelector('main') || document.body;
+    if (!before) {
+      var p = document.createElement('p'); p.className = 'note affdisc afftop';
+      p.textContent = 'Some shop links on this page are affiliate links' + (T.length <= 12 ? ', marked Ad' : '') + '. If you buy through them, AusSteps may earn a small commission at no extra cost to you. As an Amazon Associate, AusSteps earns from qualifying purchases. It never changes what we list.';
+      var at = main.querySelector('.hero') || main.querySelector('h1');
+      if (at && at.parentNode) at.insertAdjacentElement('afterend', p); else main.insertBefore(p, main.firstChild);
+      ds.push(p);
+    }
+    ds.forEach(function (x) { if (x.querySelector('.adtag')) return; var t = document.createElement('span'); t.className = 'adtag'; t.textContent = 'Ad'; x.insertBefore(document.createTextNode(' '), x.firstChild); x.insertBefore(t, x.firstChild); });
+    if (T.length <= 12) T.forEach(function (a) {
+      if (a.querySelector('.adtag')) return;
+      var t = document.createElement('span'); t.className = 'adtag'; t.textContent = 'Ad'; t.setAttribute('title', 'Affiliate link: AusSteps may earn a commission');
+      a.insertBefore(document.createTextNode(' '), a.firstChild); a.insertBefore(t, a.firstChild);
+    });
   }
 })();
