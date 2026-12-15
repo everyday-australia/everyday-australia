@@ -1,6 +1,6 @@
 {
 // Near me finder: OpenStreetMap data via Overpass, place search via Nominatim, map via Leaflet.
-const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
 const NOMINATIM = 'https://nominatim.openstreetmap.org/search';
 const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const CATS = [

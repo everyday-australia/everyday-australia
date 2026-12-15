@@ -154,7 +154,7 @@
   document.querySelectorAll('[data-picks]').forEach(function (box) {
     var d = P[box.getAttribute('data-picks')]; if (!d) return;
     var k = box.getAttribute('data-picks'), im = IMG[k], n = 0;
-    var h = (im ? '<div class="pkhero"><img src="ph/' + im + '-l.webp" alt="" loading="lazy" decoding="async"></div>' : '') + '<h2>' + d[0] + '</h2><ul class="pkcar">';
+    var h = (im ? '<div class="pkhero"><img src="ph/' + im + '-l.webp" alt="" loading="lazy" decoding="async"></div>' : '') + '<h2>' + d[0] + '</h2>' + ((tag || ebay) ? '<p class="affdisc pkad"><span class="adtag">Ad</span> Shop links below are affiliate links: AusSteps may earn a small commission at no extra cost to you. As an Amazon Associate, AusSteps earns from qualifying purchases.</p>' : '') + '<ul class="pkcar">';
     d[1].forEach(function (it) {
       var u = 'https://www.amazon.com.au/s?k=' + encodeURIComponent(it[1]).replace(/%20/g, '+') + (tag ? '&tag=' + encodeURIComponent(tag) : '');
       var e = 'https://www.ebay.com.au/sch/i.html?_nkw=' + encodeURIComponent(it[1]).replace(/%20/g, '+') + (ebay ? '&mkcid=1&mkrid=705-53470-19255-0&siteid=15&campid=' + encodeURIComponent(ebay) + '&toolid=10001&mkevt=1' : '');
@@ -169,7 +169,7 @@
         h += '<li><b>' + name.charAt(0).toUpperCase() + name.slice(1) + '</b><span class="kitl"><a href="' + u2 + '" target="_blank" rel="' + (tag ? 'sponsored nofollow noopener' : 'noopener') + '">Amazon</a><a href="' + e2 + '" target="_blank" rel="' + (ebay ? 'sponsored nofollow noopener' : 'noopener') + '">eBay</a><a href="deals.html?q=' + encodeURIComponent(name) + '">All stores</a></span></li>';
       });
     }
-    h += '</ul><p class="affdisc">' + ((tag || ebay) ? 'We may earn a small commission from shop links, at no extra cost to you. It never changes what we recommend. ' : '') + 'Links open shop searches so you can compare prices and reviews yourself. Check sellers and labels before you buy. <a href="halal-picks.html">More useful picks</a></p>';
+    h += '</ul><p class="pknote2 mut">' + ((tag || ebay) ? 'Commission never changes what we recommend. ' : '') + 'Links open shop searches so you can compare prices and reviews yourself. Check sellers and labels before you buy. <a href="halal-picks.html">More useful picks</a></p>';
     box.innerHTML = h; var pi = box.querySelector('.pkhero img'); if (pi) pi.addEventListener('error', function () { pi.parentNode.remove(); });
   });
 })();
