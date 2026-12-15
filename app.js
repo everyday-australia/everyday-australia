@@ -434,7 +434,7 @@ const storeHits=q=>{if(BLOCK.test(q))return null;const ql=q.toLowerCase();const 
 const storeHtml=(q,esc,none)=>{if(/\b(jobs?|careers?|vacanc\w*|hiring|employment|rent(al)?s?|lease|visa|centrelink|medicare|tax|how|what|why)\b/i.test(q))return'';const m=storeHits(q);if(m===null)return'';const enc=encodeURIComponent(q);
  if(!m.length&&!none)return'';
  const grp=m.length?m:STORES.slice(-1);
- return'<div class="shop"><div class="sh">'+(grp[0].g==='Tradies and services'?'Where to find':'Where to buy')+' "'+esc(q)+'"</div>'+grp.slice(0,2).map(g=>'<div class="sg"><span class="k">'+esc(g.g)+'</span>'+g.s.slice(0,5).map(([n,fn])=>'<a class="sl" href="'+esc(fn(q))+'" target="_blank" rel="'+(/^(Amazon|eBay) /.test(n)?'sponsored nofollow noopener':'nofollow noopener')+'">'+esc(n)+' ↗</a>').join('')+'</div>').join('')+(grp.some(g=>g.g==='Online marketplaces')?'<div class="sg"><span class="k">Note</span>We may earn a small commission from Amazon and eBay links. As an Amazon Associate I earn from qualifying purchases.</div>':'')+
+ return'<div class="shop"><div class="sh">'+(grp[0].g==='Tradies and services'?'Where to find':'Where to buy')+' "'+esc(q)+'"</div>'+grp.slice(0,2).map(g=>'<div class="sg"><span class="k">'+esc(g.g)+'</span>'+g.s.slice(0,5).map(([n,fn])=>'<a class="sl" href="'+esc(fn(q))+'" target="_blank" rel="'+(/^(Amazon|eBay) /.test(n)?'sponsored nofollow noopener':'nofollow noopener')+'">'+esc(n)+' ↗</a>').join('')+'</div>').join('')+(grp.some(g=>g.g==='Online marketplaces')?'<div class="sg"><span class="k">Note</span>We may earn a small commission from Amazon and eBay links. As an Amazon Associate, AusSteps earns from qualifying purchases.</div>':'')+
   (grp[0].g==='Tradies and services'?'<a class="shopall" href="hiring-a-tradie-nsw-licences.html">Who to call, licences and quotes →</a>':'<a class="shopall" href="deals.html?q='+enc+'">All stores and Google Shopping prices →</a>')+'</div>';};
 const SK='ea_saved';const getS=()=>{try{return JSON.parse(localStorage.getItem(SK)||'[]')}catch(e){return[]}};const setS=v=>{try{localStorage.setItem(SK,JSON.stringify(v))}catch(e){}};
 const here=location.pathname.split('/').pop()||'index.html';const ttl=(document.querySelector('h1')||{}).textContent||document.title;
@@ -643,7 +643,7 @@ if(gs&&gsr){let sel=-1;const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;
     });
     function viaServer(msgs, ctx){
       if (!serverOK || !/^https?:/.test(location.protocol)) return Promise.reject({code: 'none'});
-      return fetch('/.netlify/functions/ask', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({messages: msgs, context: ctx, where: whereVal(), age: (window.EA_me ? (window.EA_me().age || '') : '')})})
+      return fetch('/.netlify/functions/ask', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({messages: msgs, context: ctx, where: ((window.EA_me && window.EA_me().age === 'u13') ? '' : whereVal()), age: (window.EA_me ? (window.EA_me().age || '') : '')})})
         .then(function(r){ if (!r.ok) { if (r.status === 404 || r.status === 503) { serverOK = false; try { localStorage.setItem('ea_ai_off', String(Date.now())); } catch (e) {} } throw {code: 'http' + r.status}; } return r.json(); })
         .then(function(j){ if (!j || !j.text) throw {code: 'empty'}; return j; });
     }
@@ -2156,6 +2156,7 @@ document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#
   if (Date.now() - asked < 7 * 864e5) return;
   if (/[?&]embed=1/.test(location.search)) return;
   setTimeout(function(){
+    if (D.querySelector('.eacons')) return;   /* the privacy question is open: ask the age next time */
     var box = el('div', 'agesheet'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Your age group');
     box.appendChild(el('b', null, 'How old are you?'));
     box.appendChild(el('p', null, 'So we show the right things for your age. Saved only on this device.'));
@@ -2178,26 +2179,78 @@ document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#
   }, 1200);
 })();
 
-/* Private page-view counter: sends only the page address, the referring site's name and whether this is the app.
-   No cookies, no IDs. The first view of the day from a browser is flagged (a date kept on the device only) to count visitors.
-   Skipped for automated browsers, on preview copies, and on devices switched off on the Site visits page. */
+/* Privacy choices and the private page-view counter.
+   The counter sends only the page address, the referring site's name and whether this is the app. No cookies, no IDs.
+   The first view of the day from a browser is flagged (a date kept on the device only) to count visitors.
+   Visitors whose device is set to a European time zone (EU, EEA, UK, Switzerland and nearby) are asked first, and nothing
+   is counted or stored for counting until they tap Allow. Don't count is one tap, the same size as Allow.
+   Everyone can change the choice on privacy.html#choices. Global Privacy Control and the Site visits switch are respected.
+   Skipped for automated browsers and on preview copies. */
 (function(){
-  try {
-    if (navigator.webdriver || !/^(aussteps\.com|www\.aussteps\.com|aussteps\.netlify\.app)$/.test(location.hostname)) return;
-    var ref = ''; try { var h = document.referrer ? new URL(document.referrer).hostname : ''; if (h && h !== location.hostname) ref = h; } catch (e) {}
-    var app = /^android-app:/.test(document.referrer) || (matchMedia && matchMedia('(display-mode: standalone)').matches);
-    try { if (localStorage.getItem('ea_nocount') === '1') return; } catch (e) {}
-    var first = 0; try { var td = new Date().toLocaleDateString('en-CA', { timeZone: 'Australia/Sydney' }); if (localStorage.getItem('ea_seen') !== td) { first = 1; localStorage.setItem('ea_seen', td); } } catch (e) {}
-    var body = JSON.stringify({ p: location.pathname, r: ref.replace(/^android-app:\/\//, ''), a: app ? 1 : 0, u: first });
-    if (navigator.sendBeacon) navigator.sendBeacon('/.netlify/functions/hit', new Blob([body], { type: 'application/json' }));
-    else fetch('/.netlify/functions/hit', { method: 'POST', body: body, keepalive: true });
-  } catch (e) {}
+  var KEY = 'ea_consent';
+  function get(){ try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+  function set(v){ try { localStorage.setItem(KEY, v); if (v === 'no') localStorage.removeItem('ea_seen'); } catch (e) {} }
+  var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  var need = /^Europe\//.test(tz) || /^(Atlantic\/(Canary|Madeira|Azores|Reykjavik|Faroe)|Arctic\/Longyearbyen|Asia\/(Nicosia|Famagusta)|America\/(Guadeloupe|Martinique|Cayenne|Marigot|St_Barthelemy)|Indian\/(Reunion|Mayotte))$/.test(tz);
+  var gpc = navigator.globalPrivacyControl === true;
+  function ok(){ var c = get(); if (gpc || c === 'no') return false; return need ? c === 'yes' : true; }
+  window.EA_consent = { need: need, gpc: gpc, get: get, set: set, ok: ok };
+  function count(){
+    try {
+      if (!ok() || navigator.webdriver || !/^(aussteps\.com|www\.aussteps\.com|aussteps\.netlify\.app)$/.test(location.hostname)) return;
+      try { if (localStorage.getItem('ea_nocount') === '1') return; } catch (e) {}
+      var ref = ''; try { var h = document.referrer ? new URL(document.referrer).hostname : ''; if (h && h !== location.hostname) ref = h; } catch (e) {}
+      var app = /^android-app:/.test(document.referrer) || (matchMedia && matchMedia('(display-mode: standalone)').matches);
+      var first = 0; try { var td = new Date().toLocaleDateString('en-CA', { timeZone: 'Australia/Sydney' }); if (localStorage.getItem('ea_seen') !== td) { first = 1; localStorage.setItem('ea_seen', td); } } catch (e) {}
+      var body = JSON.stringify({ p: location.pathname, r: ref.replace(/^android-app:\/\//, ''), a: app ? 1 : 0, u: first });
+      if (navigator.sendBeacon) navigator.sendBeacon('/.netlify/functions/hit', new Blob([body], { type: 'application/json' }));
+      else fetch('/.netlify/functions/hit', { method: 'POST', body: body, keepalive: true });
+    } catch (e) {}
+  }
+  window.EA_consent.count = count;
+  count();
+  var D = document;
+  function bar(){
+    if (!need || gpc || get() || /[?&]embed=1/.test(location.search) || D.querySelector('.eacons')) return;
+    var b = D.createElement('div'); b.className = 'eacons'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Privacy choice');
+    b.innerHTML = '<p><b>Can we count your visit?</b> We count page views to see which guides help. No cookies, no ads and nothing that identifies you. <a href="privacy.html#choices">Details</a></p><div class="eacons-btns"><button type="button" class="btn" data-c="yes">Allow counting</button><button type="button" class="btn" data-c="no">Don\'t count</button></div>';
+    b.addEventListener('click', function (e) { var t = e.target.closest ? e.target.closest('button[data-c]') : null; if (!t) return; set(t.getAttribute('data-c')); b.remove(); if (t.getAttribute('data-c') === 'yes') count(); paint(); });
+    D.body.appendChild(b);
+  }
+  /* Privacy choices box on the privacy page, for every visitor */
+  function paint(){
+    var box = D.getElementById('ea-choices'); if (!box) return;
+    var c = get(), off = false; try { off = localStorage.getItem('ea_nocount') === '1'; } catch (e) {}
+    var now = gpc ? 'Your browser sends Global Privacy Control, so this device is not counted.' : (c === 'no' || off) ? 'This device is not counted.' : (c === 'yes' || !need) ? 'Page views from this device are counted (no cookies, nothing that identifies you).' : 'You have not chosen yet, so this device is not counted.';
+    box.innerHTML = '<p class="eacons-now" role="status">' + now + '</p><div class="eacons-btns"><button type="button" class="btn" data-c="yes">Allow counting</button><button type="button" class="btn" data-c="no">Don\'t count my visits</button></div>';
+    box.querySelectorAll('button[data-c]').forEach(function (t) { t.addEventListener('click', function () { var v = t.getAttribute('data-c'); set(v); try { if (v === 'yes') localStorage.removeItem('ea_nocount'); } catch (e) {} var cb = D.querySelector('.eacons'); if (cb) cb.remove(); paint(); }); });
+  }
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function(){ bar(); paint(); }); else { bar(); paint(); }
+})();
+/* General information notice near the top of guides that rely on official (government) sources. */
+(function(){
+  function run(){
+    try {
+      var main = document.querySelector('main'); if (!main || main.querySelector('.ginfo')) return;
+      var page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+      if (/^(index|privacy|terms|contact|about|editorial-policy|delete-my-data|accessibility|community-rules|advertise|media-kit|support|sitestats|community-admin)\.html$/.test(page)) return;
+      if (!main.querySelector('a[href*=".gov.au"]')) return;
+      var h1 = main.querySelector('h1'); if (!h1) return;
+      var top = (main.textContent || '').slice(0, 2500);
+      if (/general information only|not (legal|financial|tax|medical|migration|immigration) advice/i.test(top)) return;
+      var p = document.createElement('p'); p.className = 'ginfo';
+      p.textContent = 'General information only, not legal, financial, tax, medical or migration advice. Check the official source linked on this page before you act.';
+      var after = main.querySelector('.chkd') || h1;
+      after.insertAdjacentElement('afterend', p);
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(run, 30); }); else setTimeout(run, 30);
 })();
 /* Review dates: show when a guide was last checked, and flag guides due for a fresh review (over 90 days). */
 (function(){function run(){try{var M=['january','february','march','april','may','june','july','august','september','october','november','december'];var el=null,m=null;var ps=document.querySelectorAll('main p.mut, main p.note');for(var i=0;i<ps.length;i++){var t=ps[i].textContent;var r=t.match(/Last checked(?: against these sources)?:\s*(\d{1,2})\s+([A-Za-z]+)\s+(20\d\d)/);if(r){el=ps[i];m=r;break;}}if(!m)return;var mo=M.indexOf(m[2].toLowerCase());if(mo<0)return;var d=new Date(+m[3],mo,+m[1]);var days=Math.floor((Date.now()-d.getTime())/864e5);var lab=m[1]+' '+m[2].slice(0,3)+' '+m[3];var ex=document.querySelector('.ea-meta .chk');if(ex){if(days>90){ex.textContent='Due for review: last checked '+lab+'. Check the official source before you act.';ex.classList.add('due');}return;}var h1=document.querySelector('main h1');if(!h1||document.querySelector('.chkd'))return;var p=document.createElement('p');p.className='chkd'+(days>90?' due':'');if(days>90){p.textContent='Due for review: last checked '+lab+'. Rules may have changed, so check the official source before you act.';}else{p.textContent='Checked against official sources on '+lab;}h1.insertAdjacentElement('afterend',p);}catch(e){}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(run,0)});else setTimeout(run,0);})();
 /* Install help: show the right steps for this phone, and a gentle reminder after a few visits. */
 (function(){try{var ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),android=/Android/.test(ua);var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true||/^android-app:/.test(document.referrer||'');var box=document.getElementById('forphone');if(box){var h='';if(standalone){h='<h2>You are already using the app</h2><p>AusSteps is open from your home screen. Nothing more to do.</p>';}else if(ios){h='<h2>On your iPhone or iPad</h2><ol><li>Open aussteps.com in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (the square with an arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>';}else if(android){h='<h2>On your Android phone</h2><p>Use the download button below, or in Chrome tap the menu (three dots) and choose <b>Install app</b> or <b>Add to Home screen</b>.</p>';}else{h='<h2>On this computer</h2><p>In Chrome or Edge, click the install icon in the address bar, or choose <b>Install AusSteps</b> from the browser menu. On your phone, open aussteps.com and follow the steps below.</p>';}box.innerHTML=h;box.hidden=false;}
-if(standalone||!(ios||android))return;var n=0;try{if(localStorage.getItem('ea_inst_no')||sessionStorage.getItem('ea_inst_seen'))return;var dd=JSON.parse(localStorage.getItem('ea_inst_days')||'[]'),td=new Date().toISOString().slice(0,10);if(dd.indexOf(td)<0){dd.push(td);dd=dd.slice(-5);localStorage.setItem('ea_inst_days',JSON.stringify(dd));}n=dd.length;}catch(e){return}if(n<3||box||/get-the-app\.html/.test(location.pathname))return;try{sessionStorage.setItem('ea_inst_seen','1')}catch(e){}
+if(standalone||!(ios||android))return;if(window.EA_consent&&window.EA_consent.need&&window.EA_consent.get()!=='yes')return;var n=0;try{if(localStorage.getItem('ea_inst_no')||sessionStorage.getItem('ea_inst_seen'))return;var dd=JSON.parse(localStorage.getItem('ea_inst_days')||'[]'),td=new Date().toISOString().slice(0,10);if(dd.indexOf(td)<0){dd.push(td);dd=dd.slice(-5);localStorage.setItem('ea_inst_days',JSON.stringify(dd));}n=dd.length;}catch(e){return}if(n<3||box||/get-the-app\.html/.test(location.pathname))return;try{sessionStorage.setItem('ea_inst_seen','1')}catch(e){}
 var bar=document.createElement('div');bar.className='instbar';bar.setAttribute('role','region');bar.setAttribute('aria-label','Add AusSteps to your phone');bar.innerHTML='<span>Add AusSteps to your home screen</span><a class="btn" href="get-the-app.html">How</a><button type="button" class="instno">Not now</button>';document.body.appendChild(bar);bar.querySelector('.instno').addEventListener('click',function(){try{localStorage.setItem('ea_inst_no','1')}catch(e){}bar.remove();});}catch(e){}})();
 /* Life Planner: under each saved reminder, link to where you renew or pay. */
 (function(){var ul=document.getElementById('rlist');if(!ul||!window.MutationObserver)return;var M=[[/rego/i,'Renew rego with your state','your-state.html'],[/licen[cs]e/i,'Renew your licence with your state','your-state.html'],[/passport/i,'Renew on passports.gov.au','https://www.passports.gov.au/'],[/visa/i,'Visas on Home Affairs','https://immi.homeaffairs.gov.au/'],[/medicare/i,'Medicare card help','medicare-australia-guide.html'],[/tax return/i,'How to lodge','lodge-tax-return-mytax-help.html'],[/electricity|gas bill/i,'Check your power bill','electricity-bill-checker.html'],[/phone|internet/i,'Find a cheaper plan','mobile-plans-compare.html'],[/insurance/i,'Compare insurance','insurance-directory-australia.html'],[/rent/i,'Renting help','renting-in-australia-find-apply.html'],[/enrol/i,'School enrolment','nsw-school-enrolment.html'],[/child care subsidy/i,'Child Care Subsidy','child-care-subsidy-3-day-guarantee.html'],[/doctor|dentist/i,'Find a GP','find-a-gp-bulk-billing.html'],[/zakat/i,'Zakat calculator','zakat-calculator-australia.html']];
