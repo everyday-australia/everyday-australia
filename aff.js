@@ -10,10 +10,21 @@ window.EA_AFF = {
   booking: '', // Booking.com affiliate link from Awin (full https link), used on travel and visiting pages
   // Awin: publisher ID and the advertisers that have APPROVED AusSteps. Links to an approved shop's own site become Awin tracking links by themselves.
   // Add a shop only after Awin shows it as approved: 'shop domain': advertiser ID (the number in the Awin advertiser page address).
+  rakuten: { id: 'e37iVn8cU70', shops: {
+    'ankersolix.com': 53552,        // Anker SOLIX: approved 14 Dec 2026
+    'cheapvuelos.com': 53915,       // Cheapvuelos: approved 14 Dec 2026
+    'cwsellors.co.uk': 54389,       // C.W.Sellors: approved 14 Dec 2026 (UK only)
+    'mdfskirtingworld.co.uk': 54182, // Skirting World: approved 14 Dec 2026 (UK only)
+    'wallpanelsworld.co.uk': 54276  // Walls Panels World: approved 14 Dec 2026 (UK only)
+  } },
   awin: { id: '3180913', shops: {
     // 'newcv.io': 0,          // NEWCV.IO resume builder: APPROVED 12 Dec 2026. Replace 0 with the advertiser ID from the Awin advertiser page address, then remove the // at the start
     'simbye.com': 107814,      // Simbye travel eSIMs: JOINED, confirmed by Simbye email 11 Dec 2026 (20% group; reader code AUSSTEPS15)
     'worldbusinessesforsale.com': 116725, // World Businesses for Sale: JOINED, advertiser ID given in their email 13 Dec 2026 (20% on paid selling plans; reader code AWN10)
+    'lycamobile.com.au': 128159, // Lyca Mobile AUS: approved on Awin 14 Dec 2026 (ID from the approval email)
+    'ottocast.com': 96499, // Ottocast: Awin invitation 12 Dec and check-in email 14 Dec 2026 (ID 96499); join status NOT confirmed in the Awin dashboard
+    'bluettipower.com.au': 32271, // BLUETTI AU: approved on Awin 14 Dec 2026 (ID from the Awin advertiser page)
+    'au.giraffetools.com': 76248, // Giraffe Tools: approved on Awin 14 Dec 2026 (ID from the Awin advertiser page)
     'willandbear.com': 119813, // Will & Bear hats: JOINED, Awin welcome email 12 Dec 2026 (ID from their tracking link)
     // 'wondershare.com': 0,   // Wondershare: JOINED 12 Dec 2026. Put the Awin advertiser ID in place of 0 and remove the // to switch on tracking
     // 'aliexpress.com': 0,    // AliExpress AU: JOINED 13 Dec 2026. Same: needs the Awin advertiser ID
@@ -38,6 +49,15 @@ window.EA_AFF = {
     var host = u.hostname.replace(/^www\./, ''), mid = WS[host] || WS[host.split('.').slice(-3).join('.')];
     if (!mid || /awin1\.com$/.test(u.hostname)) return;
     a.href = 'https://www.awin1.com/cread.php?awinmid=' + mid + '&awinaffid=' + W.id + '&ued=' + encodeURIComponent(u.toString());
+    a.rel = 'sponsored nofollow noopener'; on = true;
+  });
+  // Rakuten Advertising: publisher ID and approved shops (host -> advertiser MID). Approved 14 Dec 2026.
+  var R = A.rakuten || {}, RS = R.shops || {};
+  if (R.id && Object.keys(RS).length) document.querySelectorAll('a[href^="https://"]').forEach(function (a) {
+    var u; try { u = new URL(a.href); } catch (e) { return; }
+    var host = u.hostname.replace(/^www\./, ''), mid = RS[host];
+    if (!mid || /linksynergy\.com$/.test(u.hostname)) return;
+    a.href = 'https://click.linksynergy.com/deeplink?id=' + encodeURIComponent(R.id) + '&mid=' + mid + '&murl=' + encodeURIComponent(u.toString());
     a.rel = 'sponsored nofollow noopener'; on = true;
   });
   var P = A.partners || {};

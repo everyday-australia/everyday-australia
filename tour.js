@@ -50,15 +50,26 @@
     if (L3) { L3.stop(); L3 = null; }
     var old = box.querySelector('.tg3dwrap'); if (old) old.remove();
     var cv = document.createElement('canvas'), gl = null;
-    try { gl = cv.getContext('webgl', { antialias: true, alpha: false }); } catch (e) { }
-    if (!gl) return;
-    var big = src.replace(/\/\d+px-/, '/960px-'), img = new Image(), tried = false;
+    try { gl = cv.getContext('webgl', { antialias: true, alpha: false }) || cv.getContext('experimental-webgl'); } catch (e) { }
+    var big = src.replace(/\/\d+px-/, '/960px-'), img = new Image(), tried = 0;
+    function fail() { var w = box.querySelector('.tg3dwrap'); if (w) w.remove(); box.classList.remove('has3d'); flat(); }
+    /* No WebGL, or the photo cannot be read for 3D: the flat photo still tilts when you drag it, and a note says so. */
+    function flat() {
+      var im = box.querySelector('img'); if (!im || box.querySelector('.tgflat')) return; im.style.display = 'block';
+      var note = document.createElement('span'); note.className = 'tg3dtip tgflat'; note.textContent = 'Drag the photo to tilt it'; box.appendChild(note);
+      var d = null; box.style.perspective = '700px'; im.style.transition = 'transform .15s'; im.style.touchAction = 'pan-y';
+      im.addEventListener('pointerdown', function (e) { d = { x: e.clientX, y: e.clientY }; note.hidden = true; });
+      im.addEventListener('pointermove', function (e) { if (!d) return; var ry = Math.max(-14, Math.min(14, (e.clientX - d.x) / 8)), rx = Math.max(-10, Math.min(10, -(e.clientY - d.y) / 12)); im.style.transform = 'rotateY(' + ry + 'deg) rotateX(' + rx + 'deg) scale(1.08)'; });
+      var u = function () { d = null; im.style.transform = ''; }; im.addEventListener('pointerup', u); im.addEventListener('pointercancel', u); im.addEventListener('pointerleave', u);
+    }
+    if (!gl) { flat(); return; }
     img.crossOrigin = 'anonymous';
-    img.onerror = function () { if (!tried && big !== src) { tried = true; img.src = src; } };
-    img.onload = function () { try { start(); } catch (e) { var w = box.querySelector('.tg3dwrap'); if (w) w.remove(); } };
-    img.src = big;
+    /* The header photo was loaded without CORS, and the browser may reuse that cached copy and refuse it here, so retries add a harmless query to get a fresh copy. */
+    img.onerror = function () { tried++; if (tried === 1 && big !== src) img.src = src + (src.indexOf('?') < 0 ? '?3d=1' : '&3d=1'); else if (tried === 2) img.src = src.replace(/\/\d+px-/, '/500px-') + '?3d=2'; else fail(); };
+    img.onload = function () { try { start(); } catch (e) { fail(); } };
+    img.src = big + (big === src ? '?3d=0' : '');
     function start() {
-      var N = 56, W = img.naturalWidth, H = img.naturalHeight; if (!W || !H) return;
+      var N = 56, W = img.naturalWidth, H = img.naturalHeight; if (!W || !H) { fail(); return; }
       var s = document.createElement('canvas'); s.width = s.height = N + 1; var x2 = s.getContext('2d'); x2.drawImage(img, 0, 0, N + 1, N + 1);
       var px = x2.getImageData(0, 0, N + 1, N + 1).data, D = new Float32Array((N + 1) * (N + 1)), i, j, k;
       for (j = 0; j <= N; j++) for (i = 0; i <= N; i++) {
