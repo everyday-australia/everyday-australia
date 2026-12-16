@@ -1,6 +1,6 @@
 /* Handy picks for each page (affiliate-ready).
    Every link is a plain Amazon Australia search, not a single product, so there are no prices to go stale.
-   When LittleGumTree adds its Amazon Associates ID in aff.js (window.EA_AFF.amazon), every link gets its tag
+   When Kite Nest adds its Amazon Associates ID in aff.js (window.EA_AFF.amazon), every link gets its tag
    and the commission notice switches on by itself. Halal only: no alcohol, pork, gambling, interest-based
    finance or buy now pay later. Each pick was chosen for the page it sits on. */
 (function () {
@@ -69,7 +69,7 @@
       ['Stationery set', 'school stationery set', 'Pens, highlighters and rulers in one pack.'],
       ['Small whiteboard', 'small whiteboard', 'Good for revision and planning.'],
       ['Headphones', 'over ear headphones', 'Block out noise while studying.']]],
-    support: ['Support LittleGumTree for free: popular picks', [
+    support: ['Support Kite Nest for free: popular picks', [
       ['School backpack', 'kids school backpack', 'School goes back in late January.'],
       ['Power bank', 'power bank', 'Keeps your phone going all day out.'],
       ['Insulated water bottle', 'insulated water bottle', 'Stays cold on hot summer days.'],
@@ -154,7 +154,7 @@
   document.querySelectorAll('[data-picks]').forEach(function (box) {
     var d = P[box.getAttribute('data-picks')]; if (!d) return;
     var k = box.getAttribute('data-picks'), im = IMG[k], n = 0;
-    var h = (im ? '<div class="pkhero"><img src="ph/' + im + '-l.webp" alt="" loading="lazy" decoding="async"></div>' : '') + '<h2>' + d[0] + '</h2>' + ((tag || ebay) ? '<p class="affdisc pkad"><span class="adtag">Ad</span> Shop links below are affiliate links: LittleGumTree may earn a small commission at no extra cost to you. As an Amazon Associate, LittleGumTree earns from qualifying purchases.</p>' : '') + '<ul class="pkcar">';
+    var h = (im ? '<div class="pkhero"><img src="ph/' + im + '-l.webp" alt="" loading="lazy" decoding="async"></div>' : '') + '<h2>' + d[0] + '</h2>' + ((tag || ebay) ? '<p class="affdisc pkad"><span class="adtag">Ad</span> Shop links below are affiliate links: Kite Nest may earn a small commission at no extra cost to you. As an Amazon Associate, Kite Nest earns from qualifying purchases.</p>' : '') + '<ul class="pkcar">';
     d[1].forEach(function (it) {
       var u = 'https://www.amazon.com.au/s?k=' + encodeURIComponent(it[1]).replace(/%20/g, '+') + (tag ? '&tag=' + encodeURIComponent(tag) : '');
       var e = 'https://www.ebay.com.au/sch/i.html?_nkw=' + encodeURIComponent(it[1]).replace(/%20/g, '+') + (ebay ? '&mkcid=1&mkrid=705-53470-19255-0&siteid=15&campid=' + encodeURIComponent(ebay) + '&toolid=10001&mkevt=1' : '');

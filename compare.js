@@ -1,4 +1,4 @@
-/* LittleGumTree: Compare A vs B */
+/* Kite Nest: Compare A vs B */
 (function () {
   var d = document;
   function $(id) { return d.getElementById(id); }

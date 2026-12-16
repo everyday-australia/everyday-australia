@@ -1,4 +1,4 @@
-/* LittleGumTree: shopping list, meal planner and price book. Saved only on this device. */
+/* Kite Nest: shopping list, meal planner and price book. Saved only on this device. */
 (function () {
   'use strict';
   var d = document;

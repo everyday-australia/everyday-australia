@@ -1,4 +1,4 @@
-/* LittleGumTree sky: the page colours follow the time of day (dawn, day, dusk, night), and the home page shows
+/* Kite Nest sky: the page colours follow the time of day (dawn, day, dusk, night), and the home page shows
    the time, temperature, feels like, UV with sun advice, wind and rain for the visitor's capital city.
    Weather comes from our own /weather function (MET Norway data, CC BY 4.0), cached for 30 minutes. */
 (function () {

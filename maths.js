@@ -1,4 +1,4 @@
-/* LittleGumTree maths helper: step-by-step answers for school maths.
+/* Kite Nest maths helper: step-by-step answers for school maths.
    Everything runs on the device. Exact fractions (no rounding errors) using whole-number arithmetic.
    Handles: sums with brackets, powers, fractions and percentages; equations with one letter (linear);
    quadratic equations. Anything else gets a plain "cannot do this yet" message, never a guess. */

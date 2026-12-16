@@ -1,4 +1,4 @@
-/* LittleGumTree: resume builder and job application tracker. Saved only on this device. */
+/* Kite Nest: resume builder and job application tracker. Saved only on this device. */
 (function () {
   'use strict';
   var d = document, root = d.getElementById('jobtool'); if (!root) return;

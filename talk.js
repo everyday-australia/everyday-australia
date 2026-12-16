@@ -1,4 +1,4 @@
-/* LittleGumTree: Talk mode for the Ask page (any language, hands-light voice) */
+/* Kite Nest: Talk mode for the Ask page (any language, hands-light voice) */
 (function () {
   var d = document, f = d.getElementById('askf'), q = d.getElementById('askq'), out = d.getElementById('askout');
   if (!f || !q || !out) return;
@@ -6,7 +6,7 @@
   function el(t, c, x) { var e = d.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
   var LANGS = [['', 'Any language (auto)'], ['en-AU', 'English'], ['bn-BD', 'বাংলা Bengali'], ['ar-SA', 'العربية Arabic'], ['ur-PK', 'اردو Urdu'], ['hi-IN', 'हिन्दी Hindi'], ['pa-IN', 'ਪੰਜਾਬੀ Punjabi'], ['ta-IN', 'தமிழ் Tamil'], ['ne-NP', 'नेपाली Nepali'], ['zh-CN', '中文 Chinese'], ['vi-VN', 'Tiếng Việt Vietnamese'], ['id-ID', 'Bahasa Indonesia'], ['ms-MY', 'Bahasa Melayu'], ['tr-TR', 'Türkçe Turkish'], ['fa-IR', 'فارسی Persian'], ['so-SO', 'Soomaali Somali'], ['fil-PH', 'Filipino'], ['ko-KR', '한국어 Korean'], ['ja-JP', '日本語 Japanese'], ['el-GR', 'Ελληνικά Greek'], ['it-IT', 'Italiano'], ['es-ES', 'Español'], ['fr-FR', 'Français']];
   var panel = el('section', 'talk'); panel.setAttribute('aria-label', 'Talk to the helper');
-  panel.appendChild(el('h2', null, 'Talk to LittleGumTree'));
+  panel.appendChild(el('h2', null, 'Talk to Kite Nest'));
   panel.appendChild(el('p', 'mut', 'Tap the button and speak in your own language. You see what you said, then the reply appears below it and is read aloud in the same language. Say "next step" to hear the steps one by one, "take me to" a page, or "directions to" a place.'));
   var row = el('div', 'talkrow');
   var lab = el('label', 'sr', 'Language'); lab.htmlFor = 'talklang';
@@ -32,11 +32,11 @@
     list.forEach(function (v) { var l = (v.lang || '').replace('_', '-'), nm = v.name.replace(/\s+-\s+.*$/, '').replace(/^(Microsoft|Google|Apple)\s+/, ''); vs.appendChild(new Option(nm + ' (' + (ACC[l.toLowerCase()] || l) + ')', v.voiceURI)); });
     vs.value = cur; if (vs.value !== cur) vs.value = ''; vd.hidden = !list.length;
   }
-  var SAMPLE = { bn: 'হ্যালো, আমি আপনার LittleGumTree সহায়ক। আজ কীভাবে সাহায্য করতে পারি?', hi: 'नमस्ते, मैं आपका LittleGumTree सहायक हूँ। आज मैं आपकी कैसे मदद करूँ?', ar: 'مرحبا، أنا مساعدك في LittleGumTree. كيف أساعدك اليوم؟' };
+  var SAMPLE = { bn: 'হ্যালো, আমি আপনার Kite Nest সহায়ক। আজ কীভাবে সাহায্য করতে পারি?', hi: 'नमस्ते, मैं आपका Kite Nest सहायक हूँ। आज मैं आपकी कैसे मदद करूँ?', ar: 'مرحبا، أنا مساعدك في Kite Nest. كيف أساعدك اليوم؟' };
   vs.addEventListener('change', function () { try { if (vs.value) localStorage.setItem('ea_voice', vs.value); else localStorage.removeItem('ea_voice'); } catch (e) { } });
   rs.addEventListener('change', function () { try { localStorage.setItem('ea_vrate', rs.value); } catch (e) { } });
   tb.addEventListener('click', function () {
-    try { var lg = sel.value || 'en-AU', u = new SpeechSynthesisUtterance(SAMPLE[lg.split('-')[0]] || 'Hi, I am your LittleGumTree helper. How can I help you today?'); speechSynthesis.cancel(); if (window.EA_voice) EA_voice.apply(u, lg); speechSynthesis.speak(u); } catch (e) { }
+    try { var lg = sel.value || 'en-AU', u = new SpeechSynthesisUtterance(SAMPLE[lg.split('-')[0]] || 'Hi, I am your Kite Nest helper. How can I help you today?'); speechSynthesis.cancel(); if (window.EA_voice) EA_voice.apply(u, lg); speechSynthesis.speak(u); } catch (e) { }
   });
   sel.addEventListener('change', fillVoices);
   try { speechSynthesis.addEventListener('voiceschanged', fillVoices); } catch (e) { }
@@ -45,7 +45,7 @@
   var log = el('div', 'talklog'); log.setAttribute('aria-live', 'polite'); log.hidden = true; panel.appendChild(log);
   function bubble(who, text, link) {
     log.hidden = false; var b = el('div', 'tmsg ' + (who === 'you' ? 'tyou' : 'tbot'));
-    b.appendChild(el('span', 'twho', who === 'you' ? 'You said' : 'LittleGumTree replied'));
+    b.appendChild(el('span', 'twho', who === 'you' ? 'You said' : 'Kite Nest replied'));
     var p = el('p', null, text); if (sel.value) p.lang = sel.value.split('-')[0]; b.appendChild(p);
     if (link) { var a = el('a', null, link[0]); a.href = link[1]; b.appendChild(a); }
     log.appendChild(b); b.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return b;
@@ -76,7 +76,7 @@
       r.onstart = function () { listening = true; btn.textContent = '■ Stop'; btn.classList.add('on'); st.textContent = 'Listening... speak now'; };
       var heard = '', gotErr = false; r.onresult = function (e) { var t = ''; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; heard = t; st.textContent = 'Heard: ' + t; if (e.results[e.results.length - 1].isFinal) buf = t; };
       r.onend = function () { listening = false; btn.textContent = 'Tap to talk'; btn.classList.remove('on'); var t = (buf || heard).trim(); buf = ''; heard = ''; if (t) handle(t); else { conv = false; if (!gotErr) st.textContent = 'I did not hear anything. Tap the button, wait for "Listening...", then speak clearly. You can also type below.'; } };
-      r.onerror = function (ev) { gotErr = true; conv = false; var c = ev && ev.error; st.textContent = c === 'not-allowed' || c === 'service-not-allowed' ? 'The microphone is blocked for LittleGumTree. Allow it: tap the lock or settings icon next to the web address (or your phone settings for the app), turn Microphone on, then try again.' : c === 'no-speech' ? 'I did not hear anything. Tap the button and speak a little louder, or type below.' : c === 'audio-capture' ? 'No microphone was found. Check your microphone, or type below.' : c === 'network' ? 'Voice needs an internet connection. Check your connection, or type below.' : 'Could not hear that. Tap and try again, or type below.'; };
+      r.onerror = function (ev) { gotErr = true; conv = false; var c = ev && ev.error; st.textContent = c === 'not-allowed' || c === 'service-not-allowed' ? 'The microphone is blocked for Kite Nest. Allow it: tap the lock or settings icon next to the web address (or your phone settings for the app), turn Microphone on, then try again.' : c === 'no-speech' ? 'I did not hear anything. Tap the button and speak a little louder, or type below.' : c === 'audio-capture' ? 'No microphone was found. Check your microphone, or type below.' : c === 'network' ? 'Voice needs an internet connection. Check your connection, or type below.' : 'Could not hear that. Tap and try again, or type below.'; };
       r.start();
     } catch (e) { conv = false; st.textContent = 'Voice input could not start. Please type instead.'; }
   }

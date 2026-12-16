@@ -1,4 +1,4 @@
-/* LittleGumTree: Life moments. Adds "Save to My checklists" to each journey. Saved only on this device. */
+/* Kite Nest: Life moments. Adds "Save to My checklists" to each journey. Saved only on this device. */
 (function () {
   var d = document;
   d.querySelectorAll('section.journey').forEach(function (s) {

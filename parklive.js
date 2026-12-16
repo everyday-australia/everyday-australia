@@ -1,4 +1,4 @@
-/* LittleGumTree: free on-street parking bays in central Melbourne, from City of Melbourne open data (CC BY).
+/* Kite Nest: free on-street parking bays in central Melbourne, from City of Melbourne open data (CC BY).
    Tap the map (or use your location) to list bays whose in-ground sensor reports no car. Data can be late or wrong: the sign on the street is the rule. */
 (function () {
   var d = document, box = d.getElementById('plmap'); if (!box) return;

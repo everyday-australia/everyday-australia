@@ -1,4 +1,4 @@
-/* LittleGumTree: pet tools. Food safety checker, pet cost calculator, pet profiles with care reminders (.ics).
+/* Kite Nest: pet tools. Food safety checker, pet cost calculator, pet profiles with care reminders (.ics).
    Everything is saved on this device only. Food list from RSPCA Australia, Agriculture Victoria and RSPCA NSW guidance. */
 (function () {
   'use strict';
@@ -146,7 +146,7 @@
       });
     }
     function cal(p) {
-      var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LittleGumTree//Pets//EN'], now = new Date(), stamp = now.toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', any = false;
+      var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Kite Nest//Pets//EN'], now = new Date(), stamp = now.toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', any = false;
       JOBS.forEach(function (j) {
         var due = p.due[j[0]]; if (!due) return; any = true;
         var dt = due.replace(/-/g, ''), rr = j[2] >= 365 ? 'FREQ=YEARLY' : 'FREQ=DAILY;INTERVAL=' + j[2];

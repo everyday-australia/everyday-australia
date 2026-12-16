@@ -1,4 +1,4 @@
-/* LittleGumTree travel page v3: pick a state by name or on the map, then see that state alone:
+/* Kite Nest travel page v3: pick a state by name or on the map, then see that state alone:
    its photo, its own map with numbered pins, and its places. Trip ideas filter by length. */
 (function () {
   var d = document, view = d.getElementById('tgview'); if (!view) return;

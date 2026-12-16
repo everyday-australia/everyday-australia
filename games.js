@@ -1,4 +1,4 @@
-// LittleGumTree games: skill games only (no gambling, no chance-based purchases, no ads).
+// Kite Nest games: skill games only (no gambling, no chance-based purchases, no ads).
 (function(){
 const root=document.getElementById('game'); if(!root) return;
 const G=root.dataset.g;

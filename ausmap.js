@@ -1,4 +1,4 @@
-/* LittleGumTree travel overview map: tap a state to see its photo, capital, local time and top places.
+/* Kite Nest travel overview map: tap a state to see its photo, capital, local time and top places.
    The map tilts gently with the pointer. No data leaves the device. */
 (function () {
   'use strict';

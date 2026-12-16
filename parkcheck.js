@@ -1,4 +1,4 @@
-/* LittleGumTree: "Can I park here now?" Copy what the sign says and get a plain answer for the time on your phone. A guide only: the sign on the street is the rule. */
+/* Kite Nest: "Can I park here now?" Copy what the sign says and get a plain answer for the time on your phone. A guide only: the sign on the street is the rule. */
 (function () {
   var d = document, f = d.getElementById('pkc'); if (!f) return;
   var $ = function (id) { return d.getElementById(id); }, ans = $('pkans'), sign = $('pksign');

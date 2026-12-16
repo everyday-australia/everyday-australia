@@ -1,4 +1,4 @@
-/* LittleGumTree certification toolkit: readiness check, NCR with 5 Whys, risk matrix, supplier scorecard. Everything stays on this device. */
+/* Kite Nest certification toolkit: readiness check, NCR with 5 Whys, risk matrix, supplier scorecard. Everything stays on this device. */
 (function () {
   var D = document, $ = function (i) { return D.getElementById(i); }, DATA = window.ISO_DATA;
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }

@@ -3,7 +3,7 @@
 
 Scans every page of the site for links to .gov.au websites and writes one
 row per government website: its name (the link text used most often on the
-site), its address, and the LittleGumTree pages that use it. The list sits between
+site), its address, and the Kite Nest pages that use it. The list sits between
 the <!--SRC:all--> and <!--/SRC:all--> markers, so the hand-written intro
 above it stays as it is. Run from the site root: python3 tools/gen_official_sources.py
 """
@@ -186,8 +186,8 @@ for key in pages:
     groups[jurisdiction(key)].append(key)
 
 total = len(pages)
-out = [f'<!--SRC:all--><h2 id="all-sources">Every government source used in LittleGumTree ({total} websites)</h2>',
-       '<p class="note">This list is made from the links in every LittleGumTree page, so it covers every piece of '
+out = [f'<!--SRC:all--><h2 id="all-sources">Every government source used in Kite Nest ({total} websites)</h2>',
+       '<p class="note">This list is made from the links in every Kite Nest page, so it covers every piece of '
        'government information in the app. Tap a website to open it, or tap a page to see the guide that uses it.</p>']
 order = [('au', 'Australian Government')] + STATES
 for code, name in order:
@@ -196,7 +196,7 @@ for code, name in order:
         continue
     out.append(f'<h3>{name} ({len(keys)})</h3>')
     out.append('<div class="scroll src-stack"><table class="rates"><thead><tr><th scope="col">Official source</th>'
-               '<th scope="col">Used on these LittleGumTree pages</th></tr></thead><tbody>')
+               '<th scope="col">Used on these Kite Nest pages</th></tr></thead><tbody>')
     out.extend(row(k) for k in keys)
     out.append('</tbody></table></div>')
 out.append('<!--/SRC:all-->')
