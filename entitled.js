@@ -1,4 +1,4 @@
-/* Sleepy Possum: What help could I get? Runs on your device only. Shows official links, never amounts. */
+/* Lamplight: What help could I get? Runs on your device only. Shows official links, never amounts. */
 (function () {
   var d = document, SA = 'https://www.servicesaustralia.gov.au';
   function $(id) { return d.getElementById(id); }

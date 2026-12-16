@@ -1,4 +1,4 @@
-// Netlify Function: Sleepy Possum daily exchange rates from the Australian dollar (mid-market, for the Send money page).
+// Netlify Function: Lamplight daily exchange rates from the Australian dollar (mid-market, for the Send money page).
 // Fetches the free open endpoint of ExchangeRate-API at most once every 6 hours and keeps the answer in Netlify Blobs.
 // Nothing about the visitor is sent or stored. The page shows the required credit link.
 import { getStore } from '@netlify/blobs';

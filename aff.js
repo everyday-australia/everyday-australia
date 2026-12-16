@@ -1,6 +1,6 @@
-/* Affiliate settings for Sleepy Possum.
+/* Affiliate settings for Lamplight.
    Empty = plain shop links, no commission, no disclosure shown.
-   When Sleepy Possum joins a program, put its own ID here (for example amazon: 'everydayau-22') and the
+   When Lamplight joins a program, put its own ID here (for example amazon: 'everydayau-22') and the
    links and the disclosure switch on by themselves. Halal products only: no alcohol, pork, gambling,
    interest-based finance or buy now pay later. */
 window.EA_AFF = {
@@ -8,7 +8,7 @@ window.EA_AFF = {
   ebay: '5339266259',    // eBay Partner Network campaign ID (numbers only), from partner.ebay.com
   wise: '',    // Wise affiliate link from Partnerize (full https link), used on the Send money overseas page
   booking: '', // Booking.com affiliate link from Awin (full https link), used on travel and visiting pages
-  // Awin: publisher ID and the advertisers that have APPROVED Sleepy Possum. Links to an approved shop's own site become Awin tracking links by themselves.
+  // Awin: publisher ID and the advertisers that have APPROVED Lamplight. Links to an approved shop's own site become Awin tracking links by themselves.
   // Add a shop only after Awin shows it as approved: 'shop domain': advertiser ID (the number in the Awin advertiser page address).
   rakuten: { id: 'e37iVn8cU70', shops: {
     'ankersolix.com': 53552,        // Anker SOLIX: approved 14 Dec 2026
@@ -110,7 +110,7 @@ window.EA_AFF = {
     var main = document.querySelector('main') || document.body;
     if (!before) {
       var p = document.createElement('p'); p.className = 'note affdisc afftop';
-      p.textContent = 'Some shop links on this page are affiliate links' + (T.length <= 12 ? ', marked Ad' : '') + '. If you buy through them, Sleepy Possum may earn a small commission at no extra cost to you. As an Amazon Associate, Sleepy Possum earns from qualifying purchases. It never changes what we list.';
+      p.textContent = 'Some shop links on this page are affiliate links' + (T.length <= 12 ? ', marked Ad' : '') + '. If you buy through them, Lamplight may earn a small commission at no extra cost to you. As an Amazon Associate, Lamplight earns from qualifying purchases. It never changes what we list.';
       var at = main.querySelector('.hero') || main.querySelector('h1');
       if (at && at.parentNode) at.insertAdjacentElement('afterend', p); else main.insertBefore(p, main.firstChild);
       ds.push(p);
@@ -118,7 +118,7 @@ window.EA_AFF = {
     ds.forEach(function (x) { if (x.querySelector('.adtag')) return; var t = document.createElement('span'); t.className = 'adtag'; t.textContent = 'Ad'; x.insertBefore(document.createTextNode(' '), x.firstChild); x.insertBefore(t, x.firstChild); });
     if (T.length <= 12) T.forEach(function (a) {
       if (a.querySelector('.adtag')) return;
-      var t = document.createElement('span'); t.className = 'adtag'; t.textContent = 'Ad'; t.setAttribute('title', 'Affiliate link: Sleepy Possum may earn a commission');
+      var t = document.createElement('span'); t.className = 'adtag'; t.textContent = 'Ad'; t.setAttribute('title', 'Affiliate link: Lamplight may earn a commission');
       a.insertBefore(document.createTextNode(' '), a.firstChild); a.insertBefore(t, a.firstChild);
     });
   }

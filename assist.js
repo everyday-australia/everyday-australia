@@ -1,4 +1,4 @@
-/* Sleepy Possum assistant layout for the Ask page: greeting, "Things I can do" cards, chat bubbles,
+/* Lamplight assistant layout for the Ask page: greeting, "Things I can do" cards, chat bubbles,
    and a message bar fixed at the bottom with the mic (two-way voice) and Send. Works with app.js and talk.js. */
 (function () {
   var d = document, f = d.getElementById('askf'), q = d.getElementById('askq'), out = d.getElementById('askout');

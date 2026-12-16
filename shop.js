@@ -1,4 +1,4 @@
-/* Sleepy Possum: shopping list, meal planner and price book. Saved only on this device. */
+/* Lamplight: shopping list, meal planner and price book. Saved only on this device. */
 (function () {
   'use strict';
   var d = document;

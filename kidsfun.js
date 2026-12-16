@@ -1,4 +1,4 @@
-/* Sleepy Possum kids pages: playful theme, animal of the day, jokes, move challenges, and state picks in the Grown-ups corner. */
+/* Lamplight kids pages: playful theme, animal of the day, jokes, move challenges, and state picks in the Grown-ups corner. */
 (function () {
   var d = document; d.body.classList.add('kidtheme');
   var day = Math.floor(Date.now() / 864e5);

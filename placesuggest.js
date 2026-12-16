@@ -1,4 +1,4 @@
-/* Sleepy Possum: type-ahead place and address suggestions (Australia only), like a map app.
+/* Lamplight: type-ahead place and address suggestions (Australia only), like a map app.
    Uses Photon by komoot (OpenStreetMap data), which allows search-as-you-type. Nominatim is still used when someone presses Search. */
 (function () {
   'use strict';

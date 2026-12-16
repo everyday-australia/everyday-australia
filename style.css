@@ -1088,7 +1088,7 @@ main nav.toc a{white-space:normal;display:flex;align-items:flex-end;min-height:6
 main nav.toc a:hover{filter:brightness(1.12)}
 main nav.toc a:focus-visible{outline:3px solid var(--brand-solid);outline-offset:3px}
 @media(max-width:760px){main nav.toc{grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* Ask: quick answers from Sleepy Possum pages when the AI service is not switched on */
+/* Ask: quick answers from Lamplight pages when the AI service is not switched on */
 .aiqtitle{font-weight:800;font-size:18px;margin:0 0 8px}
 .aiqa{border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-left:5px solid var(--brand-solid);border-radius:14px;padding:12px 14px;margin:0 0 10px;background:var(--field)}
 .aiqa.top{border-left-width:7px}
@@ -1658,7 +1658,7 @@ html.pro .sec-grp h2{text-transform:none!important;letter-spacing:0!important;fo
 .dbar{flex:1 0 100%;height:6px;border-radius:6px;background:color-mix(in srgb,currentColor 12%,transparent);overflow:hidden}.dbar i{display:block;height:100%;background:var(--pro)}
 .dmore{font-weight:600}
 @media (max-width:760px){.dgrid{grid-template-columns:1fr}}
-/* Sleepy Possum Save */
+/* Lamplight Save */
 .savegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:8px 0 22px}
 .savelist{list-style:none;margin:6px 0 0;padding:0}.savelist li{padding:9px 0;border-top:1px solid color-mix(in srgb,currentColor 10%,transparent)}
 .savelist a{display:flex;flex-direction:column;gap:2px;text-decoration:none}.savelist a b{color:var(--pro);font-size:16.5px}.savelist a:hover b{text-decoration:underline}.savelist a span{font-size:14.5px;opacity:.85;color:CanvasText}

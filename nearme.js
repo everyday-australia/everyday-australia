@@ -257,7 +257,7 @@ function bookBox(place) {
     '<p class="mut">Not sure if you need a GP today? The free healthdirect line 1800 022 222 has nurses 24 hours a day. In an emergency call 000.</p></section>';
 }
 
-/* Questions typed here also get an answer from the Sleepy Possum helper (the same one as the Ask page). */
+/* Questions typed here also get an answer from the Lamplight helper (the same one as the Ask page). */
 let aiLast = null;
 function aiHelp(question, place) {
   if (window.EA_privateInfo && window.EA_privateInfo(question)) return Promise.resolve({err: 'private'});
@@ -327,7 +327,7 @@ $('nform').addEventListener('submit', async e => {
   }
   if (others.length) $('nres').insertAdjacentHTML('afterbegin', '<p class="nother">Did you mean another ' + esc(others[0].replace(/ \S+$/, '')) + '? ' + others.map(o => '<button type="button" class="aibtn nalt" data-p="' + esc(o) + '">' + esc(o) + '</button>').join(' ') + '</p>');
   if (extra) $('nres').insertAdjacentHTML('afterbegin', extra);
-  if (aiP) $('nres').insertAdjacentHTML('afterbegin', '<section class="ncat nai" id="nai"><h2>Sleepy Possum helper</h2><div class="naians" aria-live="polite"><p class="mut">Thinking about your question…</p></div></section>'), aiP.then(showAi);
+  if (aiP) $('nres').insertAdjacentHTML('afterbegin', '<section class="ncat nai" id="nai"><h2>Lamplight helper</h2><div class="naians" aria-live="polite"><p class="mut">Thinking about your question…</p></div></section>'), aiP.then(showAi);
 });
 $('locate').addEventListener('click', () => {
   gmPlace = ''; gmBar('');
@@ -381,7 +381,7 @@ if (fbox) {
       out.innerHTML = alertTxt + '<ul class="nlist">' + j.results.map(s => '<li><div><b>' + esc(s.name) + '</b> <span class="dist">' + Number(s.price).toFixed(1) + ' c/L</span><br><span class="mut">' + esc(s.address) + (s.updated ? ' · updated ' + esc(s.updated) : '') + '</span></div>' +
         (s.lat ? '<div class="nact"><a href="https://www.google.com/maps/dir/?api=1&destination=' + s.lat + ',' + s.lng + '" rel="noopener">Directions</a></div>' : '') + '</li>').join('') + '</ul><p class="mut">Prices from the NSW Government FuelCheck service.</p>';
     } catch (e) {
-      out.innerHTML = '<div class="fuelnone" role="status"><b>Live prices are not available on Sleepy Possum yet.</b><p>Your state\'s free official fuel price service shows today\'s cheapest fuel near you:</p><div class="airow"><a class="aibtn" href="https://www.fuelcheck.nsw.gov.au/" rel="noopener" target="_blank">NSW FuelCheck \u2197</a><a class="aibtn" href="https://www.fuelwatch.wa.gov.au/" rel="noopener" target="_blank">WA FuelWatch \u2197</a><a class="aibtn" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('petrol station near ' + ($('place').value.trim() || 'me')) + '" rel="noopener" target="_blank">Petrol stations on Google Maps \u2197</a></div></div>';
+      out.innerHTML = '<div class="fuelnone" role="status"><b>Live prices are not available on Lamplight yet.</b><p>Your state\'s free official fuel price service shows today\'s cheapest fuel near you:</p><div class="airow"><a class="aibtn" href="https://www.fuelcheck.nsw.gov.au/" rel="noopener" target="_blank">NSW FuelCheck \u2197</a><a class="aibtn" href="https://www.fuelwatch.wa.gov.au/" rel="noopener" target="_blank">WA FuelWatch \u2197</a><a class="aibtn" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('petrol station near ' + ($('place').value.trim() || 'me')) + '" rel="noopener" target="_blank">Petrol stations on Google Maps \u2197</a></div></div>';
       out.scrollIntoView({behavior: 'smooth', block: 'nearest'});
     }
   });

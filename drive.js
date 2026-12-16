@@ -1,4 +1,4 @@
-/* Sleepy Possum: find driving schools near you (opens Google Maps search). Nothing is stored except your suburb on this device. */
+/* Lamplight: find driving schools near you (opens Google Maps search). Nothing is stored except your suburb on this device. */
 (function () {
   var d = document;
   function $(id) { return d.getElementById(id); }

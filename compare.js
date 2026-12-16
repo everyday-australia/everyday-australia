@@ -1,4 +1,4 @@
-/* Sleepy Possum: Compare A vs B */
+/* Lamplight: Compare A vs B */
 (function () {
   var d = document;
   function $(id) { return d.getElementById(id); }

@@ -1,6 +1,6 @@
 {
- "name": "Sleepy Possum",
- "short_name": "Sleepy Possum",
+ "name": "Lamplight",
+ "short_name": "Lamplight",
  "start_url": "index.html",
  "scope": "./",
  "display": "standalone",

@@ -1,4 +1,4 @@
-/* Sleepy Possum Deals v2: live sale countdown, category photo doors, deal checker, shopper quiz, best time to buy, and bigger Amazon/eBay results. Links only: no prices are copied from any store. */
+/* Lamplight Deals v2: live sale countdown, category photo doors, deal checker, shopper quiz, best time to buy, and bigger Amazon/eBay results. Links only: no prices are copied from any store. */
 (function () {
   var D = document, $ = function (i) { return D.getElementById(i); };
   function el(t, c, h) { var e = D.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; }
@@ -18,7 +18,7 @@
       var w = v.toLowerCase().split(/\s+/).filter(function (x) { return x.length > 2; }), hits = [];
       IDX.forEach(function (p) { var t = ' ' + (p.t || '').toLowerCase(), all = t + ' ' + (p.d || '').toLowerCase(), s = 0; var okAll = w.length > 0; w.forEach(function (x) { if (t.indexOf(' ' + x) >= 0) s += 3; else okAll = false; }); if (okAll && p.u !== 'deals.html') hits.push([s, p]); });
       hits.sort(function (a, b) { return b[0] - a[0]; });
-      return hits.length ? '<div class="dz-guides"><b>Helpful on Sleepy Possum</b>' + hits.slice(0, 4).map(function (h) { return '<a href="' + esc(h[1].u) + '">' + esc(h[1].t) + '</a>'; }).join('') + '</div>' : '';
+      return hits.length ? '<div class="dz-guides"><b>Helpful on Lamplight</b>' + hits.slice(0, 4).map(function (h) { return '<a href="' + esc(h[1].u) + '">' + esc(h[1].t) + '</a>'; }).join('') + '</div>' : '';
     }
     var busy = 0;
     function extra() {

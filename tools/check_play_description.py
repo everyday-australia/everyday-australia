@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check a Google Play description against the government sites Sleepy Possum links to.
+"""Check a Google Play description against the government sites Lamplight links to.
 
 Usage: python3 check_play_description.py <site_folder> <description.txt>
 
@@ -7,7 +7,7 @@ Passes only when the description:
 - is 4000 characters or fewer
 - opens with a not-a-government disclaimer
 - links the full list page (official-sources.html)
-- names every federal government host that 10 or more Sleepy Possum pages link to
+- names every federal government host that 10 or more Lamplight pages link to
 - names each state and territory portal (state agencies are covered by the
   portal plus the full list page, since 4000 characters can't hold all 330)
 """

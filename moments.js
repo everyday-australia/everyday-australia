@@ -1,4 +1,4 @@
-/* Sleepy Possum: Life moments. Adds "Save to My checklists" to each journey. Saved only on this device. */
+/* Lamplight: Life moments. Adds "Save to My checklists" to each journey. Saved only on this device. */
 (function () {
   var d = document;
   d.querySelectorAll('section.journey').forEach(function (s) {

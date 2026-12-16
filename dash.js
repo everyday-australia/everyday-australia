@@ -54,7 +54,7 @@
   var c4 = card('Your Australia', 'dstate');
   var ul4 = el('ul', 'dlist');
   if (STATES[st]) { var li4 = el('li'); li4.appendChild(a(STATES[st][1], 'Living in ' + STATES[st][0])); ul4.appendChild(li4); }
-  [['my-day.html', 'My day: routine and notes'], ['save.html', 'Sleepy Possum Save: spend less'], ['near-me.html', 'Near me'], ['calendar.html', 'Key dates and public holidays']].forEach(function (x) { var li = el('li'); li.appendChild(a(x[0], x[1])); ul4.appendChild(li); });
+  [['my-day.html', 'My day: routine and notes'], ['save.html', 'Lamplight Save: spend less'], ['near-me.html', 'Near me'], ['calendar.html', 'Key dates and public holidays']].forEach(function (x) { var li = el('li'); li.appendChild(a(x[0], x[1])); ul4.appendChild(li); });
   c4.appendChild(ul4);
   if (!STATES[st]) c4.appendChild(el('p', 'mut', 'Choose your state below to see your state guide here.'));
 
