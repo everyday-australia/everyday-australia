@@ -1,4 +1,4 @@
-/* Lamplight: Compare A vs B */
+/* LittleGumTree: Compare A vs B */
 (function () {
   var d = document;
   function $(id) { return d.getElementById(id); }

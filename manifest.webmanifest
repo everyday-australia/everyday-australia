@@ -1,6 +1,6 @@
 {
- "name": "Lamplight",
- "short_name": "Lamplight",
+ "name": "LittleGumTree",
+ "short_name": "LittleGumTree",
  "start_url": "index.html",
  "scope": "./",
  "display": "standalone",

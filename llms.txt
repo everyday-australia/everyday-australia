@@ -1,4 +1,4 @@
-# Lamplight
+# LittleGumTree
 
 > Free guides, calculators and direct links for daily life in Australia: renting, banking, insurance, transport, parcels, health, schools, jobs, tax, every state and territory. Content is written in plain English from official sources, which are listed on each guide.
 
@@ -124,7 +124,7 @@
 - [Years 11 and 12 subjects and syllabus in every state](https://aussteps.com/study-senior-subjects-by-state.html): HSC, VCE, QCE, WACE, SACE, NTCET, TCE and ACT certificate rules, official subject lists and how the ATAR works.
 - [Everyday law in Australia: your rights and free legal help](https://aussteps.com/legal-hub-australia.html): Work, renting, refunds, family, wills, fines, discrimination, privacy and scams, with Legal Aid and tribunals in every state.
 - [Scholarships and money for study in Australia](https://aussteps.com/study-scholarships-australia.html): Teaching and nursing payments, regional students, First Nations, free TAFE, research and international scholarships.
-- [Lamplight browser extension (coming soon)](https://aussteps.com/browser-extension.html): Search from your toolbar, get help with the page you are on, and quick tools, in Chrome, Edge, Firefox and Safari.
+- [LittleGumTree browser extension (coming soon)](https://aussteps.com/browser-extension.html): Search from your toolbar, get help with the page you are on, and quick tools, in Chrome, Edge, Firefox and Safari.
 - [Local jobs, wanted ads and services (Buy and sell)](https://aussteps.com/market.html): Post or find casual local jobs (minimum wage or above), wanted-to-buy ads, and services like tutors and cleaners. Free and family friendly.
 - [Who offers what: courses, careers and every university](https://aussteps.com/study-who-offers-what.html): How to study nursing, medicine, teaching, engineering, IT, law, trades and more, official lists of accredited courses, and every university by state.
 - [TAFE, apprenticeships and schools in every state](https://aussteps.com/study-tafe-schools.html): Every state TAFE, apprenticeships, free English classes (AMEP), school finders, selective schools, distance and home education, homework help.
@@ -160,27 +160,27 @@
 - [Trip planner and packing list for Australia](https://aussteps.com/visiting-australia-first-time-guide.html#t-trip-s): Plan each day of your trip with maps and places to eat, and get a packing list for the season.
 - [Invoice maker and business money log](https://aussteps.com/start-a-small-business-abn-gst.html#t-biz-s): Make invoices with or without GST and track money in and out with a GST estimate.
 - [Find a cheaper mobile plan: compare and switch](https://aussteps.com/mobile-plans-compare.html): Work out what plan you need, see current plans, compare side by side and see your yearly saving.
-- [Is everything on Lamplight halal?](https://aussteps.com/about.html): Yes. Everything on Lamplight follows halal principles: no alcohol, pork, gambling, interest-based products or buy now pay later, and food deals come only from certified venues.
+- [Is everything on LittleGumTree halal?](https://aussteps.com/about.html): Yes. Everything on LittleGumTree follows halal principles: no alcohol, pork, gambling, interest-based products or buy now pay later, and food deals come only from certified venues.
 - [Pets in Australia: adopt, vets, food safety and rules](https://aussteps.com/pets-australia.html): Find a pet to adopt, vets, pet shops, shelters and dog parks near you, dangerous foods, microchip and registration rules by state, costs and care reminders.
 - [Can my pet eat this? Pet food safety checker](https://aussteps.com/pets-australia.html#food): Type a food, plant or medicine to see if it is dangerous for dogs and cats, with the Animal Poisons Helpline number.
-- [Get the Lamplight app](https://aussteps.com/get-the-app.html): Download the Android app or add Lamplight to your iPhone home screen.
-- [Talk to Lamplight by voice](https://aussteps.com/ask.html#talk): Speak in any language, see what you said and hear the reply.
+- [Get the LittleGumTree app](https://aussteps.com/get-the-app.html): Download the Android app or add LittleGumTree to your iPhone home screen.
+- [Talk to LittleGumTree by voice](https://aussteps.com/ask.html#talk): Speak in any language, see what you said and hear the reply.
 - [Send money overseas from Australia](https://aussteps.com/send-money-overseas.html): Transfer services, banks and mobile wallets with official sites, apps and safety checks.
-- [Terms of use](https://aussteps.com/terms.html): The rules for using the Lamplight website and app.
+- [Terms of use](https://aussteps.com/terms.html): The rules for using the LittleGumTree website and app.
 - [Plan a trip: train, bus, car and rideshare](https://aussteps.com/get-around.html): Live directions and your state trip planner.
-- [Delete your data](https://aussteps.com/delete-my-data.html): Delete your Lamplight data: device data, listings, chats and Community posts
+- [Delete your data](https://aussteps.com/delete-my-data.html): Delete your LittleGumTree data: device data, listings, chats and Community posts
 - [Download apps: chat, social media and games](https://aussteps.com/download-apps-social-chat-games.html): Official links for WhatsApp, Messenger, Facebook, Instagram, TikTok, Roblox, Minecraft, Steam and more
-- [Help test the Lamplight Android app](https://aussteps.com/become-a-tester.html): Join the free Google Play test: 12 testers for 14 days
+- [Help test the LittleGumTree Android app](https://aussteps.com/become-a-tester.html): Join the free Google Play test: 12 testers for 14 days
 - [Staying for a month: Airbnb and furnished places](https://aussteps.com/stay-a-month-airbnb-furnished.html): Visiting for a month? Compare Airbnb monthly stays, furnished rentals and serviced apartments, rent costs in each capital, and live prices in good suburbs in every state.
 - [AI made simple: tools, what they connect to, and how to learn](https://aussteps.com/ai-guide-australia.html): Everything about AI in plain English: the main AI tools with their good and bad sides, what they connect to, how to use AI at home and at work, free ways to learn, and how to stay safe.
 - [Tour Australia: the best places in every state, with trip ideas](https://aussteps.com/tour-australia-guide.html): A tour guide to every state and territory: iconic places, nature, beaches and family days, the best time to go, trip ideas from 3 days to 2 weeks, and where to stay.
-- [Contact Lamplight](https://aussteps.com/contact.html): Email us about mistakes, privacy, testing or business
+- [Contact LittleGumTree](https://aussteps.com/contact.html): Email us about mistakes, privacy, testing or business
 - [Editorial policy and corrections](https://aussteps.com/editorial-policy.html): How guides are written, checked and corrected
 - [Accessibility](https://aussteps.com/accessibility.html): Easy view, read aloud, keyboard and how to report a problem
 - [Community rules](https://aussteps.com/community-rules.html): Rules for Community and Buy and sell
 - [Rent a car in Australia](https://aussteps.com/tour-australia-guide.html#rent-a-car): Licence, age, insurance excess, tolls and car hire companies
 - [Shop online: Amazon and eBay](https://aussteps.com/shop-online-amazon-ebay.html): 18 categories for home, kids, school, tech, car, garden, sport and pets
-- [Lamplight Save: spend less in Australia](https://aussteps.com/save.html): Groceries, power, phone plans, fuel, deals, eating out, budgets, government help and insurance in one place
+- [LittleGumTree Save: spend less in Australia](https://aussteps.com/save.html): Groceries, power, phone plans, fuel, deals, eating out, budgets, government help and insurance in one place
 - [My Australia: your dashboard](https://aussteps.com/my.html): Your reminders, checklists, saved pages and state guide in one place
 - [Kids gifts under $30: Christmas ideas by age](https://aussteps.com/gifts-kids-under-30.html): Gift ideas for babies, kids and teens with Amazon and eBay links and toy safety tips
 - [Gifts for parents and grandparents](https://aussteps.com/gifts-parents-grandparents.html): Practical gift ideas for home, kitchen, health, garden and simple tech
@@ -195,8 +195,8 @@
 - [PTE Academic guide: tasks, templates, scores](https://aussteps.com/pte-academic-preparation-guide.html): Every PTE Academic task with tips, the 2025 speaking tasks, essay template and sample essay, scores needed and a 4 week study plan.
 - [IELTS guide: sections, templates and scores](https://aussteps.com/ielts-preparation-guide.html): IELTS Academic or General Training, all four sections, writing templates with sample letter, visa scores, fee and One Skill Retake.
 - [Matrimonial sites and getting married](https://aussteps.com/matrimonial-sites-getting-married-australia.html): Marriage-focused matrimonial sites, scam safety, forced marriage help and the legal steps to marry in Australia.
-- [Official government sources](https://aussteps.com/official-sources.html): Lamplight is independent and not a government app. The official government websites our guides are based on.
+- [Official government sources](https://aussteps.com/official-sources.html): LittleGumTree is independent and not a government app. The official government websites our guides are based on.
 - [Islamic schools and colleges in Australia](https://aussteps.com/islamic-schools-colleges-australia.html): Free list of Islamic schools by state, checked against each school's own website, plus how to choose and enrol.
 - [How to sell a small business in Australia](https://aussteps.com/sell-a-small-business-australia.html): Step by step: valuing your business, broker or private sale, the contract, staff, GST on a going concern, CGT, and closing your ABN. With a cost calculator.
 - [How to buy an existing business in Australia](https://aussteps.com/buy-an-existing-business-australia.html): Step by step: finding a business for sale, working out what it is worth, the checks to do before you pay, GST, the contract, and what to do after you take over.
-- [Our partners: shops and services Lamplight recommends](https://aussteps.com/partners.html): The shops and services Lamplight works with, what each one sells, which pages feature it, and how Lamplight earns a commission if you buy.
+- [Our partners: shops and services LittleGumTree recommends](https://aussteps.com/partners.html): The shops and services LittleGumTree works with, what each one sells, which pages feature it, and how LittleGumTree earns a commission if you buy.

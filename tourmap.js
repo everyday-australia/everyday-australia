@@ -1,4 +1,4 @@
-/* Lamplight travel map: tap a state (map or chip) to see top places, local time and best time to visit.
+/* LittleGumTree travel map: tap a state (map or chip) to see top places, local time and best time to visit.
    "Surprise me" picks a random place. Works with mouse, touch and keyboard. */
 (function () {
   'use strict';

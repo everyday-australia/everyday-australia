@@ -1,7 +1,7 @@
-// Netlify Function: live web results for any search on Lamplight.
-// Live since 7 Dec 2026: TAVILY_API_KEY added in Netlify by the Lamplight team (free Researcher plan, pay as you go off).
+// Netlify Function: live web results for any search on LittleGumTree.
+// Live since 7 Dec 2026: TAVILY_API_KEY added in Netlify by the LittleGumTree team (free Researcher plan, pay as you go off).
 // Free option: Tavily (tavily.com, free "Researcher" plan, 1,000 credits a month, no card). Set TAVILY_API_KEY.
-// Paid option, only if the Lamplight team chooses it later: Brave Search API. Set SEARCH_PROVIDER=brave and BRAVE_API_KEY.
+// Paid option, only if the LittleGumTree team chooses it later: Brave Search API. Set SEARCH_PROVIDER=brave and BRAVE_API_KEY.
 // Keys are set in Netlify > Site configuration > Environment variables and never reach the browser.
 // SEARCH_DAILY_LIMIT caps calls for all visitors together (default 30 a day, about 900 a month, inside the free plan).
 // Results are cached for 24 hours so the same question does not use another credit.

@@ -1,5 +1,5 @@
-/* Lamplight live results: shows only what matches the search, right under the box.
-   1) matching Lamplight pages  2) live jobs (Adzuna, when keys are set)  3) live web results (Tavily, when key is set)
+/* LittleGumTree live results: shows only what matches the search, right under the box.
+   1) matching LittleGumTree pages  2) live jobs (Adzuna, when keys are set)  3) live web results (Tavily, when key is set)
    4) quick links to the right Australian sites for the topic  5) Search the web on Google and Ask the helper.
    Links only: nothing is copied from other sites. */
 (function () {
@@ -70,7 +70,7 @@
     }
     if (tp.indexOf('cars') > -1) { L.push(['Carsales', site('carsales.com.au', q)]); L.push(['Gumtree', site('gumtree.com.au', q)]); }
     if (tp.indexOf('buysell') > -1) { if (tp.indexOf('cars') < 0) L.push(['Gumtree', site('gumtree.com.au', q)]); L.push(['Facebook Marketplace', 'https://www.facebook.com/marketplace/search/?query=' + enc(q)]); }
-    if (tp.indexOf('shop') > -1) { L.push(['Google Shopping', 'https://www.google.com/search?tbm=shop&q=' + enc(q)]); L.push(['Lamplight deals', 'deals.html']); }
+    if (tp.indexOf('shop') > -1) { L.push(['Google Shopping', 'https://www.google.com/search?tbm=shop&q=' + enc(q)]); L.push(['LittleGumTree deals', 'deals.html']); }
     if (tp.indexOf('trades') > -1) L.push(['hipages', site('hipages.com.au', q)]);
     if (tp.indexOf('health') > -1) L.push(['healthdirect', site('healthdirect.gov.au', q)]);
     if (tp.indexOf('gov') > -1) { L.push(['australia.gov.au', site('gov.au', q)]); }
@@ -119,7 +119,7 @@
     opt = opt || {}; q = String(q || '').replace(/\s+/g, ' ').trim().slice(0, 120);
     if (!box) return; box.textContent = ''; box.classList.add('lv');
     if (q.length < 2) return;
-    if (HARAM.test(q)) { box.appendChild(e('p', 'lv-calm', 'Lamplight does not list results for this search.')); return; }
+    if (HARAM.test(q)) { box.appendChild(e('p', 'lv-calm', 'LittleGumTree does not list results for this search.')); return; }
     var p = split(q), tp = topicsOf(q), full = opt.mode !== 'links';
     var head = e('p', 'lv-calm'); head.textContent = opt.noAsk ? 'More places to look' : 'Results for “' + q + '”'; box.appendChild(head);
     // 1. quick links for the topic, plus Google
@@ -132,12 +132,12 @@
     if (full && tp.indexOf('jobs') > -1) liveJobs(section(box, 'Live jobs'), p);
     // 3. live web
     if (full) liveWeb(section(box, 'From the web'), q);
-    // 4. Lamplight pages
+    // 4. LittleGumTree pages
     var slot = e('div', 'lv-slot'); box.appendChild(slot);
     var draw = function () {
       slot.textContent = '';
       var pages = sitePages(q, full ? 5 : 3); if (!pages.length) return;
-      var s = section(slot, 'Helpful Lamplight guides'); s.classList.add('lv-site');
+      var s = section(slot, 'Helpful LittleGumTree guides'); s.classList.add('lv-site');
       var ul = e('ul', 'lv-list');
       pages.forEach(function (it) { var li = e('li', 'lv-item'), a = e('a', 'lv-title', it.t); a.href = it.u; li.appendChild(a); if (it.d) li.appendChild(e('span', 'lv-meta', it.d)); ul.appendChild(li); });
       s.appendChild(ul);
@@ -145,7 +145,7 @@
     draw(); if (window.EA_searchReady && !(window.H2C_SEARCH || []).length) window.EA_searchReady.then(draw);
     // 5. helper
     if (opt.noAsk) return;
-    var help = e('p', 'lv-ask'); var a = e('a', 'lv-btn', 'Ask the Lamplight helper'); a.href = 'ask.html?q=' + enc(q) + '&go=1'; help.appendChild(a); box.appendChild(help);
+    var help = e('p', 'lv-ask'); var a = e('a', 'lv-btn', 'Ask the LittleGumTree helper'); a.href = 'ask.html?q=' + enc(q) + '&go=1'; help.appendChild(a); box.appendChild(help);
   }
 
   window.EA_live = { render: render, topics: topicsOf, isHaram: function (q) { return HARAM.test(q); } };

@@ -1,4 +1,4 @@
-/* Lamplight: printable partner posters with a QR code. Drawn on your device. */
+/* LittleGumTree: printable partner posters with a QR code. Drawn on your device. */
 (function () {
   var d = document;
   function $(id) { return d.getElementById(id); }
@@ -16,7 +16,7 @@
     var t = P[sel.value] || P.general, x = cv.getContext('2d'), W = 1240, H = 1754; cv.width = W; cv.height = H;
     x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
     x.fillStyle = '#0d6b4f'; x.fillRect(0, 0, W, 300);
-    x.fillStyle = '#fff'; x.font = '800 60px system-ui, sans-serif'; x.textAlign = 'left'; x.fillText('Lamplight', 90, 130);
+    x.fillStyle = '#fff'; x.font = '800 60px system-ui, sans-serif'; x.textAlign = 'left'; x.fillText('LittleGumTree', 90, 130);
     x.font = '400 40px system-ui, sans-serif'; x.fillText('Friendly help for everyday life', 90, 210);
     x.fillStyle = '#111'; x.font = '800 80px system-ui, sans-serif';
     var words = t[0].split(' '), line = '', y = 430;

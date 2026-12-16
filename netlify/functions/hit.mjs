@@ -1,4 +1,4 @@
-// Netlify Function: Lamplight private page-view counter.
+// Netlify Function: LittleGumTree private page-view counter.
 // Counts page views per page per day. No cookies, no IP addresses, no device IDs are stored:
 // only the page path, the referring website's name (for example google.com) and whether it was the app.
 import { getStore } from '@netlify/blobs';

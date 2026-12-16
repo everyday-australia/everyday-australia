@@ -1,4 +1,4 @@
-// Netlify Function: Lamplight visit totals (page views only, no personal data). GET ?days=30
+// Netlify Function: LittleGumTree visit totals (page views only, no personal data). GET ?days=30
 import { getStore } from '@netlify/blobs';
 
 export default async (req) => {

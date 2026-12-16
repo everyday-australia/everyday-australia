@@ -1,4 +1,4 @@
-/* Lamplight live 3D cards: cards flip up in 3D as they scroll into view, photos drift slowly,
+/* LittleGumTree live 3D cards: cards flip up in 3D as they scroll into view, photos drift slowly,
    and cards tilt toward the pointer, the finger, or (on Android) the way the phone is held.
    Everything stops when "reduce motion" is on. */
 (function () {

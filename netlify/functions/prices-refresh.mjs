@@ -1,4 +1,4 @@
-// Netlify scheduled function: downloads partner product feeds once a day for the Lamplight price comparison.
+// Netlify scheduled function: downloads partner product feeds once a day for the LittleGumTree price comparison.
 // Prices come only from product feeds that partner stores share through affiliate networks (for example
 // Commission Factory). Nothing is scraped from store websites.
 import { getStore } from '@netlify/blobs';
@@ -66,7 +66,7 @@ export function offer(o, storeName) {
   const price = num(pick(o, ['saleprice', 'price', 'currentprice', 'priceaud']));
   if (price == null || price <= 0) return null;
   // The feed's RRP or "was" price is kept for reference only. The page never shows a discount from it:
-  // discounts come only from prices Lamplight recorded itself (ACCC: a "was" price must be genuine).
+  // discounts come only from prices LittleGumTree recorded itself (ACCC: a "was" price must be genuine).
   const wasRaw = num(pick(o, ['rrp', 'wasprice', 'originalprice', 'previousprice']));
   const img = pick(o, ['imageurl', 'image', 'imagelink', 'largeimage']);
   const brand = pick(o, ['brand', 'manufacturer']);
@@ -95,7 +95,7 @@ export function offer(o, storeName) {
   };
 }
 
-// PRICE_FEEDS (set by the Lamplight team in Netlify): one feed per line, "Store name|https://feed-url". Feed URLs may hold our
+// PRICE_FEEDS (set by the LittleGumTree team in Netlify): one feed per line, "Store name|https://feed-url". Feed URLs may hold our
 // network key, so they live only in Netlify's environment, never in the site files.
 export async function refresh() {
   const lines = String(process.env.PRICE_FEEDS || '').split(/\n|;/).map(s => s.trim()).filter(Boolean);
@@ -104,7 +104,7 @@ export async function refresh() {
     const [nm, url] = line.includes('|') ? line.split('|').map(s => s.trim()) : ['', line];
     if (!/^https:\/\//.test(url)) { report.push({ store: nm, ok: false, why: 'not an https link' }); continue; }
     try {
-      const r = await fetch(url, { headers: { 'User-Agent': 'Lamplight price feed reader' } });
+      const r = await fetch(url, { headers: { 'User-Agent': 'LittleGumTree price feed reader' } });
       if (!r.ok) { report.push({ store: nm, ok: false, why: 'HTTP ' + r.status }); continue; }
       const text = (await r.text()).slice(0, 25e6);
       let n = 0;

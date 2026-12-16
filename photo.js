@@ -1,4 +1,4 @@
-/* Lamplight: Photo helper. Explains a bill, letter or form from a photo. The photo goes to Claude only when you tap Explain; we store nothing. */
+/* LittleGumTree: Photo helper. Explains a bill, letter or form from a photo. The photo goes to Claude only when you tap Explain; we store nothing. */
 (function () {
   var d = document;
   function $(id) { return d.getElementById(id); }

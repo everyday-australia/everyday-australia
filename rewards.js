@@ -1,4 +1,4 @@
-/* Lamplight rewards: partner offers confirmed by each business. Expired offers hide themselves. */
+/* LittleGumTree rewards: partner offers confirmed by each business. Expired offers hide themselves. */
 (function () {
   'use strict';
   var d = document, box = d.getElementById('rwlist'), sel = d.getElementById('rwsec'), cnt = d.getElementById('rwcount');
@@ -34,7 +34,7 @@
       l.rel = o.paid ? 'sponsored nofollow noopener' : 'noopener';
       a.appendChild(l);
     }
-    if (o.paid) a.appendChild(el('p', 'rwad', 'Lamplight may earn a commission from this link.'));
+    if (o.paid) a.appendChild(el('p', 'rwad', 'LittleGumTree may earn a commission from this link.'));
     if (o.checked) a.appendChild(el('p', 'rwchk', 'Confirmed with ' + o.name + ' on ' + nice(o.checked)));
     return a;
   }

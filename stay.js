@@ -1,4 +1,4 @@
-/* Lamplight: 1-month stay page. Dates for the live price links, your state first, and a price comparison. */
+/* LittleGumTree: 1-month stay page. Dates for the live price links, your state first, and a price comparison. */
 (function () {
   var d = document, $ = function (id) { return d.getElementById(id); };
   var inp = $('stIn'), nts = $('stNights'), gst = $('stGuests'), out = $('stOut');

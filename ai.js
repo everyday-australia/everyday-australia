@@ -1,4 +1,4 @@
-/* Lamplight AI page: show tools for the task you pick. */
+/* LittleGumTree AI page: show tools for the task you pick. */
 (function () {
   var d = document, chips = d.querySelectorAll('.aichip'), cards = d.querySelectorAll('.aitool'), cnt = d.getElementById('aicount');
   if (!chips.length) return;

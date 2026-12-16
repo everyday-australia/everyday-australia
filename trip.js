@@ -1,4 +1,4 @@
-/* Lamplight: Plan a trip. Opens Google Maps directions; nothing is stored or sent to us. */
+/* LittleGumTree: Plan a trip. Opens Google Maps directions; nothing is stored or sent to us. */
 (function () {
   var f = document.getElementById('tripf'); if (!f) return;
   var from = document.getElementById('tfrom'), to = document.getElementById('tto'), pick = {};

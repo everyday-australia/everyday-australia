@@ -113,7 +113,7 @@ window.EA_ROOMS={"general": "General chat", "newcomers": "New to Australia", "jo
     parents: ['How did you choose a school or child care?', 'What are good low-cost school holiday activities?', 'Any tips for a first baby in Australia?'],
     'halal-food': ['What is your easiest weeknight dinner?', 'Where do you buy good value groceries?', 'Can someone share a lunchbox idea kids will eat?'],
     help: ['Can someone explain how this form works?', 'I need help understanding a bill.', 'Who do I call about a problem with my rental?'],
-    ideas: ['A guide I would like to see on Lamplight is', 'One thing that would make this site easier is', 'A tool I wish Lamplight had is']
+    ideas: ['A guide I would like to see on LittleGumTree is', 'One thing that would make this site easier is', 'A tool I wish LittleGumTree had is']
   };
   function starters() {
     var li = el('li', 'cmstart'); li.appendChild(el('b', '', 'Not sure what to write? Tap one to start.'));
