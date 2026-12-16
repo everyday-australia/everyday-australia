@@ -874,7 +874,7 @@ if(gs&&gsr){let sel=-1;const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;
 
 
 /* chat bubble on every page (kbubble.js): instant checked answers, hands harder questions to the Ask page */
-(function(){function f(){var D=document;if(D.querySelector('.kbub,.vfab')||/\/ask(\.html)?$/.test(location.pathname)||!D.querySelector('.bnav'))return;var s=D.createElement('script');s.src='kbubble.js?v=f1c0be9d43';s.defer=true;D.body.appendChild(s);}if(document.readyState==='complete')f();else addEventListener('load',f);})();
+(function(){function f(){var D=document;if(D.querySelector('.kbub,.vfab')||/\/ask(\.html)?$/.test(location.pathname)||!D.querySelector('.bnav'))return;var s=D.createElement('script');s.src='kbubble.js?v=585b54c2fa';s.defer=true;D.body.appendChild(s);}if(document.readyState==='complete')f();else addEventListener('load',f);})();
 (function(){var D=document,s=D.querySelector('.sharebar'),mn=D.querySelector('main');
 if(!s&&mn&&!/(^|\/)(index\.html)?$/.test(location.pathname)&&!D.querySelector('.easyhelp-home')){s=D.createElement('section');s.className='sharebar';s.setAttribute('aria-label','Share this page');s.innerHTML='<h2>Share this page</h2><p class="mut">Send it to family and friends who might need it.</p><div class="sb"><button type="button" class="sb-native" hidden>Share</button><a data-net="wa" rel="noopener" target="_blank">WhatsApp</a><a data-net="fb" rel="noopener" target="_blank">Facebook</a><a data-net="tg" rel="noopener" target="_blank">Telegram</a><a data-net="em">Email</a><button type="button" class="sb-copy">Copy link</button></div>';var bn=mn.querySelector('.bnav');if(bn)mn.insertBefore(s,bn);else mn.appendChild(s);}
 if(!s)return;

@@ -120,6 +120,6 @@
     if (q.value.trim()) location.href = full.href;
   });
   D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pan.hidden) close(); });
-  D.addEventListener('click', function (e) { if (!pan.hidden && !pan.contains(e.target) && !btn.contains(e.target)) close(false); });
+  D.addEventListener('click', function (e) { if (pan.hidden) return; var path = e.composedPath ? e.composedPath() : [e.target]; if (path.indexOf(pan) < 0 && path.indexOf(btn) < 0 && !pan.contains(e.target) && !btn.contains(e.target)) close(false); });
   D.body.appendChild(pan); D.body.appendChild(btn);
 })();

@@ -4736,7 +4736,8 @@ html.pro #pm-quick .qgrid a.qa[href="deals.html"] .qi{background:rgba(255,255,25
 .eacons-now{margin:0 0 10px;font-weight:600}
 @media (min-width:900px){.eacons{bottom:20px}}
 /* chat bubble (kbubble.js) */
-.kbub{border:0;cursor:pointer;padding:0;font:inherit}
+.kbub{border:0;cursor:pointer;padding:0;font:inherit}.kbub svg{pointer-events:none}
+html.pro:not(.embed) body:not(.asst) .vfab.kbub{display:flex!important}
 .kbpan{position:fixed;right:16px;bottom:calc(152px + env(safe-area-inset-bottom));z-index:41;width:min(380px,calc(100vw - 32px));max-height:min(560px,calc(100vh - 200px));overflow:auto;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:0 14px 40px rgb(16 28 60 / .22);padding:14px 16px 12px}
 @media(min-width:701px){.kbpan{bottom:92px;max-height:min(600px,calc(100vh - 120px))}}
 .kbpan[hidden]{display:none}
