@@ -134,7 +134,7 @@
     };
     rd.readAsText(f);
   });
-  ex.onclick = function () { var out = 'Date,Type,Category,Amount,Note\n' + S.tx.map(function (x) { return [x.d, x.t === 'in' ? 'Received' : 'Spent', x.c, (x.t === 'in' ? '' : '-') + x.a.toFixed(2), '"' + (x.n || '').replace(/"/g, '""') + '"'].join(','); }).join('\n'); var a = el('a'); a.href = URL.createObjectURL(new Blob([out], { type: 'text/csv' })); a.download = 'aussteps-money-tracker.csv'; document.body.appendChild(a); a.click(); a.remove(); };
+  ex.onclick = function () { var out = 'Date,Type,Category,Amount,Note\n' + S.tx.map(function (x) { return [x.d, x.t === 'in' ? 'Received' : 'Spent', x.c, (x.t === 'in' ? '' : '-') + x.a.toFixed(2), '"' + (x.n || '').replace(/"/g, '""') + '"'].join(','); }).join('\n'); var a = el('a'); a.href = URL.createObjectURL(new Blob([out], { type: 'text/csv' })); a.download = 'kite-nest-money-tracker.csv'; document.body.appendChild(a); a.click(); a.remove(); };
   var armed = false; clr.onclick = function () { if (!armed) { armed = true; clr.textContent = 'Tap again to delete everything'; return; } S = { tx: [], budgets: {}, goal: null }; save(); armed = false; clr.textContent = 'Delete everything on this device'; draw(); };
   [imp, ex, dm, clr].forEach(function (x) { dataBox.appendChild(x); });
   draw();
