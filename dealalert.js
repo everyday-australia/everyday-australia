@@ -1,4 +1,4 @@
-/* AusSteps deal alerts: email sign-up on the deals page. The address goes only to this site's own server. */
+/* Sleepy Possum deal alerts: email sign-up on the deals page. The address goes only to this site's own server. */
 (function () {
   var d = document, f = d.getElementById('dalert'); if (!f) return;
   var out = d.getElementById('dalert-out'), em = d.getElementById('dalert-em'), API = '/.netlify/functions/subscribe';

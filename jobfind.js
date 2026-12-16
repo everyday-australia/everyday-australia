@@ -1,4 +1,4 @@
-/* Jobs directory: type a job and a place once, then open that search on each big job site. Nothing is sent to AusSteps. */
+/* Jobs directory: type a job and a place once, then open that search on each big job site. Nothing is sent to Sleepy Possum. */
 (function () {
   'use strict';
   var q = document.getElementById('jf-q'), w = document.getElementById('jf-w'), out = document.getElementById('jf-out'); if (!q || !out) return;

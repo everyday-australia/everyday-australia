@@ -1,4 +1,4 @@
-// Netlify Function: search partner store prices for the AusSteps "Compare prices" page.
+// Netlify Function: search partner store prices for the Sleepy Possum "Compare prices" page.
 // Data comes from prices-refresh (partner product feeds). GET ?q=air+fryer&c=category
 import { getStore } from '@netlify/blobs';
 

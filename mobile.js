@@ -1,4 +1,4 @@
-/* AusSteps: mobile plan helper. Your needs, a plan comparison with scores and yearly savings, and live plan search links.
+/* Sleepy Possum: mobile plan helper. Your needs, a plan comparison with scores and yearly savings, and live plan search links.
    We do not copy or scrape plan prices: you add the plans you find, and they are saved on this device only. */
 (function () {
   'use strict';

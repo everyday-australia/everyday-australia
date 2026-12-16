@@ -1,4 +1,4 @@
-/* AusSteps: Tradie finder */
+/* Sleepy Possum: Tradie finder */
 (function () {
   var d = document, pos = null;
   function $(id) { return d.getElementById(id); }

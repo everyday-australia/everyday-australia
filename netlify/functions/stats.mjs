@@ -1,4 +1,4 @@
-// Netlify Function: AusSteps visit totals (page views only, no personal data). GET ?days=30
+// Netlify Function: Sleepy Possum visit totals (page views only, no personal data). GET ?days=30
 import { getStore } from '@netlify/blobs';
 
 export default async (req) => {

@@ -1,7 +1,7 @@
 {
-/* AusSteps "Compare prices and deals" page.
+/* Sleepy Possum "Compare prices and deals" page.
    Store finder (links only, no prices copied), partner product cards from approved feeds, filters,
-   and a watchlist saved on this phone only. Discounts are shown only from prices AusSteps recorded itself. */
+   and a watchlist saved on this phone only. Discounts are shown only from prices Sleepy Possum recorded itself. */
 const $ = id => document.getElementById(id);
 const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const m = v => v == null ? '' : '$' + Number(v).toFixed(2);
@@ -77,7 +77,7 @@ function finder(q) {
     hit.map(g => grp(g, true)).join('') +
     '<div class="sgrp mkt"><h3>Online marketplaces</h3><div class="pop"><a class="chip slink" href="' + esc(AMZ(q)) + '" rel="' + SPON + '" target="_blank">Amazon Australia ↗</a><a class="chip slink" href="' + esc(EBY(q)) + '" rel="' + SPON + '" target="_blank">eBay Australia ↗</a><a class="chip slink" href="' + esc(ALI(q)) + '" rel="' + SPON + '" target="_blank">AliExpress ↗</a></div></div>' +
     (rest.length ? '<h3 class="dall">All other stores (' + rest.reduce((a, g) => a + g.s.length, 0) + ')</h3>' + rest.map(g => grp(g, false)).join('') : '') +
-    '<p class="mut">Store links open each store\'s own search, or a Google search limited to that store. We don\'t copy prices from store websites. Amazon and eBay links are affiliate links: we may earn a small commission at no extra cost to you. As an Amazon Associate, AusSteps earns from qualifying purchases.</p>';
+    '<p class="mut">Store links open each store\'s own search, or a Google search limited to that store. We don\'t copy prices from store websites. Amazon and eBay links are affiliate links: we may earn a small commission at no extra cost to you. As an Amazon Associate, Sleepy Possum earns from qualifying purchases.</p>';
 }
 
 /* ---------- product data ---------- */

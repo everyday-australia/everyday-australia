@@ -1,6 +1,6 @@
 {
- "name": "AusSteps",
- "short_name": "AusSteps",
+ "name": "Sleepy Possum",
+ "short_name": "Sleepy Possum",
  "start_url": "index.html",
  "scope": "./",
  "display": "standalone",

@@ -1,4 +1,4 @@
-/* AusSteps: Compare A vs B */
+/* Sleepy Possum: Compare A vs B */
 (function () {
   var d = document;
   function $(id) { return d.getElementById(id); }

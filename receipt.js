@@ -1,4 +1,4 @@
-/* AusSteps: Snap a receipt. AI reads the receipt (inside the Claude app), or type it in. Saved only on this device.
+/* Sleepy Possum: Snap a receipt. AI reads the receipt (inside the Claude app), or type it in. Saved only on this device.
    Adds the total to My day money pulse, and tracks return and warranty dates. */
 (function () {
   'use strict';

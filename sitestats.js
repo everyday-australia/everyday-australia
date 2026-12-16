@@ -1,4 +1,4 @@
-/* AusSteps private visit totals page. Reads the site's own counter (no personal data). */
+/* Sleepy Possum private visit totals page. Reads the site's own counter (no personal data). */
 (function () {
   var box = document.getElementById('st-out'), sel = document.getElementById('st-days');
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
