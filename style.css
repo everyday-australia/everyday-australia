@@ -4766,3 +4766,12 @@ html.pro:not(.embed) body:not(.asst) .vfab.kbub{display:flex!important}
 .kbnote{font-size:12px;color:var(--mut);margin:6px 0 0}
 @media print{.kbpan{display:none!important}}
 html.embed body .kbpan,body.asst .kbpan{display:none!important}
+
+/* Ask page: plain. Just the box, the answer and the suggestions. */
+main:has(#askf) .sharebar,main:has(#askf) .relcards,main:has(#askf) .pageqa,main:has(#askf) .app-trail,main:has(#askf) .easyhelp,main:has(#askf) .supunit{display:none!important}
+main:has(#askf) .asknote{font-size:.82rem;margin-top:1.2rem;opacity:.8}
+.aisug{list-style:none;margin:.4rem 0 0;padding:0}
+.aisug li{padding:.65rem 0;border-top:1px solid rgba(128,128,128,.25)}
+.aisug li:first-child{border-top:0}
+.aisug a{font-weight:700;display:block}
+.aisug .mut{display:block;font-size:.9rem;margin-top:.15rem}

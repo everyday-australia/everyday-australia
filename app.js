@@ -475,14 +475,14 @@ if(gs&&gsr){let sel=-1;const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;
       if (it.k === 'Where to go' || it.k === 'Stores and services A to Z') return [0, it];
       var tt = ' ' + it.t.toLowerCase().replace(/[^a-z0-9]+/g, ' ') + ' ', d = (it.d || '').toLowerCase(), x = (it.x || '').toLowerCase(), u = it.u.toLowerCase(), s = 0, hit = 0;
       w.forEach(function(k){ var on = false; if (tt.indexOf(' ' + k) >= 0) { s += 6; on = true; } if (u.indexOf(k) >= 0) { s += 3; on = true; } if (d.indexOf(k) >= 0) { s += 2; on = true; } if (x.indexOf(k) >= 0) { s += 1; on = true; } if (on) hit++; });
-      if (!hit) return [0, it];
+      if (!hit) return [0, it, 0];
       s *= hit / w.length;
       if (it.k === 'Calculator') s *= calcQ ? 1.6 : 0.6;
       var sf = window.EA_stateFit ? window.EA_stateFit(it.t, it.u) : 0; if (sf < 0) s *= 0.25; else if (sf > 0) s *= 1.3;
-      return [s, it];
+      return [s, it, hit / w.length];
     }).filter(function(p){ return p[0] >= 3; }).sort(function(a, b){ return b[0] - a[0]; });
     var top = scored.length ? scored[0][0] : 0;
-    return scored.filter(function(p){ return p[0] >= top * 0.35; }).slice(0, 6).map(function(p){ return p[1]; });
+    return scored.filter(function(p){ return p[0] >= top * 0.35; }).slice(0, 6).map(function(p){ p[1]._cov = p[2]; return p[1]; });
   }
 
   /* Listen button: Claude voice when offered, else the browser's own voice */
@@ -785,7 +785,7 @@ if(gs&&gsr){let sel=-1;const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;
       var fast = null, tick = null, t0 = Date.now();
       function stopWait(){ if (tick) { clearInterval(tick); tick = null; } if (fast && fast.parentNode) fast.parentNode.removeChild(fast); fast = null; }
       try {
-        var fg = hits.filter(function(it){ return it.x && it.x.length > 60 && !/^faq questions/.test(it.x); })[0];
+        var fg = null;
         if (fg) {
           fast = el('div', 'aifast'); fast.appendChild(el('span', 'aifast-k', 'Closest Kite Nest guide, while your full answer is written'));
           fast.appendChild(el('b', '', fg.t));
@@ -796,36 +796,29 @@ if(gs&&gsr){let sel=-1;const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;
         }
       } catch (e) {}
 
-      try { var ql = quickLinks(text, whereVal()); if (ql.length) { var qb = el('div', 'aiquick'); qb.appendChild(el('h3', '', 'Open the live results now')); var qr = el('div', 'aiquick-row'); ql.forEach(function(x){ var a = el('a', 'aiquick-a', x[0]); a.href = x[1]; a.target = '_blank'; a.rel = 'nofollow noopener'; qr.appendChild(a); }); qb.appendChild(qr); qb.appendChild(el('p', 'mut', 'These open the current listings on each site. Kite Nest does not copy their ads.')); turn.insertBefore(qb, ans); } } catch (e) {}
+      try { var ql = []; if (ql.length) { var qb = el('div', 'aiquick'); qb.appendChild(el('h3', '', 'Open the live results now')); var qr = el('div', 'aiquick-row'); ql.forEach(function(x){ var a = el('a', 'aiquick-a', x[0]); a.href = x[1]; a.target = '_blank'; a.rel = 'nofollow noopener'; qr.appendChild(a); }); qb.appendChild(qr); qb.appendChild(el('p', 'mut', 'These open the current listings on each site. Kite Nest does not copy their ads.')); turn.insertBefore(qb, ans); } } catch (e) {}
       var ctx = hits.map(function(it, i){ return '[' + (i + 1) + '] ' + it.t + ' (' + it.u + ')\n' + it.d + '\n' + String(it.x || '').slice(0, 700); }).join('\n\n');
       var msgs = history.concat([{role: 'user', content: text}]);
       var extra = el('div', 'aisrc');
-      if (hits.length) { extra.appendChild(el('h3', '', 'Pages on this site')); var ol = el('ul'); hits.forEach(function(it){ var li = el('li'); var a = el('a', '', it.t); a.href = it.u; li.appendChild(a); ol.appendChild(li); }); extra.appendChild(ol); }
-      var other = el('details', 'aimore'); other.appendChild(el('summary', '', 'Ask another AI instead')); other.appendChild(linkRow(text + ' (I live in Australia; please give options and official .gov.au links)')); extra.appendChild(other);
+      var rel = hits.filter(function(it){ return (it._cov || 0) >= 0.5; }); if (rel.length) { extra.appendChild(el('h3', '', 'Related pages')); var ol = el('ul', 'aisug'); rel.slice(0, 5).forEach(function(it){ var li = el('li'); var a = el('a', '', it.t); a.href = it.u; li.appendChild(a); var dd = String(it.d || '').trim(); if (dd) li.appendChild(el('span', 'mut', ' ' + dd.slice(0, 110))); ol.appendChild(li); }); extra.appendChild(ol); }
       turn.appendChild(extra);
-      function done(t, src, searched, qs){ ans.classList.remove('aiwait'); stopWait(); renderAnswer(ans, t); try { stepify(ans, text); } catch (e) {} try { helperTools(ans, extra, text); } catch (e) {} if (src && src.length) { var sb = el('div', 'aiweb'); sb.appendChild(el('h3', '', 'Sources from a live web search')); var ul = el('ul'); src.forEach(function(s){ if (!/^https:\/\//.test(s.url)) return; var li = el('li'); var a = el('a', '', s.title || s.url); a.href = s.url; a.target = '_blank'; a.rel = 'nofollow noopener'; li.appendChild(a); li.appendChild(el('span', 'mut', ' ' + (s.site || s.url.replace(/^https:\/\/(www\.)?/, '').split('/')[0]))); ul.appendChild(li); }); sb.appendChild(ul); if (qs && qs.length) { var qp = el('p', 'mut', 'Searched Google for: '); qs.forEach(function(x, i){ var qa = el('a', '', x); qa.href = 'https://www.google.com/search?q=' + encodeURIComponent(x); qa.target = '_blank'; qa.rel = 'nofollow noopener'; if (i) qp.appendChild(document.createTextNode(', ')); qp.appendChild(qa); }); sb.appendChild(qp); } sb.appendChild(el('p', 'mut', 'Prices from the web can change. Confirm on the provider\'s own website before you buy.')); ans.appendChild(sb); } addLive(); history = msgs.concat([{role: 'assistant', content: t}]).slice(-8); q.placeholder = 'Ask a follow-up question'; }
+      function done(t, src, searched, qs){ ans.classList.remove('aiwait'); stopWait(); renderAnswer(ans, t); try { stepify(ans, text); } catch (e) {} try { helperTools(ans, extra, text); } catch (e) {} if (src && src.length) { var sb = el('div', 'aiweb'); sb.appendChild(el('h3', '', 'Sources from a live web search')); var ul = el('ul'); src.forEach(function(s){ if (!/^https:\/\//.test(s.url)) return; var li = el('li'); var a = el('a', '', s.title || s.url); a.href = s.url; a.target = '_blank'; a.rel = 'nofollow noopener'; li.appendChild(a); li.appendChild(el('span', 'mut', ' ' + (s.site || s.url.replace(/^https:\/\/(www\.)?/, '').split('/')[0]))); ul.appendChild(li); }); sb.appendChild(ul); if (qs && qs.length) { var qp = el('p', 'mut', 'Searched Google for: '); qs.forEach(function(x, i){ var qa = el('a', '', x); qa.href = 'https://www.google.com/search?q=' + encodeURIComponent(x); qa.target = '_blank'; qa.rel = 'nofollow noopener'; if (i) qp.appendChild(document.createTextNode(', ')); qp.appendChild(qa); }); sb.appendChild(qp); } sb.appendChild(el('p', 'mut', 'Prices from the web can change. Confirm on the provider\'s own website before you buy.')); ans.appendChild(sb); } history = msgs.concat([{role: 'assistant', content: t}]).slice(-8); q.placeholder = 'Ask a follow-up question'; }
       function addLive(){ try { if (window.EA_live && !ans.querySelector('.lvask')) { var lk = el('div', 'aiweb lvask'); ans.appendChild(lk); window.EA_live.render(lk, text, {mode: 'links', noAsk: true}); } } catch (e) {} }
       function srv(j){ done(j.text, j.sources, j.searched, j.queries); }
       function fail(){
         ans.classList.remove('aiwait'); stopWait();
-        ans.textContent = ''; setTimeout(addLive, 0);
-        var good = hits.filter(function(it){ return it.x && it.x.length > 60 && !/^faq questions/.test(it.x); }).slice(0, 3);
-        if (good.length) {
-          ans.appendChild(el('p', 'aioff aiqtitle', 'Quick answer from Kite Nest'));
-          good.forEach(function(it, i){
-            var c = el('div', 'aiqa' + (i === 0 ? ' top' : ''));
-            c.appendChild(el('b', '', it.t));
-            var body = String(it.x); if (it.k === 'Q&A' && body.indexOf(it.t) === 0) body = body.slice(it.t.length).trim();
-            var sents = body.match(/[^.!?]+[.!?]+/g) || [body];
-            c.appendChild(el('p', '', sents.slice(0, i === 0 ? 4 : 2).join(' ').trim()));
-            var a = el('a', 'aiqgo', it.k === 'Q&A' ? 'See the full answer and official source' : (/calculator/i.test(it.u) ? 'Open the calculator' : 'Read the full guide')); a.href = it.u; c.appendChild(a);
-            ans.appendChild(c);
-          });
-          ans.appendChild(el('p', 'mut', 'These answers come from Kite Nest pages, checked against official sources. Always confirm with the official website before you act. Want a longer answer written just for you? Ask a free AI with one tap:'));
+        ans.textContent = '';
+        /* Only show a direct answer when the best page really covers what was asked; otherwise say so and let the related pages below do the work. */
+        var top = hits.filter(function(it){ return it.x && it.x.length > 60 && !/^faq questions/.test(it.x); })[0];
+        if (top && top === hits[0] && (top._cov || 0) >= 0.7) {
+          var c = el('div', 'aiqa top'); c.appendChild(el('b', '', top.t));
+          var body = String(top.x); if (top.k === 'Q&A' && body.indexOf(top.t) === 0) body = body.slice(top.t.length).trim();
+          c.appendChild(el('p', '', (body.match(/[^.!?]+[.!?]+/g) || [body]).slice(0, 3).join(' ').trim()));
+          var a = el('a', 'aiqgo', top.k === 'Q&A' ? 'See the full answer and official source' : (/calculator/i.test(top.u) ? 'Open the calculator' : 'Read the full guide')); a.href = top.u; c.appendChild(a);
+          ans.appendChild(c); ans.appendChild(el('p', 'mut', 'From Kite Nest pages. Check the official website before you act.'));
         } else {
-          ans.appendChild(el('p', 'aioff', 'We could not find a matching answer on Kite Nest. Try other words, or ask a free AI with one tap:'));
+          ans.appendChild(el('p', 'aioff', 'We do not have a page on exactly this yet. Try different words, or check the official website for this topic.'));
         }
-        ans.appendChild(linkRow(text + ' (I live in Australia; please give a step-by-step solution, options and alternatives, and official .gov.au links)'));
       }
       var wv = whereVal(); var prompt = SYS + (wv ? '\n\nThe person says they are in or near: ' + wv + '.' : '') + '\n\nSITE PAGES (link them as [title](page.html) when useful):\n' + (ctx || 'none matched') + '\n\nCONVERSATION:\n' + msgs.map(function(m){ return (m.role === 'user' ? 'Person: ' : 'Helper: ') + m.content; }).join('\n\n') + '\n\nWrite the helper’s next answer.';
       ans.textContent = serverOK ? 'Writing your answer from Kite Nest and official sources…' : 'Finding your answer on Kite Nest…';
@@ -2611,13 +2604,14 @@ var row=i.closest('.row');row.parentNode.insertBefore(r,row.nextSibling);});})()
     sc.addEventListener('scroll',function(){ if(!tick){ tick=1; requestAnimationFrame(spy); } },{passive:true});
     function open(){ var a=dr.querySelector('.dsrch'), o=dr.querySelector('.dsr'), ds=dr.querySelector('.dset'); if(a)fs.appendChild(a); if(o)fres.appendChild(o); if(ds)setsec.appendChild(ds);
       pill.hidden=false; fly.hidden=false; veil.hidden=false; D.documentElement.classList.add('pm-lock'); mb.setAttribute('aria-expanded','true');
-      var here=fall.querySelector('a[aria-current="page"]'); sc.scrollTop=0; if(here){ var hs=here.closest('.fsec'); if(hs)sc.scrollTop=hs.offsetTop-sc.offsetTop-2; } spy(); sc.focus({preventScroll:true}); }
+      sc.scrollTop=0; spy(); sc.focus({preventScroll:true}); }
     function close(){ if(pill.hidden)return; pill.hidden=true; fly.hidden=true; veil.hidden=true; D.documentElement.classList.remove('pm-lock'); pill.classList.remove('hint'); mb.setAttribute('aria-expanded','false'); }
     mb.addEventListener('click',function(e){ e.stopImmediatePropagation(); e.preventDefault(); if(pill.hidden)open(); else close(); },true);
     veil.addEventListener('click',close); bx.addEventListener('click',close); fly.querySelector('.fx').addEventListener('click',close);
     veil.addEventListener('touchmove',function(e){ e.preventDefault(); },{passive:false});
     D.addEventListener('keydown',function(e){ if(e.key==='Escape')close(); });
     fly.addEventListener('click',function(e){ if(e.target.closest('a[href]'))close(); });
+    window.addEventListener('pageshow',function(e){ if(e.persisted)close(); });
     pill.addEventListener('click',function(e){ if(e.target.closest('a[href]'))close(); });
     D.body.appendChild(veil); D.body.appendChild(fly); D.body.appendChild(pill);
   }

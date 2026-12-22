@@ -39,9 +39,18 @@
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function wiki(title) {
     if (wcache[title]) return wcache[title];
-    return wcache[title] = fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title)).then(function (r) { if (!r.ok) throw 0; return r.json(); })
-      .then(function (j) { return { img: j.thumbnail && j.thumbnail.source, url: j.content_urls && j.content_urls.desktop && j.content_urls.desktop.page }; })
-      .catch(function () { return {}; });
+    var page = 'https://en.wikipedia.org/wiki/' + encodeURIComponent(title);
+    /* First try the summary service; if it fails or has no photo, ask the MediaWiki API (it allows browser requests with origin=*). Photo sizes use Wikimedia's standard steps. */
+    function viaSummary() {
+      return fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title)).then(function (r) { if (!r.ok) throw 0; return r.json(); })
+        .then(function (j) { var u = j.thumbnail && j.thumbnail.source; if (!u) throw 0; return { img: u.replace(/\/\d+px-/, '/500px-'), url: (j.content_urls && j.content_urls.desktop && j.content_urls.desktop.page) || page }; });
+    }
+    function viaApi() {
+      return fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=500&titles=' + encodeURIComponent(title))
+        .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+        .then(function (j) { var pg = j.query && j.query.pages, k, u; for (k in pg) { u = pg[k].thumbnail && pg[k].thumbnail.source; if (u) return { img: u, url: page }; } throw 0; });
+    }
+    return wcache[title] = viaSummary().catch(viaApi).catch(function () { return {}; });
   }
   /* Live 3D photo: the place photo becomes a 3D relief you can drag, tilt the phone to look around, and it sways gently by itself.
      Depth is estimated from the photo (ground near, sky far), so it is a 3D effect, not a surveyed model. Falls back to the flat photo. */
@@ -179,7 +188,7 @@
         wiki(q).then(function (w) {
           if (!w.img || p.querySelector('.tgpph')) return;
           var f = d.createElement('figure'); f.className = 'tgpph'; var im = d.createElement('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
-          im.onerror = function () { f.remove(); p.classList.remove('haspph'); }; im.src = w.img.replace(/\/(\d+)px-/, '/640px-'); f.appendChild(im);
+          im.onerror = function () { f.remove(); p.classList.remove('haspph'); }; im.src = w.img; f.appendChild(im);
           var cr = d.createElement('a'); cr.className = 'tgccr'; cr.rel = 'noopener'; cr.target = '_blank'; cr.textContent = 'Photo: Wikipedia'; if (w.url) cr.href = w.url; f.appendChild(cr);
           var tp = d.createElement('span'); tp.className = 'tg3dhint'; tp.textContent = 'Tap for live 3D'; f.appendChild(tp); p.insertBefore(f, p.firstChild); p.classList.add('haspph');
         });
