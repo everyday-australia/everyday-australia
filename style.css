@@ -4775,3 +4775,4 @@ main:has(#askf) .asknote{font-size:.82rem;margin-top:1.2rem;opacity:.8}
 .aisug li:first-child{border-top:0}
 .aisug a{font-weight:700;display:block}
 .aisug .mut{display:block;font-size:.9rem;margin-top:.15rem}
+.osall{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0 1rem}
