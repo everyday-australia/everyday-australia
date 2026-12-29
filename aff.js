@@ -25,6 +25,7 @@ window.EA_AFF = {
     'ottocast.com': 96499, // Ottocast: Awin invitation 12 Dec and check-in email 14 Dec 2026 (ID 96499); join status NOT confirmed in the Awin dashboard
     'bluettipower.com.au': 32271, // BLUETTI AU: approved on Awin 14 Dec 2026 (ID from the Awin advertiser page)
     'au.giraffetools.com': 76248, // Giraffe Tools: approved on Awin 14 Dec 2026 (ID from the Awin advertiser page)
+    'fossil.com': 130297, // Fossil AU watches, bags and jewellery: approved on Awin 29 Dec 2026 (ID from the approval email)
     'willandbear.com': 119813, // Will & Bear hats: JOINED, Awin welcome email 12 Dec 2026 (ID from their tracking link)
     // 'wondershare.com': 0,   // Wondershare: JOINED 12 Dec 2026. Put the Awin advertiser ID in place of 0 and remove the // to switch on tracking
     // 'aliexpress.com': 0,    // AliExpress AU: JOINED 13 Dec 2026. Same: needs the Awin advertiser ID
